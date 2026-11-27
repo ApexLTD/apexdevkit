@@ -49,6 +49,41 @@ class SqlTable[T]:  # pragma: no cover
         return ExistsError(duplicate).with_duplicate(lambda _: "Unknown")
 
 
+@dataclass(frozen=True, kw_only=True)
+class SqlTableDecorator[T]:  # pragma: no cover
+    inner: SqlTable[T]
+
+    def count_all(self) -> DatabaseCommand:
+        return self.inner.count_all()
+
+    def insert(self, item: T) -> DatabaseCommand:
+        return self.inner.insert(item)
+
+    def select(self, item_id: str) -> DatabaseCommand:
+        return self.inner.select(item_id)
+
+    def select_duplicate(self, item: T) -> DatabaseCommand:
+        return self.inner.select_duplicate(item)
+
+    def select_all(self) -> DatabaseCommand:
+        return self.inner.select_all()
+
+    def update(self, item: T) -> DatabaseCommand:
+        return self.inner.update(item)
+
+    def delete(self, item_id: str) -> DatabaseCommand:
+        return self.inner.delete(item_id)
+
+    def delete_all(self) -> DatabaseCommand:
+        return self.inner.delete_all()
+
+    def load(self, data: Mapping[str, Any]) -> T:
+        return self.inner.load(data)
+
+    def exists(self, duplicate: T) -> ExistsError:
+        return self.inner.exists(duplicate)
+
+
 @dataclass(frozen=True)
 class MsSqlTableBuilder[T]:
     schema: str = ""
@@ -270,9 +305,8 @@ class SqlTemplates:
 
 
 @dataclass(frozen=True, kw_only=True)
-class TableWithUser[T](SqlTable[T]):
+class TableWithUser[T](SqlTableDecorator[T]):
     name: str
-    inner: SqlTable[T]
 
     def __post_init__(self) -> None:
         if not self.name:
@@ -290,28 +324,22 @@ class TableWithUser[T](SqlTable[T]):
         )
 
     def count_all(self) -> DatabaseCommand:
-        return self._wrap(self.inner.count_all())
+        return self._wrap(super().count_all())
 
     def insert(self, item: T) -> DatabaseCommand:
-        return self._wrap(self.inner.insert(item))
+        return self._wrap(super().insert(item))
 
     def select(self, item_id: str) -> DatabaseCommand:
-        return self._wrap(self.inner.select(item_id))
+        return self._wrap(super().select(item_id))
 
     def select_all(self) -> DatabaseCommand:
-        return self._wrap(self.inner.select_all())
+        return self._wrap(super().select_all())
 
     def update(self, item: T) -> DatabaseCommand:
-        return self._wrap(self.inner.update(item))
+        return self._wrap(super().update(item))
 
     def delete(self, item_id: str) -> DatabaseCommand:
-        return self._wrap(self.inner.delete(item_id))
+        return self._wrap(super().delete(item_id))
 
     def delete_all(self) -> DatabaseCommand:
-        return self._wrap(self.inner.delete_all())
-
-    def load(self, data: Mapping[str, Any]) -> T:
-        return self.inner.load(data)
-
-    def exists(self, duplicate: T) -> ExistsError:
-        return self.inner.exists(duplicate)
+        return self._wrap(super().delete_all())
