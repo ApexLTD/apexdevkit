@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from textwrap import dedent
 from typing import TYPE_CHECKING, Any, Self
@@ -305,14 +306,42 @@ class SqlTemplates:
 
 
 @dataclass(frozen=True, kw_only=True)
-class TableWithUser[T](SqlTableDecorator[T]):
+class SqlTableWrapper[T](SqlTableDecorator[T], ABC):
+    @abstractmethod
+    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+        pass
+
+    def count_all(self) -> DatabaseCommand:
+        return self.wrap(super().count_all())
+
+    def insert(self, item: T) -> DatabaseCommand:
+        return self.wrap(super().insert(item))
+
+    def select(self, item_id: str) -> DatabaseCommand:
+        return self.wrap(super().select(item_id))
+
+    def select_all(self) -> DatabaseCommand:
+        return self.wrap(super().select_all())
+
+    def update(self, item: T) -> DatabaseCommand:
+        return self.wrap(super().update(item))
+
+    def delete(self, item_id: str) -> DatabaseCommand:
+        return self.wrap(super().delete(item_id))
+
+    def delete_all(self) -> DatabaseCommand:
+        return self.wrap(super().delete_all())
+
+
+@dataclass(frozen=True, kw_only=True)
+class TableWithUser[T](SqlTableWrapper[T]):
     name: str
 
     def __post_init__(self) -> None:
         if not self.name:
             raise ValueError("username must be provided")
 
-    def _wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
         return DatabaseCommand(
             "\n".join(
                 [
@@ -322,24 +351,3 @@ class TableWithUser[T](SqlTableDecorator[T]):
             ),
             payload=command.payload,
         )
-
-    def count_all(self) -> DatabaseCommand:
-        return self._wrap(super().count_all())
-
-    def insert(self, item: T) -> DatabaseCommand:
-        return self._wrap(super().insert(item))
-
-    def select(self, item_id: str) -> DatabaseCommand:
-        return self._wrap(super().select(item_id))
-
-    def select_all(self) -> DatabaseCommand:
-        return self._wrap(super().select_all())
-
-    def update(self, item: T) -> DatabaseCommand:
-        return self._wrap(super().update(item))
-
-    def delete(self, item_id: str) -> DatabaseCommand:
-        return self._wrap(super().delete(item_id))
-
-    def delete_all(self) -> DatabaseCommand:
-        return self._wrap(super().delete_all())
