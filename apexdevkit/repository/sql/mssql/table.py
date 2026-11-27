@@ -51,7 +51,7 @@ class SqlTable[T]:  # pragma: no cover
 
 
 @dataclass(frozen=True, kw_only=True)
-class SqlTableDecorator[T]:  # pragma: no cover
+class SqlTableDecorator[T](SqlTable[T]):  # pragma: no cover
     inner: SqlTable[T]
 
     def count_all(self) -> DatabaseCommand:
