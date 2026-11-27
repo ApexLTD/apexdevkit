@@ -41,8 +41,7 @@ TABLE_WITHOUT_PARENT = (
     .and_a(sql_field=SqlField("kingdom").fixed(value="fruits"))
     .and_a(sql_field=SqlField("manager").fixed(value=None).filter(values=[5, 4]))
     .with_custom_filters(["pid > 5"])
-    .build()
-    .with_a(formatter=_FORMATTER)
+    .build(with_a=_FORMATTER)
 )
 
 TABLE_WITH_PARENT = (
@@ -52,8 +51,7 @@ TABLE_WITH_PARENT = (
     .with_a(sql_field=SqlField("apid").as_id().order_by())
     .with_a(sql_field=SqlField("clr"))
     .with_a(sql_field=SqlField("pid").parent("test"))
-    .build()
-    .with_a(formatter=_FORMATTER)
+    .build(with_a=_FORMATTER)
 )
 
 TABLE_WITHOUT_USERNAME = (
@@ -62,8 +60,7 @@ TABLE_WITHOUT_USERNAME = (
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id())
     .with_a(sql_field=SqlField("clr"))
-    .build()
-    .with_a(formatter=_FORMATTER)
+    .build(with_a=_FORMATTER)
 )
 
 
@@ -80,7 +77,7 @@ def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
         case "no_username":
             return TABLE_WITHOUT_USERNAME
         case "with_username":
-            return TableWithUser(name="test", inner=TABLE_WITHOUT_USERNAME)
+            return TableWithUser[Apple](name="test", inner=TABLE_WITHOUT_USERNAME)
         case "with_parent":
             return TABLE_WITH_PARENT
         case "no_parent":
