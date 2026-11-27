@@ -117,19 +117,21 @@ class MsSqlTableBuilder[T]:
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))
 
-    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> AutoMsSqlTable[T]:
-        return AutoMsSqlTable[T](
-            fields=self.fields,
-            formatter=with_a or NoFormatter(),
-            templates=SqlTemplates(
-                target=self.target,
-                fields=(
-                    SqlFieldManager.Builder.for_mssql()
-                    .with_fields(self.fields)
-                    .with_custom_filters(list(self.custom_filters))
-                    .build()
+    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
+        return TableWithRevert(
+            inner=AutoMsSqlTable[T](
+                fields=self.fields,
+                formatter=with_a or NoFormatter(),
+                templates=SqlTemplates(
+                    target=self.target,
+                    fields=(
+                        SqlFieldManager.Builder.for_mssql()
+                        .with_fields(self.fields)
+                        .with_custom_filters(list(self.custom_filters))
+                        .build()
+                    ),
                 ),
-            ),
+            )
         )
 
 
@@ -211,7 +213,6 @@ class SqlTemplates:
             SELECT count(*) AS n_items
             FROM {self.target}
             {self.fields.where_statement(include_id=False)}
-            REVERT
         """
 
     def insert(self) -> str:
@@ -246,7 +247,6 @@ class SqlTemplates:
             SELECT
                 {output}
             {where_statement}
-            REVERT
         """
 
     def select(self) -> str:
@@ -255,7 +255,6 @@ class SqlTemplates:
                 {self.columns}
             FROM {self.target}
             {self.fields.where_statement(include_id=True)}
-            REVERT
         """
 
     def select_all(self) -> str:
@@ -265,7 +264,6 @@ class SqlTemplates:
             FROM {self.target}
             {self.fields.where_statement(include_id=False)}
             {self.fields.order}
-            REVERT
         """
 
     def update(self) -> str:
@@ -282,7 +280,6 @@ class SqlTemplates:
             SET
                 {updates}
             {self.fields.where_statement(include_id=True)}
-            REVERT
         """
 
     def delete(self) -> str:
@@ -290,7 +287,6 @@ class SqlTemplates:
             DELETE
             FROM {self.target}
             {self.fields.where_statement(include_id=True)}
-            REVERT
         """
 
     def delete_all(self) -> str:
@@ -298,7 +294,6 @@ class SqlTemplates:
             DELETE
             FROM {self.target}
             {self.fields.where_statement(include_id=False)}
-            REVERT
         """
 
 
@@ -346,5 +341,14 @@ class TableWithUser[T](SqlTableWrapper[T]):
                     dedent(command.value),
                 ]
             ),
+            payload=command.payload,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class TableWithRevert[T](SqlTableWrapper[T]):
+    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+        return DatabaseCommand(
+            "\n".join([dedent(command.value), "REVERT"]),
             payload=command.payload,
         )
