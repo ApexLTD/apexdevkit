@@ -288,6 +288,9 @@ class SqlFieldManager:
             )
 
         def with_fields(self, fields: SqlFieldSet) -> Self:
+            if not fields.contains_id():
+                raise ValueError("Id field is not provided!")
+
             self.fields = fields
 
             return self

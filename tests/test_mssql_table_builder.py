@@ -18,7 +18,7 @@ def test_with_fields_accepts_single_identifier_field() -> None:
 
 def test_with_fields_raises_when_identifier_field_is_missing() -> None:
     with pytest.raises(ValueError, match=r"Id field is not provided."):
-        MsSqlTableBuilder[Any]().build()
+        MsSqlTableBuilder[Any]().with_schema("dbo").with_table("any").build()
 
 
 def test_with_fields_raises_when_multiple_identifier_fields_are_passed() -> None:

@@ -59,6 +59,9 @@ class MsSqlTableBuilder[T]:
 
     @property
     def target(self) -> str:
+        if not self.schema or not self.table:
+            raise ValueError("Cannot build sql table.")
+
         return f"[{self.schema}].[{self.table}]"
 
     def with_schema(self, value: str) -> Self:
@@ -79,12 +82,6 @@ class MsSqlTableBuilder[T]:
         return replace(self, custom_filters=list(filters))
 
     def build(self) -> AutoMsSqlTable[T]:
-        if not self.fields.contains_id():
-            raise ValueError("Id field is not provided!")
-
-        if not self.schema or not self.table:
-            raise ValueError("Cannot build sql table.")
-
         return AutoMsSqlTable[T](
             fields=self.fields,
             templates=SqlTemplates(

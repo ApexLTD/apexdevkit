@@ -19,14 +19,12 @@ def test_id_returns_id_field_name() -> None:
 
 
 def test_id_raises_value_error_when_id_field_is_missing() -> None:
-    manager = (
-        SqlFieldManager.Builder.for_sqlite()
-        .with_fields(SqlFieldSet().add(SqlField("name")))
-        .build()
-    )
-
-    with pytest.raises(RuntimeError, match=r"FieldSet does not contain Id field."):
-        _ = manager.id_name
+    with pytest.raises(ValueError, match=r"Id field is not provided."):
+        (
+            SqlFieldManager.Builder.for_sqlite()
+            .with_fields(SqlFieldSet().add(SqlField("name")))
+            .build()
+        )
 
 
 def test_composite_returns_id_when_composite_fields_are_missing() -> None:
