@@ -1,4 +1,5 @@
 SELECT
-    [apid], [clr]
+    [apid],
+    [clr]
 FROM [test].[apples]
 REVERT

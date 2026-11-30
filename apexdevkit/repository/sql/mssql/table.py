@@ -204,7 +204,7 @@ class SqlTemplates:
 
     @property
     def columns(self) -> str:
-        return ", ".join(self.fields.columns)
+        return ",\n".join([f"\t{c}" for c in self.fields.columns])
 
     def count_all(self) -> str:
         return "\n".join(
@@ -253,7 +253,7 @@ class SqlTemplates:
     def select(self) -> str:
         return "\n".join(
             [
-                f"SELECT\n\t{self.columns}",
+                f"SELECT\n{self.columns}",
                 f"FROM {self.target}",
                 self.fields.where_statement(include_id=True),
             ]
@@ -262,7 +262,7 @@ class SqlTemplates:
     def select_all(self) -> str:
         return "\n".join(
             [
-                f"SELECT\n\t{self.columns}",
+                f"SELECT\n{self.columns}",
                 f"FROM {self.target}",
                 self.fields.where().compile(),
                 self.fields.order,
