@@ -286,9 +286,9 @@ class SqlWhere:
             else "SCOPE_IDENTITY()"
         )
 
-        clauses = [
-            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}",
-        ]
+        compiler = SqlOr().add(
+            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
+        )
 
         if not read_id:
             selectable_fields = [
@@ -299,9 +299,9 @@ class SqlWhere:
             for selectable in selectable_fields:
                 key_expr = self.placeholder_key.replace_with(selectable.name)
                 val_expr = self.placeholder_value.replace_with(id_field.name)
-                clauses.append(f"{key_expr} = {val_expr}")
+                compiler.add(f"{key_expr} = {val_expr}")
 
-        return SqlOr()(clauses)
+        return compiler.compile()
 
     def _general_filters(self) -> str:
         return " AND ".join(
@@ -325,6 +325,11 @@ class SqlWhere:
 @dataclass(frozen=True)
 class SqlOr:
     operands: list[str] = field(default_factory=list)
+
+    def add(self, operand: str) -> Self:
+        self.operands.append(operand)
+
+        return self
 
     def __call__(self, operands: Iterable[str]) -> str:
         self.operands.extend(operands)
