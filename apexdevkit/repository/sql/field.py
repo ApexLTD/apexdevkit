@@ -260,13 +260,15 @@ class SqlFieldManager:
 
 @dataclass(frozen=True)
 class _Where:
-    clause: SqlOperation
+    filter: FilterLink
 
     def compile(self) -> str:
-        if len(self.clause) < 1:
+        clause = self.filter.attach_to(SqlAnd())
+
+        if len(clause) < 1:
             return ""
 
-        return "WHERE " + self.clause.compile()
+        return "WHERE " + clause.compile()
 
 
 @dataclass(frozen=True)
@@ -287,25 +289,25 @@ class SqlWhere:
             placeholder_value=self.placeholder_value,
         )
 
-        statements = ParentFilter(
-            self.fields.parent,
-            filter=filter_,
-            following=IdFilter(
-                fields=self.fields,
-                placeholder_value=self.placeholder_value,
-                placeholder_key=self.placeholder_key,
-                read_id=read_id,
-                following=CustomFilter(
-                    items=self.custom_filters,
-                    following=StandardFilter(
-                        fields=self.fields.for_filtering(),
-                        filter=filter_,
+        return _Where(
+            ParentFilter(
+                self.fields.parent,
+                filter=filter_,
+                following=IdFilter(
+                    fields=self.fields,
+                    placeholder_value=self.placeholder_value,
+                    placeholder_key=self.placeholder_key,
+                    read_id=read_id,
+                    following=CustomFilter(
+                        items=self.custom_filters,
+                        following=StandardFilter(
+                            fields=self.fields.for_filtering(),
+                            filter=filter_,
+                        ),
                     ),
                 ),
-            ),
-        ).attach_to(SqlAnd())
-
-        return _Where(statements).compile()
+            )
+        ).compile()
 
 
 @dataclass(frozen=True)
@@ -316,19 +318,19 @@ class PlainWhere(SqlWhere):
             placeholder_value=self.placeholder_value,
         )
 
-        statements = ParentFilter(
-            self.fields.parent,
-            filter=filter_,
-            following=CustomFilter(
-                items=self.custom_filters,
-                following=StandardFilter(
-                    fields=self.fields.for_filtering(),
-                    filter=filter_,
+        return _Where(
+            ParentFilter(
+                self.fields.parent,
+                filter=filter_,
+                following=CustomFilter(
+                    items=self.custom_filters,
+                    following=StandardFilter(
+                        fields=self.fields.for_filtering(),
+                        filter=filter_,
+                    ),
                 ),
-            ),
-        ).attach_to(SqlAnd())
-
-        return _Where(statements).compile()
+            )
+        ).compile()
 
 
 @dataclass(frozen=True)
