@@ -331,6 +331,11 @@ class SqlOr:
 
         return self
 
+    def add_many(self, operands: Iterable[str]) -> Self:
+        self.operands.extend(operands)
+
+        return self
+
     def __call__(self, operands: Iterable[str]) -> str:
         self.operands.extend(operands)
 
@@ -352,9 +357,13 @@ class SqlFilter:
     placeholder_value: PlaceHolder
 
     def for_a(self, sql_field: SqlField) -> str:
-        return SqlOr()(
-            self.filter_with_a(sql_field.name, value, index)
-            for index, value in sql_field.filters
+        return (
+            SqlOr()
+            .add_many(
+                self.filter_with_a(sql_field.name, value, index)
+                for index, value in sql_field.filters
+            )
+            .compile()
         )
 
     def filter_with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
