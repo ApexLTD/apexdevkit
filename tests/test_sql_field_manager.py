@@ -94,7 +94,7 @@ def test_where_statement_returns_empty_string_without_filters() -> None:
         .build()
     )
 
-    assert manager.where_statement() == ""
+    assert manager.where().compile() == ""
 
 
 def test_where_statement_includes_parent_filter_with_value() -> None:
@@ -108,7 +108,7 @@ def test_where_statement_includes_parent_filter_with_value() -> None:
         .build()
     )
 
-    assert manager.where_statement() == "WHERE parent_id = :parent_id"
+    assert manager.where().compile() == "WHERE parent_id = :parent_id"
 
 
 def test_where_statement_includes_parent_filter_with_null_value() -> None:
@@ -122,7 +122,7 @@ def test_where_statement_includes_parent_filter_with_null_value() -> None:
         .build()
     )
 
-    assert manager.where_statement() == "WHERE parent_id IS NULL"
+    assert manager.where().compile() == "WHERE parent_id IS NULL"
 
 
 def test_where_statement_includes_id_filter_when_requested() -> None:
@@ -173,7 +173,7 @@ def test_where_statement_includes_custom_filters() -> None:
         .build()
     )
 
-    assert manager.where_statement() == "WHERE is_deleted = 0"
+    assert manager.where().compile() == "WHERE is_deleted = 0"
 
 
 def test_where_statement_includes_general_filter_values() -> None:
@@ -188,7 +188,7 @@ def test_where_statement_includes_general_filter_values() -> None:
     )
 
     assert (
-        manager.where_statement()
+        manager.where().compile()
         == "WHERE (status = :status_filter_0 OR status = :status_filter_1)"
     )
 
@@ -205,7 +205,7 @@ def test_where_statement_includes_null_and_not_null_filters() -> None:
     )
 
     assert (
-        manager.where_statement()
+        manager.where().compile()
         == "WHERE (archived_at IS NULL OR archived_at IS NOT NULL)"
     )
 
@@ -242,4 +242,4 @@ def test_builder_creates_mssql_manager_with_mssql_formatters() -> None:
         .build()
     )
 
-    assert manager.where_statement() == "WHERE [parent_id] = %(parent_id)s"
+    assert manager.where().compile() == "WHERE [parent_id] = %(parent_id)s"

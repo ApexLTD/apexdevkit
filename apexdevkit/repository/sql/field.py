@@ -191,15 +191,17 @@ class SqlFieldManager:
     def where_statement(
         self,
         *,
-        include_id: bool = False,
+        include_id: bool = True,
         read_id: bool = False,
     ) -> str:
+        _ = include_id
+
         return SqlWhere(
             fields=self.fields,
             placeholder_key=self.placeholder_key,
             placeholder_value=self.placeholder_value,
             custom_filters=self.custom_filters,
-        ).where_statement(include_id=include_id, read_id=read_id)
+        ).where_statement(read_id=read_id)
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         return FluentDict(raw).merge(self.fields.as_payload())
@@ -258,18 +260,13 @@ class SqlWhere:
     custom_filters: Iterable[str] = field(default_factory=list)
 
     def compile(self) -> str:
-        return self.where_statement(include_id=False, read_id=False)
+        return self.where_statement(read_id=False)
 
-    def where_statement(
-        self,
-        *,
-        include_id: bool = False,
-        read_id: bool = False,
-    ) -> str:
+    def where_statement(self, *, read_id: bool = False) -> str:
         statements = (
             SqlAnd()
             .add(self._parent_filter())
-            .add(self._id_filter(include_id=include_id, read_id=read_id))
+            .add(self._id_filter(read_id=read_id))
             .add_many(self.custom_filters)
             .add_many(
                 SqlFilter(
@@ -296,10 +293,7 @@ class SqlWhere:
             placeholder_value=self.placeholder_value,
         ).filter_with_a(name=result.name, value=result.parent_value)
 
-    def _id_filter(self, *, include_id: bool, read_id: bool) -> str:
-        if not include_id:
-            return ""
-
+    def _id_filter(self, *, read_id: bool) -> str:
         id_field = self.fields.id_field
 
         value_expr = (
