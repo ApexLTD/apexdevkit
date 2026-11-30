@@ -217,16 +217,14 @@ class SqlTemplates:
 
     def insert(self) -> str:
         columns = ", ".join(
-            ["[" + field.name + "]" for field in self.fields if field.include_in_insert]
+            ["[" + f.name + "]" for f in self.fields if f.include_in_insert]
         )
         placeholders = ", ".join(
-            [f"%({key.name})s" for key in self.fields if key.include_in_insert]
+            [f"%({f.name})s" for f in self.fields if f.include_in_insert]
         )
         try:
             _ = self.fields.id_name
-            output = ", ".join(
-                ["[" + field.name + "] AS " + field.name for field in self.fields]
-            )
+            output = ", ".join(["[" + f.name + "] AS " + f.name for f in self.fields])
             where_statement = "\n".join(
                 [
                     f"FROM {self.target}",
@@ -234,9 +232,7 @@ class SqlTemplates:
                 ]
             )
         except ValueError:
-            output = ", ".join(
-                ["%(" + field.name + ")s AS " + field.name for field in self.fields]
-            )
+            output = ", ".join(["%(" + f.name + ")s AS " + f.name for f in self.fields])
             where_statement = ""
 
         return "\n".join(
