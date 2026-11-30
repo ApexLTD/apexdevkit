@@ -244,18 +244,15 @@ class SqlWhere:
         include_id: bool = False,
         read_id: bool = False,
     ) -> str:
-        statements = [
-            statement
-            for statement in [
-                self._parent_filter(),
-                self._id_filter(include_id=include_id, read_id=read_id),
-                self._general_filters(),
-            ]
-            if statement != ""
-        ]
+        statements = (
+            SqlAnd()
+            .add(self._parent_filter())
+            .add(self._id_filter(include_id=include_id, read_id=read_id))
+            .add(self._general_filters())
+        )
 
         if len(statements) > 0:
-            return "WHERE " + " AND ".join(statements)
+            return "WHERE " + statements.compile()
 
         return ""
 
@@ -325,6 +322,9 @@ class SqlWhere:
 @dataclass(frozen=True, kw_only=True)
 class SqlOperation(ABC):
     operands: list[str] = field(default_factory=list)
+
+    def __len__(self) -> int:
+        return len(self.operands)
 
     def add(self, operand: str) -> Self:
         if operand:
