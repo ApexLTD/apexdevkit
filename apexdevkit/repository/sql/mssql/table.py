@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
-from textwrap import dedent
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
@@ -338,7 +337,7 @@ class TableWithUser[T](SqlTableWrapper[T]):
             "\n".join(
                 [
                     f"EXECUTE AS USER = '{self.name}'",
-                    dedent(command.value),
+                    command.sql,
                 ]
             ),
             payload=command.payload,
@@ -349,6 +348,6 @@ class TableWithUser[T](SqlTableWrapper[T]):
 class TableWithRevert[T](SqlTableWrapper[T]):
     def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
         return DatabaseCommand(
-            "\n".join([dedent(command.value), "REVERT"]),
+            f"{command.sql}\nREVERT",
             payload=command.payload,
         )
