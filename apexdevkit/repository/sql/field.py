@@ -280,14 +280,10 @@ class SqlWhere:
         if result is None:
             return ""
 
-        if result.parent_value is None:
-            return self.placeholder_key.is_null(result.name)
-
-        return (
-            self.placeholder_key.replace_with(result.name)
-            + " = "
-            + self.placeholder_value.replace_with(result.name)
-        )
+        return SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        ).filter_with_a(name=result.name, value=result.parent_value)
 
     def _id_filter(self, *, include_id: bool, read_id: bool) -> str:
         if not include_id:
@@ -382,7 +378,12 @@ class SqlFilter:
             .compile()
         )
 
-    def filter_with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
+    def filter_with_a(
+        self,
+        name: str,
+        value: Any | NotNone | None,
+        index: int = -1,
+    ) -> str:
         if value is None:
             return self.placeholder_key.is_null(name)
 
@@ -392,7 +393,9 @@ class SqlFilter:
         return (
             self.placeholder_key.replace_with(name)
             + " = "
-            + self.placeholder_value.replace_with(name + "_filter_" + str(index))
+            + self.placeholder_value.replace_with(
+                name + (f"_filter_{index}" if index >= 0 else "")
+            )
         )
 
 
