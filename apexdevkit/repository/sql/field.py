@@ -317,12 +317,10 @@ class SqlWhere:
     @property
     def standard_filters(self) -> Iterable[str]:
         yield from (
-            f"({
-                SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ).for_a(item)
-            })"
+            SqlFilter(
+                placeholder_key=self.placeholder_key,
+                placeholder_value=self.placeholder_value,
+            ).for_a(item)
             for item in self.fields.for_filtering()
         )
 
@@ -333,12 +331,15 @@ class SqlFilter:
     placeholder_value: PlaceHolder
 
     def for_a(self, sql_field: SqlField) -> str:
+        return f"({self.union_filter_for(sql_field)})"
+
+    def union_filter_for(self, sql_field: SqlField) -> str:
         return " OR ".join(
-            self.with_a(sql_field.name, value, index)
+            self.filter_with_a(sql_field.name, value, index)
             for index, value in sql_field.filters
         )
 
-    def with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
+    def filter_with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
         if value is None:
             return self.placeholder_key.is_null(name)
 
