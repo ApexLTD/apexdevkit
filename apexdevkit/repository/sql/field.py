@@ -322,8 +322,8 @@ class SqlWhere:
         )
 
 
-@dataclass(frozen=True)
-class SqlOr:
+@dataclass(frozen=True, kw_only=True)
+class SqlOperation(ABC):
     operands: list[str] = field(default_factory=list)
 
     def add(self, operand: str) -> Self:
@@ -338,6 +338,13 @@ class SqlOr:
 
         return self
 
+    @abstractmethod
+    def compile(self) -> str:
+        pass
+
+
+@dataclass(frozen=True)
+class SqlOr(SqlOperation):
     def compile(self) -> str:
         match len(self.operands):
             case 0:
