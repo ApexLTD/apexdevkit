@@ -188,12 +188,29 @@ class SqlFieldManager:
     def __iter__(self) -> Iterator[SqlField]:
         yield from self.fields
 
-    def where(self) -> SqlWhere:
-        return PlainWhere(
-            fields=self.fields,
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-            custom_filters=self.custom_filters,
+    def where(self) -> _Where:
+        return _Where(
+            ParentFilter(
+                self.fields.parent,
+                filter=(
+                    SqlFilter(
+                        placeholder_key=self.placeholder_key,
+                        placeholder_value=self.placeholder_value,
+                    )
+                ),
+                following=CustomFilter(
+                    items=self.custom_filters,
+                    following=StandardFilter(
+                        fields=self.fields.for_filtering(),
+                        filter=(
+                            SqlFilter(
+                                placeholder_key=self.placeholder_key,
+                                placeholder_value=self.placeholder_value,
+                            )
+                        ),
+                    ),
+                ),
+            )
         )
 
     def where_statement(
@@ -204,12 +221,31 @@ class SqlFieldManager:
     ) -> str:
         _ = include_id
 
-        return SqlWhere(
-            fields=self.fields,
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-            custom_filters=self.custom_filters,
-        ).where_statement(read_id=read_id)
+        return _Where(
+            ParentFilter(
+                self.fields.parent,
+                filter=SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ),
+                following=IdFilter(
+                    fields=self.fields,
+                    placeholder_value=self.placeholder_value,
+                    placeholder_key=self.placeholder_key,
+                    read_id=read_id,
+                    following=CustomFilter(
+                        items=self.custom_filters,
+                        following=StandardFilter(
+                            fields=self.fields.for_filtering(),
+                            filter=SqlFilter(
+                                placeholder_key=self.placeholder_key,
+                                placeholder_value=self.placeholder_value,
+                            ),
+                        ),
+                    ),
+                ),
+            )
+        ).compile()
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         return FluentDict(raw).merge(self.fields.as_payload())
@@ -269,68 +305,6 @@ class _Where:
             return ""
 
         return "WHERE " + clause.compile()
-
-
-@dataclass(frozen=True)
-class SqlWhere:
-    fields: SqlFieldSet
-
-    placeholder_key: PlaceHolder
-    placeholder_value: PlaceHolder
-
-    custom_filters: Iterable[str] = field(default_factory=list)
-
-    def compile(self) -> str:
-        return self.where_statement(read_id=False)
-
-    def where_statement(self, *, read_id: bool = False) -> str:
-        filter_ = SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        )
-
-        return _Where(
-            ParentFilter(
-                self.fields.parent,
-                filter=filter_,
-                following=IdFilter(
-                    fields=self.fields,
-                    placeholder_value=self.placeholder_value,
-                    placeholder_key=self.placeholder_key,
-                    read_id=read_id,
-                    following=CustomFilter(
-                        items=self.custom_filters,
-                        following=StandardFilter(
-                            fields=self.fields.for_filtering(),
-                            filter=filter_,
-                        ),
-                    ),
-                ),
-            )
-        ).compile()
-
-
-@dataclass(frozen=True)
-class PlainWhere(SqlWhere):
-    def compile(self) -> str:
-        filter_ = SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        )
-
-        return _Where(
-            ParentFilter(
-                self.fields.parent,
-                filter=filter_,
-                following=CustomFilter(
-                    items=self.custom_filters,
-                    following=StandardFilter(
-                        fields=self.fields.for_filtering(),
-                        filter=filter_,
-                    ),
-                ),
-            )
-        ).compile()
 
 
 @dataclass(frozen=True)
