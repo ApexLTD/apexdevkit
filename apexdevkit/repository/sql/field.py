@@ -248,7 +248,14 @@ class SqlWhere:
             SqlAnd()
             .add(self._parent_filter())
             .add(self._id_filter(include_id=include_id, read_id=read_id))
-            .add(self._general_filters())
+            .add_many(self.custom_filters)
+            .add_many(
+                SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ).for_a(item)
+                for item in self.fields.for_filtering()
+            )
         )
 
         if len(statements) > 0:
@@ -299,20 +306,6 @@ class SqlWhere:
                 compiler.add(f"{key_expr} = {val_expr}")
 
         return compiler.compile()
-
-    def _general_filters(self) -> str:
-        return (
-            SqlAnd()
-            .add_many(self.custom_filters)
-            .add_many(
-                SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ).for_a(item)
-                for item in self.fields.for_filtering()
-            )
-            .compile()
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
