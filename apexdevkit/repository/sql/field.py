@@ -37,6 +37,10 @@ class SqlField:
     is_fixed: bool = False
     fixed_value: Any | None = None
 
+    @property
+    def filters(self) -> Iterable[tuple[int, Any | NotNone | None]]:
+        yield from enumerate(self.filter_values)
+
     @classmethod
     def named(cls, name: str) -> Self:
         return cls(name=name)
@@ -331,7 +335,7 @@ class SqlFilter:
     def for_a(self, sql_field: SqlField) -> str:
         return " OR ".join(
             self.with_a(sql_field.name, value, index)
-            for index, value in enumerate(sql_field.filter_values)
+            for index, value in sql_field.filters
         )
 
     def with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
