@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
@@ -15,6 +16,12 @@ class NotNone:
     pass
 
 
+class OrderDirection(StrEnum):
+    NONE = "NONE"
+    ASCENDING = "ASC"
+    DESCENDING = "DESC"
+
+
 @dataclass(frozen=True)
 class SqlField:
     name: str
@@ -25,8 +32,7 @@ class SqlField:
     include_in_insert: bool = True
     include_in_update: bool = True
 
-    is_ordered: bool = False
-    is_descending: bool = False
+    order: OrderDirection = OrderDirection.NONE
 
     is_parent: bool = False
     parent_value: Any | None = None
@@ -55,7 +61,10 @@ class SqlField:
         return replace(self, is_composite=True)
 
     def order_by(self, *, descending: bool = False) -> Self:
-        return replace(self, is_ordered=True, is_descending=descending)
+        return replace(
+            self,
+            order=OrderDirection.DESCENDING if descending else OrderDirection.ASCENDING,
+        )
 
     def derive_on_insert(self) -> Self:
         return replace(self, include_in_insert=False)
@@ -109,7 +118,7 @@ class SqlFieldSet:
         return item
 
     def for_ordering(self) -> Iterable[SqlField]:
-        return (item for item in self.items if item.is_ordered)
+        return (item for item in self.items if item.order != OrderDirection.NONE)
 
     def for_filtering(self) -> Iterable[SqlField]:
         return (item for item in self.items if item.is_filter and item.filter_values)
@@ -157,7 +166,9 @@ class SqlFieldManager:
     @property
     def order(self) -> str:
         fields = [
-            f"{item.name} DESC" if item.is_descending else item.name
+            f"{item.name} DESC"
+            if item.order == OrderDirection.DESCENDING
+            else item.name
             for item in self.fields.for_ordering()
         ]
 
