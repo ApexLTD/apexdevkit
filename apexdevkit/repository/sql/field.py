@@ -189,27 +189,19 @@ class SqlFieldManager:
         yield from self.fields
 
     def where(self) -> _Where:
+        sql_filter = SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        )
+
         return _Where(
-            ParentFilter(
-                self.fields.parent,
-                filter=(
-                    SqlFilter(
-                        placeholder_key=self.placeholder_key,
-                        placeholder_value=self.placeholder_value,
-                    )
-                ),
-                following=CustomFilter(
-                    items=self.custom_filters,
-                    following=StandardFilter(
+            ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
+                CustomFilter(items=self.custom_filters).continue_with(
+                    StandardFilter(
                         fields=self.fields.for_filtering(),
-                        filter=(
-                            SqlFilter(
-                                placeholder_key=self.placeholder_key,
-                                placeholder_value=self.placeholder_value,
-                            )
-                        ),
-                    ),
-                ),
+                        filter=sql_filter,
+                    )
+                )
             )
         )
 
@@ -221,26 +213,23 @@ class SqlFieldManager:
     ) -> str:
         _ = include_id
 
+        sql_filter = SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        )
+
         return _Where(
-            ParentFilter(
-                self.fields.parent,
-                filter=SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ),
-                following=IdFilter(
+            ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
+                IdFilter(
                     fields=self.fields,
                     placeholder_value=self.placeholder_value,
                     placeholder_key=self.placeholder_key,
                     read_id=read_id,
-                    following=CustomFilter(
-                        items=self.custom_filters,
-                        following=StandardFilter(
+                ).continue_with(
+                    CustomFilter(items=self.custom_filters).continue_with(
+                        StandardFilter(
                             fields=self.fields.for_filtering(),
-                            filter=SqlFilter(
-                                placeholder_key=self.placeholder_key,
-                                placeholder_value=self.placeholder_value,
-                            ),
+                            filter=sql_filter,
                         ),
                     ),
                 ),
