@@ -327,12 +327,14 @@ class SqlOr:
     operands: list[str] = field(default_factory=list)
 
     def add(self, operand: str) -> Self:
-        self.operands.append(operand)
+        if operand:
+            self.operands.append(operand)
 
         return self
 
     def add_many(self, operands: Iterable[str]) -> Self:
-        self.operands.extend(operands)
+        for operand in operands:
+            self.add(operand)
 
         return self
 
