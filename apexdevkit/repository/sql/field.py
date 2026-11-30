@@ -277,9 +277,17 @@ class SqlWhere:
         )
 
         statements = (
-            ParentFilter(self.fields.parent, filter=filter_)
+            ParentFilter(
+                self.fields.parent,
+                filter=filter_,
+                following=IdFilter(
+                    fields=self.fields,
+                    placeholder_value=self.placeholder_value,
+                    placeholder_key=self.placeholder_key,
+                    read_id=read_id,
+                ),
+            )
             .attach_to(SqlAnd())
-            .add(self._id_filter(read_id=read_id))
             .add_many(self.custom_filters)
             .add_many(filter_.for_a(item) for item in self.fields.for_filtering())
         )
@@ -288,32 +296,6 @@ class SqlWhere:
             return "WHERE " + statements.compile()
 
         return ""
-
-    def _id_filter(self, *, read_id: bool) -> str:
-        id_field = self.fields.id_field
-
-        value_expr = (
-            "SCOPE_IDENTITY()"
-            if read_id and not id_field.include_in_insert
-            else self.placeholder_value.replace_with(id_field.name)
-        )
-
-        compiler = SqlOr().add(
-            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
-        )
-
-        if not read_id:
-            selectable_fields = [
-                selectable
-                for selectable in self.fields
-                if selectable.is_selectable and not selectable.is_id
-            ]
-            for selectable in selectable_fields:
-                key_expr = self.placeholder_key.replace_with(selectable.name)
-                val_expr = self.placeholder_value.replace_with(id_field.name)
-                compiler.add(f"{key_expr} = {val_expr}")
-
-        return compiler.compile()
 
 
 @dataclass(frozen=True)
@@ -355,7 +337,7 @@ class ParentFilter:
 
     following: FilterLink = field(default_factory=NoFilterFilter)
 
-    def attach_to(self, operation: SqlOperation):
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return self.following.attach_to(operation.add(self._filter()))
 
     def _filter(self) -> str:
@@ -369,6 +351,44 @@ class ParentFilter:
             key=self.parent.name,
             value=self.parent.parent_value,
         )
+
+
+@dataclass(frozen=True)
+class IdFilter:
+    fields: SqlFieldSet
+
+    placeholder_key: PlaceHolder
+    placeholder_value: PlaceHolder
+
+    read_id: bool = False
+
+    following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        id_field = self.fields.id_field
+
+        value_expr = (
+            "SCOPE_IDENTITY()"
+            if self.read_id and not id_field.include_in_insert
+            else self.placeholder_value.replace_with(id_field.name)
+        )
+
+        compiler = SqlOr().add(
+            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
+        )
+
+        if not self.read_id:
+            selectable_fields = [
+                selectable
+                for selectable in self.fields
+                if selectable.is_selectable and not selectable.is_id
+            ]
+            for selectable in selectable_fields:
+                key_expr = self.placeholder_key.replace_with(selectable.name)
+                val_expr = self.placeholder_value.replace_with(id_field.name)
+                compiler.add(f"{key_expr} = {val_expr}")
+
+        return self.following.attach_to(operation.add(compiler.compile()))
 
 
 @dataclass(frozen=True, kw_only=True)
