@@ -180,6 +180,14 @@ class SqlFieldManager:
     def __iter__(self) -> Iterator[SqlField]:
         yield from self.fields
 
+    def where(self) -> SqlWhere:
+        return SqlWhere(
+            fields=self.fields,
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+            custom_filters=self.custom_filters,
+        )
+
     def where_statement(
         self,
         *,
@@ -248,6 +256,9 @@ class SqlWhere:
     placeholder_value: PlaceHolder
 
     custom_filters: Iterable[str] = field(default_factory=list)
+
+    def compile(self) -> str:
+        return self.where_statement(include_id=False, read_id=False)
 
     def where_statement(
         self,

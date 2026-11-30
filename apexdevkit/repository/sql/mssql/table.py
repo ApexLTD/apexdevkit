@@ -210,7 +210,7 @@ class SqlTemplates:
         return f"""
             SELECT count(*) AS n_items
             FROM {self.target}
-            {self.fields.where_statement()}
+            {self.fields.where().compile()}
         """
 
     def insert(self) -> str:
@@ -260,7 +260,7 @@ class SqlTemplates:
             SELECT
                 {self.columns}
             FROM {self.target}
-            {self.fields.where_statement()}
+            {self.fields.where().compile()}
             {self.fields.order}
         """
 
@@ -291,7 +291,7 @@ class SqlTemplates:
         return f"""
             DELETE
             FROM {self.target}
-            {self.fields.where_statement()}
+            {self.fields.where().compile()}
         """
 
 
