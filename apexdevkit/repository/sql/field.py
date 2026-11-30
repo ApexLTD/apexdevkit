@@ -181,7 +181,7 @@ class SqlFieldManager:
         yield from self.fields
 
     def where(self) -> SqlWhere:
-        return SqlWhere(
+        return PlainWhere(
             fields=self.fields,
             placeholder_key=self.placeholder_key,
             placeholder_value=self.placeholder_value,
@@ -324,6 +324,28 @@ class SqlWhere:
                 compiler.add(f"{key_expr} = {val_expr}")
 
         return compiler.compile()
+
+
+@dataclass(frozen=True)
+class PlainWhere(SqlWhere):
+    def compile(self) -> str:
+        statements = (
+            SqlAnd()
+            .add(self._parent_filter())
+            .add_many(self.custom_filters)
+            .add_many(
+                SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ).for_a(item)
+                for item in self.fields.for_filtering()
+            )
+        )
+
+        if len(statements) > 0:
+            return "WHERE " + statements.compile()
+
+        return ""
 
 
 @dataclass(frozen=True, kw_only=True)
