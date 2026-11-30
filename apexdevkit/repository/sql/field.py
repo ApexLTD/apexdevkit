@@ -336,11 +336,6 @@ class SqlOr:
 
         return self
 
-    def __call__(self, operands: Iterable[str]) -> str:
-        self.operands.extend(operands)
-
-        return self.compile()
-
     def compile(self) -> str:
         match len(self.operands):
             case 0:
