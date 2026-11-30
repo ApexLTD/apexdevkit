@@ -276,21 +276,23 @@ class SqlWhere:
             placeholder_value=self.placeholder_value,
         )
 
-        statements = (
-            ParentFilter(
-                self.fields.parent,
-                filter=filter_,
-                following=IdFilter(
-                    fields=self.fields,
-                    placeholder_value=self.placeholder_value,
-                    placeholder_key=self.placeholder_key,
-                    read_id=read_id,
+        statements = ParentFilter(
+            self.fields.parent,
+            filter=filter_,
+            following=IdFilter(
+                fields=self.fields,
+                placeholder_value=self.placeholder_value,
+                placeholder_key=self.placeholder_key,
+                read_id=read_id,
+                following=CustomFilter(
+                    items=self.custom_filters,
+                    following=StandardFilter(
+                        fields=self.fields.for_filtering(),
+                        filter=filter_,
+                    ),
                 ),
-            )
-            .attach_to(SqlAnd())
-            .add_many(self.custom_filters)
-            .add_many(filter_.for_a(item) for item in self.fields.for_filtering())
-        )
+            ),
+        ).attach_to(SqlAnd())
 
         if len(statements) > 0:
             return "WHERE " + statements.compile()
@@ -306,12 +308,17 @@ class PlainWhere(SqlWhere):
             placeholder_value=self.placeholder_value,
         )
 
-        statements = (
-            ParentFilter(self.fields.parent, filter=filter_)
-            .attach_to(SqlAnd())
-            .add_many(self.custom_filters)
-            .add_many(filter_.for_a(item) for item in self.fields.for_filtering())
-        )
+        statements = ParentFilter(
+            self.fields.parent,
+            filter=filter_,
+            following=CustomFilter(
+                items=self.custom_filters,
+                following=StandardFilter(
+                    fields=self.fields.for_filtering(),
+                    filter=filter_,
+                ),
+            ),
+        ).attach_to(SqlAnd())
 
         if len(statements) > 0:
             return "WHERE " + statements.compile()
@@ -351,6 +358,27 @@ class ParentFilter:
             key=self.parent.name,
             value=self.parent.parent_value,
         )
+
+
+@dataclass(frozen=True)
+class StandardFilter:
+    fields: Iterable[SqlField]
+    filter: SqlFilter
+    following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        return self.following.attach_to(
+            operation.add_many(self.filter.for_a(item) for item in self.fields)
+        )
+
+
+@dataclass(frozen=True)
+class CustomFilter:
+    items: Iterable[str] = field(default_factory=list)
+    following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        return self.following.attach_to(operation.add_many(self.items))
 
 
 @dataclass(frozen=True)
