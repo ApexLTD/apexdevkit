@@ -304,11 +304,11 @@ class SqlWhere:
         return compiler.compile()
 
     def _general_filters(self) -> str:
-        return " AND ".join(
-            [
-                *self.custom_filters,
-                *self.standard_filters,
-            ]
+        return (
+            SqlAnd()
+            .add_many(self.custom_filters)
+            .add_many(self.standard_filters)
+            .compile()
         )
 
     @property
@@ -353,6 +353,18 @@ class SqlOr(SqlOperation):
                 return self.operands[0]
             case _:
                 return "(" + " OR ".join(self.operands) + ")"
+
+
+@dataclass(frozen=True)
+class SqlAnd(SqlOperation):
+    def compile(self) -> str:
+        match len(self.operands):
+            case 0:
+                return ""
+            case 1:
+                return self.operands[0]
+            case _:
+                return "(" + " AND ".join(self.operands) + ")"
 
 
 @dataclass(frozen=True)
