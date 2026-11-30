@@ -272,9 +272,9 @@ class SqlTemplates:
     def update(self) -> str:
         updates = ", ".join(
             [
-                f"{field.name} = %({field.name})s"
-                for field in self.fields
-                if not field.is_id and not field.is_parent and field.include_in_update
+                f"{f.name} = %({f.name})s"
+                for f in self.fields
+                if not f.is_id and not f.is_parent and f.include_in_update
             ]
         )
 
