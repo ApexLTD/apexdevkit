@@ -141,6 +141,10 @@ class SqlFieldManager:
         return self.fields.id_field.name
 
     @property
+    def columns(self) -> Iterable[str]:
+        return [self.placeholder_key.replace_with(field.name) for field in self.fields]
+
+    @property
     def composite(self) -> list[str]:
         names = [key.name for key in self.fields if key.is_composite]
 

@@ -204,7 +204,7 @@ class SqlTemplates:
 
     @property
     def columns(self) -> str:
-        return ", ".join(["[" + sql_field.name + "]" for sql_field in self.fields])
+        return ", ".join(self.fields.columns)
 
     def count_all(self) -> str:
         return f"""
