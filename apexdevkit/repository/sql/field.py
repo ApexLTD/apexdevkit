@@ -309,11 +309,17 @@ class _Where:
 
 @dataclass(frozen=True)
 class NoFilterFilter:
+    def continue_with(self, following: FilterLink) -> FilterLink:
+        return following
+
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return operation
 
 
 class FilterLink(Protocol):
+    def continue_with(self, following: FilterLink) -> FilterLink:
+        pass
+
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         pass
 
@@ -324,6 +330,9 @@ class ParentFilter:
     filter: SqlFilter
 
     following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def continue_with(self, following: FilterLink) -> FilterLink:
+        return replace(self, following=following)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return self.following.attach_to(operation.add(self._filter()))
@@ -345,7 +354,11 @@ class ParentFilter:
 class StandardFilter:
     fields: Iterable[SqlField]
     filter: SqlFilter
+
     following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def continue_with(self, following: FilterLink) -> FilterLink:
+        return replace(self, following=following)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return self.following.attach_to(
@@ -356,7 +369,11 @@ class StandardFilter:
 @dataclass(frozen=True)
 class CustomFilter:
     items: Iterable[str] = field(default_factory=list)
+
     following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def continue_with(self, following: FilterLink) -> FilterLink:
+        return replace(self, following=following)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return self.following.attach_to(operation.add_many(self.items))
@@ -372,6 +389,9 @@ class IdFilter:
     read_id: bool = False
 
     following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def continue_with(self, following: FilterLink) -> FilterLink:
+        return replace(self, following=following)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
