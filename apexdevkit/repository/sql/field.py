@@ -171,6 +171,75 @@ class SqlFieldManager:
         include_id: bool = False,
         read_id: bool = False,
     ) -> str:
+        return SqlWhere(
+            fields=self.fields,
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+            custom_filters=self.custom_filters,
+        ).where_statement(include_id=include_id, read_id=read_id)
+
+    def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
+        return FluentDict(raw).merge(self.fields.as_payload())
+
+    @dataclass
+    class Builder:
+        placeholder_value: PlaceHolder
+        placeholder_key: PlaceHolder
+
+        fields: SqlFieldSet = field(default_factory=SqlFieldSet)
+        custom_filters: list[str] = field(default_factory=list)
+
+        @classmethod
+        def for_sqlite(cls) -> Self:
+            return cls(
+                placeholder_key=SqliteKeyPlaceholder(),
+                placeholder_value=SqliteValuePlaceholder(),
+            )
+
+        @classmethod
+        def for_mssql(cls) -> Self:
+            return cls(
+                placeholder_key=MsSqlKeyPlaceholder(),
+                placeholder_value=MsSqlValuePlaceholder(),
+            )
+
+        def with_fields(self, fields: SqlFieldSet) -> Self:
+            if not fields.contains_id():
+                raise ValueError("Id field is not provided!")
+
+            self.fields = fields
+
+            return self
+
+        def with_custom_filters(self, fields: list[str]) -> Self:
+            self.custom_filters = fields
+
+            return self
+
+        def build(self) -> SqlFieldManager:
+            return SqlFieldManager(
+                fields=self.fields,
+                custom_filters=self.custom_filters,
+                placeholder_value=self.placeholder_value,
+                placeholder_key=self.placeholder_key,
+            )
+
+
+@dataclass(frozen=True)
+class SqlWhere:
+    fields: SqlFieldSet
+
+    placeholder_key: PlaceHolder
+    placeholder_value: PlaceHolder
+
+    custom_filters: Iterable[str] = field(default_factory=list)
+
+    def where_statement(
+        self,
+        *,
+        include_id: bool = False,
+        read_id: bool = False,
+    ) -> str:
         statements = [
             statement
             for statement in [
@@ -180,13 +249,11 @@ class SqlFieldManager:
             ]
             if statement != ""
         ]
+
         if len(statements) > 0:
             return "WHERE " + " AND ".join(statements)
 
         return ""
-
-    def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
-        return FluentDict(raw).merge(self.fields.as_payload())
 
     def _parent_filter(self) -> str:
         result = next((key for key in self.fields if key.is_parent), None)
@@ -268,49 +335,6 @@ class SqlFieldManager:
             + " = "
             + self.placeholder_value.replace_with(name + "_filter_" + str(index))
         )
-
-    @dataclass
-    class Builder:
-        placeholder_value: PlaceHolder
-        placeholder_key: PlaceHolder
-
-        fields: SqlFieldSet = field(default_factory=SqlFieldSet)
-        custom_filters: list[str] = field(default_factory=list)
-
-        @classmethod
-        def for_sqlite(cls) -> Self:
-            return cls(
-                placeholder_key=SqliteKeyPlaceholder(),
-                placeholder_value=SqliteValuePlaceholder(),
-            )
-
-        @classmethod
-        def for_mssql(cls) -> Self:
-            return cls(
-                placeholder_key=MsSqlKeyPlaceholder(),
-                placeholder_value=MsSqlValuePlaceholder(),
-            )
-
-        def with_fields(self, fields: SqlFieldSet) -> Self:
-            if not fields.contains_id():
-                raise ValueError("Id field is not provided!")
-
-            self.fields = fields
-
-            return self
-
-        def with_custom_filters(self, fields: list[str]) -> Self:
-            self.custom_filters = fields
-
-            return self
-
-        def build(self) -> SqlFieldManager:
-            return SqlFieldManager(
-                fields=self.fields,
-                custom_filters=self.custom_filters,
-                placeholder_value=self.placeholder_value,
-                placeholder_key=self.placeholder_key,
-            )
 
 
 class PlaceHolder(ABC):
