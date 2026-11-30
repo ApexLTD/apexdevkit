@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any, Self
 from pypebbles import FluentDict
 
 from apexdevkit.error import ExistsError
-from apexdevkit.formatter import NoFormatter
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import SqlField, SqlFieldManager, SqlFieldSet
 
@@ -120,7 +119,7 @@ class MsSqlTableBuilder[T]:
         return TableWithRevert(
             inner=AutoMsSqlTable[T](
                 fields=self.fields,
-                formatter=with_a or NoFormatter(),
+                formatter=with_a,
                 templates=SqlTemplates(
                     target=self.target,
                     fields=(
