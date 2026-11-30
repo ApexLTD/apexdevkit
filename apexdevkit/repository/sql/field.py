@@ -271,24 +271,17 @@ class SqlWhere:
         return self.where_statement(read_id=False)
 
     def where_statement(self, *, read_id: bool = False) -> str:
+        filter_ = SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        )
+
         statements = (
-            ParentFilter(
-                self.fields.parent,
-                filter=SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ),
-            )
+            ParentFilter(self.fields.parent, filter=filter_)
             .attach_to(SqlAnd())
             .add(self._id_filter(read_id=read_id))
             .add_many(self.custom_filters)
-            .add_many(
-                SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ).for_a(item)
-                for item in self.fields.for_filtering()
-            )
+            .add_many(filter_.for_a(item) for item in self.fields.for_filtering())
         )
 
         if len(statements) > 0:
@@ -326,23 +319,16 @@ class SqlWhere:
 @dataclass(frozen=True)
 class PlainWhere(SqlWhere):
     def compile(self) -> str:
+        filter_ = SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        )
+
         statements = (
-            ParentFilter(
-                self.fields.parent,
-                filter=SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ),
-            )
+            ParentFilter(self.fields.parent, filter=filter_)
             .attach_to(SqlAnd())
             .add_many(self.custom_filters)
-            .add_many(
-                SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ).for_a(item)
-                for item in self.fields.for_filtering()
-            )
+            .add_many(filter_.for_a(item) for item in self.fields.for_filtering())
         )
 
         if len(statements) > 0:
