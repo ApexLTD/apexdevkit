@@ -318,12 +318,24 @@ class SqlWhere:
         )
 
     def filter_for_a(self, sql_field: SqlField) -> str:
+        return SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        ).for_a(sql_field)
+
+
+@dataclass(frozen=True)
+class SqlFilter:
+    placeholder_key: PlaceHolder
+    placeholder_value: PlaceHolder
+
+    def for_a(self, sql_field: SqlField) -> str:
         return " OR ".join(
-            self.filter_with_a(sql_field.name, value, index)
+            self.with_a(sql_field.name, value, index)
             for index, value in enumerate(sql_field.filter_values)
         )
 
-    def filter_with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
+    def with_a(self, name: str, value: Any | NotNone | None, index: int) -> str:
         if value is None:
             return self.placeholder_key.is_null(name)
 
