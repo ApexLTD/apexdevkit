@@ -259,6 +259,17 @@ class SqlFieldManager:
 
 
 @dataclass(frozen=True)
+class _Where:
+    clause: SqlOperation
+
+    def compile(self) -> str:
+        if len(self.clause) < 1:
+            return ""
+
+        return "WHERE " + self.clause.compile()
+
+
+@dataclass(frozen=True)
 class SqlWhere:
     fields: SqlFieldSet
 
@@ -294,10 +305,7 @@ class SqlWhere:
             ),
         ).attach_to(SqlAnd())
 
-        if len(statements) > 0:
-            return "WHERE " + statements.compile()
-
-        return ""
+        return _Where(statements).compile()
 
 
 @dataclass(frozen=True)
@@ -320,10 +328,7 @@ class PlainWhere(SqlWhere):
             ),
         ).attach_to(SqlAnd())
 
-        if len(statements) > 0:
-            return "WHERE " + statements.compile()
-
-        return ""
+        return _Where(statements).compile()
 
 
 @dataclass(frozen=True)
