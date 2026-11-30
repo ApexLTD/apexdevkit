@@ -322,16 +322,23 @@ class SqlWhere:
         )
 
 
+@dataclass(frozen=True)
 class SqlOr:
+    operands: list[str] = field(default_factory=list)
+
     def __call__(self, operands: Iterable[str]) -> str:
-        operands_ = list(operands)
-        match len(operands_):
+        self.operands.extend(operands)
+
+        return self.compile()
+
+    def compile(self) -> str:
+        match len(self.operands):
             case 0:
                 return ""
             case 1:
-                return operands_[0]
+                return self.operands[0]
             case _:
-                return "(" + " OR ".join(operands_) + ")"
+                return "(" + " OR ".join(self.operands) + ")"
 
 
 @dataclass(frozen=True)
