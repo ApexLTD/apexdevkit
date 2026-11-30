@@ -301,10 +301,7 @@ class SqlWhere:
                 val_expr = self.placeholder_value.replace_with(id_field.name)
                 clauses.append(f"{key_expr} = {val_expr}")
 
-        if len(clauses) == 1:
-            return clauses[0]
-
-        return "(" + " OR ".join(clauses) + ")"
+        return SqlOr()(clauses)
 
     def _general_filters(self) -> str:
         return " AND ".join(
@@ -325,16 +322,25 @@ class SqlWhere:
         )
 
 
+class SqlOr:
+    def __call__(self, operands: Iterable[str]) -> str:
+        operands_ = list(operands)
+        match len(operands_):
+            case 0:
+                return ""
+            case 1:
+                return operands_[0]
+            case _:
+                return "(" + " OR ".join(operands_) + ")"
+
+
 @dataclass(frozen=True)
 class SqlFilter:
     placeholder_key: PlaceHolder
     placeholder_value: PlaceHolder
 
     def for_a(self, sql_field: SqlField) -> str:
-        return f"({self.union_filter_for(sql_field)})"
-
-    def union_filter_for(self, sql_field: SqlField) -> str:
-        return " OR ".join(
+        return SqlOr()(
             self.filter_with_a(sql_field.name, value, index)
             for index, value in sql_field.filters
         )
