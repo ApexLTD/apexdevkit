@@ -207,11 +207,13 @@ class SqlTemplates:
         return ", ".join(self.fields.columns)
 
     def count_all(self) -> str:
-        return f"""
-            SELECT count(*) AS n_items
-            FROM {self.target}
-            {self.fields.where().compile()}
-        """
+        return "\n".join(
+            [
+                "SELECT count(*) AS n_items",
+                f"FROM {self.target}",
+                self.fields.where().compile(),
+            ]
+        )
 
     def insert(self) -> str:
         columns = ", ".join(
@@ -225,44 +227,47 @@ class SqlTemplates:
             output = ", ".join(
                 ["[" + field.name + "] AS " + field.name for field in self.fields]
             )
-            where_statement = f"""
-                FROM {self.target}
-                {self.fields.where_statement(include_id=True, read_id=True)}
-            """
+            where_statement = "\n".join(
+                [
+                    f"FROM {self.target}",
+                    self.fields.where_statement(include_id=True, read_id=True),
+                ]
+            )
         except ValueError:
             output = ", ".join(
                 ["%(" + field.name + ")s AS " + field.name for field in self.fields]
             )
             where_statement = ""
 
-        return f"""
-            INSERT INTO {self.target} (
-                {columns}
-            )
-            VALUES (
-                {placeholders}
-            );
-            SELECT
-                {output}
-            {where_statement}
-        """
+        return "\n".join(
+            [
+                "INSERT",
+                f"INTO {self.target}",
+                f"\n(\n\t{columns}\n)",
+                f"VALUES (\n\t{placeholders}\n);",
+                f"SELECT\n\t{output}",
+                where_statement,
+            ]
+        )
 
     def select(self) -> str:
-        return f"""
-            SELECT
-                {self.columns}
-            FROM {self.target}
-            {self.fields.where_statement(include_id=True)}
-        """
+        return "\n".join(
+            [
+                f"SELECT\n\t{self.columns}",
+                f"FROM {self.target}",
+                self.fields.where_statement(include_id=True),
+            ]
+        )
 
     def select_all(self) -> str:
-        return f"""
-            SELECT
-                {self.columns}
-            FROM {self.target}
-            {self.fields.where().compile()}
-            {self.fields.order}
-        """
+        return "\n".join(
+            [
+                f"SELECT\n\t{self.columns}",
+                f"FROM {self.target}",
+                self.fields.where().compile(),
+                self.fields.order,
+            ]
+        )
 
     def update(self) -> str:
         updates = ", ".join(
@@ -273,26 +278,31 @@ class SqlTemplates:
             ]
         )
 
-        return f"""
-            UPDATE {self.target}
-            SET
-                {updates}
-            {self.fields.where_statement(include_id=True)}
-        """
+        return "\n".join(
+            [
+                f"UPDATE {self.target}",
+                f"SET\n\t{updates}",
+                self.fields.where_statement(include_id=True),
+            ]
+        )
 
     def delete(self) -> str:
-        return f"""
-            DELETE
-            FROM {self.target}
-            {self.fields.where_statement(include_id=True)}
-        """
+        return "\n".join(
+            [
+                "DELETE",
+                f"FROM {self.target}",
+                self.fields.where_statement(include_id=True),
+            ]
+        )
 
     def delete_all(self) -> str:
-        return f"""
-            DELETE
-            FROM {self.target}
-            {self.fields.where().compile()}
-        """
+        return "\n".join(
+            [
+                "DELETE",
+                f"FROM {self.target}",
+                self.fields.where().compile(),
+            ]
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -1,4 +1,6 @@
-INSERT INTO [test].[apples] (
+INSERT
+INTO [test].[apples]
+(
     [apid], [clr]
 )
 VALUES (
@@ -6,6 +8,6 @@ VALUES (
 );
 SELECT
     [apid] AS apid, [clr] AS clr
-    FROM [test].[apples]
-    WHERE [apid] = 1
+FROM [test].[apples]
+WHERE [apid] = 1
 REVERT

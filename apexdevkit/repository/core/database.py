@@ -84,7 +84,7 @@ class DatabaseCommand:
 
     @property
     def sql(self) -> str:
-        return dedent(self.value)
+        return dedent(self.value.expandtabs(4))
 
     def with_data(
         self, value: _RawData | None = None, **fields: Any
