@@ -297,9 +297,9 @@ class SqlWhere:
         id_field = self.fields.id_field
 
         value_expr = (
-            self.placeholder_value.replace_with(id_field.name)
-            if not read_id or id_field.include_in_insert
-            else "SCOPE_IDENTITY()"
+            "SCOPE_IDENTITY()"
+            if read_id and not id_field.include_in_insert
+            else self.placeholder_value.replace_with(id_field.name)
         )
 
         compiler = SqlOr().add(
