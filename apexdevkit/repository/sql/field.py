@@ -304,18 +304,14 @@ class SqlWhere:
         return (
             SqlAnd()
             .add_many(self.custom_filters)
-            .add_many(self.standard_filters)
+            .add_many(
+                SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ).for_a(item)
+                for item in self.fields.for_filtering()
+            )
             .compile()
-        )
-
-    @property
-    def standard_filters(self) -> Iterable[str]:
-        yield from (
-            SqlFilter(
-                placeholder_key=self.placeholder_key,
-                placeholder_value=self.placeholder_value,
-            ).for_a(item)
-            for item in self.fields.for_filtering()
         )
 
 
