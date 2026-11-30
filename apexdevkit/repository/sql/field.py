@@ -362,8 +362,11 @@ class ParentFilter:
         if self.parent is None:
             return ""
 
-        return self.filter.filter_with_a(
-            name=self.parent.name,
+        return FilterPlaceholder(
+            key=self.filter.placeholder_key,
+            value=self.filter.placeholder_value,
+        ).replace(
+            key=self.parent.name,
             value=self.parent.parent_value,
         )
 
@@ -425,30 +428,36 @@ class SqlFilter:
         return (
             SqlOr()
             .add_many(
-                self.filter_with_a(sql_field.name, value, index)
+                FilterPlaceholder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                ).replace(
+                    key=sql_field.name,
+                    value=value,
+                    index=index,
+                )
                 for index, value in sql_field.filters
             )
             .compile()
         )
 
-    def filter_with_a(
-        self,
-        name: str,
-        value: Any | NotNone | None,
-        index: int = -1,
-    ) -> str:
+
+@dataclass(frozen=True)
+class FilterPlaceholder:
+    key: PlaceHolder
+    value: PlaceHolder
+
+    def replace(self, key: str, value: Any, index: int = -1) -> str:
         if value is None:
-            return self.placeholder_key.is_null(name)
+            return self.key.is_null(key)
 
         if isinstance(value, NotNone):
-            return self.placeholder_key.is_not_null(name)
+            return self.key.is_not_null(key)
 
         return (
-            self.placeholder_key.replace_with(name)
+            self.key.replace_with(key)
             + " = "
-            + self.placeholder_value.replace_with(
-                name + (f"_filter_{index}" if index >= 0 else "")
-            )
+            + self.value.replace_with(key + (f"_filter_{index}" if index >= 0 else ""))
         )
 
 
