@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Any, Protocol, Self
 
 from pypebbles import FluentDict
 
@@ -96,6 +96,14 @@ class SqlFieldSet:
                 return item
 
         raise RuntimeError("FieldSet does not contain Id field.")
+
+    @property
+    def parent(self) -> SqlField | None:
+        for item in self.items:
+            if item.is_parent:
+                return item
+
+        return None
 
     def contains_id(self) -> bool:
         return any(i.is_id for i in self.items)
@@ -283,15 +291,17 @@ class SqlWhere:
         return ""
 
     def _parent_filter(self) -> str:
-        result = next((key for key in self.fields if key.is_parent), None)
-
-        if result is None:
-            return ""
-
-        return SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        ).filter_with_a(name=result.name, value=result.parent_value)
+        return (
+            ParentFilter(
+                self.fields.parent,
+                filter=SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ),
+            )
+            .attach_to(SqlOr())
+            .compile()
+        )
 
     def _id_filter(self, *, read_id: bool) -> str:
         id_field = self.fields.id_field
@@ -340,6 +350,37 @@ class PlainWhere(SqlWhere):
             return "WHERE " + statements.compile()
 
         return ""
+
+
+@dataclass(frozen=True)
+class NoFilterFilter:
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        return operation
+
+
+class FilterLink(Protocol):
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        pass
+
+
+@dataclass(frozen=True)
+class ParentFilter:
+    parent: SqlField | None
+    filter: SqlFilter
+
+    following: FilterLink = field(default_factory=NoFilterFilter)
+
+    def attach_to(self, operation: SqlOperation):
+        return self.following.attach_to(operation.add(self._filter()))
+
+    def _filter(self) -> str:
+        if self.parent is None:
+            return ""
+
+        return self.filter.filter_with_a(
+            name=self.parent.name,
+            value=self.parent.parent_value,
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
