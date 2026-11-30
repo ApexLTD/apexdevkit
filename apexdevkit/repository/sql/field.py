@@ -313,15 +313,14 @@ class SqlWhere:
     @property
     def standard_filters(self) -> Iterable[str]:
         yield from (
-            f"({self.filter_for_a(sql_field=item)})"
+            f"({
+                SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ).for_a(item)
+            })"
             for item in self.fields.for_filtering()
         )
-
-    def filter_for_a(self, sql_field: SqlField) -> str:
-        return SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        ).for_a(sql_field)
 
 
 @dataclass(frozen=True)
