@@ -272,8 +272,14 @@ class SqlWhere:
 
     def where_statement(self, *, read_id: bool = False) -> str:
         statements = (
-            SqlAnd()
-            .add(self._parent_filter())
+            ParentFilter(
+                self.fields.parent,
+                filter=SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ),
+            )
+            .attach_to(SqlAnd())
             .add(self._id_filter(read_id=read_id))
             .add_many(self.custom_filters)
             .add_many(
@@ -289,19 +295,6 @@ class SqlWhere:
             return "WHERE " + statements.compile()
 
         return ""
-
-    def _parent_filter(self) -> str:
-        return (
-            ParentFilter(
-                self.fields.parent,
-                filter=SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
-                ),
-            )
-            .attach_to(SqlOr())
-            .compile()
-        )
 
     def _id_filter(self, *, read_id: bool) -> str:
         id_field = self.fields.id_field
@@ -334,8 +327,14 @@ class SqlWhere:
 class PlainWhere(SqlWhere):
     def compile(self) -> str:
         statements = (
-            SqlAnd()
-            .add(self._parent_filter())
+            ParentFilter(
+                self.fields.parent,
+                filter=SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ),
+            )
+            .attach_to(SqlAnd())
             .add_many(self.custom_filters)
             .add_many(
                 SqlFilter(
