@@ -9,6 +9,7 @@ from .field import OrderDirection, SqlFieldSet
 from .filters import (
     CustomFilter,
     FilterLink,
+    FilterPlaceholder,
     IdFilter,
     ParentFilter,
     SqlFilter,
@@ -137,8 +138,10 @@ class SqlFieldManager:
         @property
         def _filters(self) -> FilterLink:
             sql_filter = SqlFilter(
-                key=self.placeholder_key,
-                value=self.placeholder_value,
+                placeholder=FilterPlaceholder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                ),
             )
 
             return ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
