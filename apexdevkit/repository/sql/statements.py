@@ -15,7 +15,7 @@ from .filters import (
     ParentFilter,
     StandardFilter,
 )
-from .operations import SqlAnd
+from .operations import SqlAnd, SqlColumnSet
 from .placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
@@ -43,8 +43,13 @@ class SqlFieldManager:
         return self.fields.id_field.name
 
     @property
-    def columns(self) -> list[str]:
-        return [self.placeholder_key.replace_with(f.name) for f in self.fields]
+    def columns(self) -> SqlColumnSet:
+        result = SqlColumnSet()
+
+        for f in self.fields:
+            result.add(self.placeholder_key.replace_with(f.name))
+
+        return result
 
     @property
     def composite(self) -> list[str]:

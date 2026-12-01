@@ -210,7 +210,7 @@ class SqlTemplates:
 
     @property
     def columns(self) -> SqlColumnSet:
-        return SqlColumnSet(operands=self.fields.columns)
+        return self.fields.columns
 
     @staticmethod
     def combine(*sql: Any) -> str:
