@@ -107,14 +107,17 @@ class SqlFieldManager:
         )
 
         return _Where(
-            ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
-                IdFilter(
-                    fields=self.fields,
-                    placeholder_value=self.placeholder_value,
-                    placeholder_key=self.placeholder_key,
-                    read_id=read_id,
-                ).continue_with(self.filters),
-            )
+            IdFilter(
+                fields=self.fields,
+                placeholder_value=self.placeholder_value,
+                placeholder_key=self.placeholder_key,
+                read_id=read_id,
+            ).continue_with(
+                ParentFilter(
+                    self.fields.parent,
+                    filter=sql_filter,
+                ).continue_with(self.filters)
+            ),
         ).compile()
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:

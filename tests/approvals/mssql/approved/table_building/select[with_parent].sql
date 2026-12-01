@@ -3,5 +3,5 @@ SELECT
     [clr],
     [pid]
 FROM [test].[apples]
-WHERE ([pid] = test AND [apid] = 1)
+WHERE ([apid] = 1 AND [pid] = test)
 REVERT
