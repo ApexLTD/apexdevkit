@@ -275,7 +275,8 @@ class SqlTemplates:
     def select(self) -> str:
         return "\n".join(
             [
-                f"SELECT\n{self.columns}",
+                "SELECT",
+                str(self.columns),
                 f"FROM {self.target}",
                 self.fields.where().with_id().compile(),
             ]
@@ -284,7 +285,8 @@ class SqlTemplates:
     def select_all(self) -> str:
         return "\n".join(
             [
-                f"SELECT\n{self.columns}",
+                "SELECT",
+                str(self.columns),
                 f"FROM {self.target}",
                 self.fields.where().without_id().compile(),
                 self.fields.order,
