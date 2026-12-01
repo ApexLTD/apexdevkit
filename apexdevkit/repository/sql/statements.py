@@ -69,10 +69,7 @@ class SqlFieldManager:
     def __iter__(self) -> Iterator[SqlField]:
         yield from self.fields
 
-    def where(self) -> _Where:
-        return self.where_alt().without_id()
-
-    def where_alt(self) -> WhereStatement:
+    def where(self) -> WhereStatement:
         return WhereStatement(
             fields=self.fields,
             filters=self.filters,

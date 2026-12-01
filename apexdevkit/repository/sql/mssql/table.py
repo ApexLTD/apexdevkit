@@ -212,7 +212,7 @@ class SqlTemplates:
             [
                 "SELECT count(*) AS n_items",
                 f"FROM {self.target}",
-                self.fields.where().compile(),
+                self.fields.where().without_id().compile(),
             ]
         )
 
@@ -261,7 +261,7 @@ class SqlTemplates:
             [
                 f"SELECT\n{self.columns}",
                 f"FROM {self.target}",
-                self.fields.where().compile(),
+                self.fields.where().without_id().compile(),
                 self.fields.order,
             ]
         )
@@ -297,7 +297,7 @@ class SqlTemplates:
             [
                 "DELETE",
                 f"FROM {self.target}",
-                self.fields.where().compile(),
+                self.fields.where().without_id().compile(),
             ]
         )
 
