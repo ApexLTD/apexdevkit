@@ -128,7 +128,7 @@ def test_where_statement_includes_id_filter_when_requested() -> None:
         .build()
     )
 
-    assert manager.where_statement(include_id=True) == "WHERE id = :id"
+    assert manager.where().with_id().compile() == "WHERE id = :id"
 
 
 def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
@@ -143,8 +143,7 @@ def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
     )
 
     assert (
-        manager.where_statement(include_id=True)
-        == "WHERE (id = :id OR external_id = :id)"
+        manager.where().with_id().compile() == "WHERE (id = :id OR external_id = :id)"
     )
 
 
