@@ -27,6 +27,9 @@ class SqlOperation(ABC):
 
         return self
 
+    def __str__(self) -> str:
+        return self.compile()
+
     @abstractmethod
     def compile(self) -> str:
         pass

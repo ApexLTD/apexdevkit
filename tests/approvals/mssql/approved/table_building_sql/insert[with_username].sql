@@ -2,7 +2,8 @@ EXECUTE AS USER = 'test'
 INSERT
 INTO [test].[apples]
 (
-    [apid], [clr]
+    [apid],
+    [clr]
 )
 VALUES (
     %(apid)s, %(clr)s

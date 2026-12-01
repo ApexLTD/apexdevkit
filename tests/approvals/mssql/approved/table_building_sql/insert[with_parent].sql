@@ -1,7 +1,9 @@
 INSERT
 INTO [test].[apples]
 (
-    [apid], [clr], [pid]
+    [apid],
+    [clr],
+    [pid]
 )
 VALUES (
     %(apid)s, %(clr)s, %(pid)s

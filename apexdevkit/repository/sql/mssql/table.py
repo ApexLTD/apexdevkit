@@ -209,8 +209,8 @@ class SqlTemplates:
     fields: SqlFieldManager
 
     @property
-    def columns(self) -> str:
-        return SqlColumnSet(operands=self.fields.columns).compile()
+    def columns(self) -> SqlColumnSet:
+        return SqlColumnSet(operands=self.fields.columns)
 
     def count_all(self) -> str:
         return "\n".join(
@@ -222,8 +222,8 @@ class SqlTemplates:
         )
 
     def insert(self) -> str:
-        columns = ", ".join(
-            [
+        columns = SqlColumnSet(
+            operands=[
                 MsSqlKeyPlaceholder().replace_with(f.name)
                 for f in self.fields
                 if f.include_in_insert
@@ -260,7 +260,7 @@ class SqlTemplates:
             [
                 "INSERT",
                 f"INTO {self.target}",
-                f"\n(\n\t{columns}\n)",
+                f"\n(\n{columns}\n)",
                 f"VALUES (\n\t{placeholders}\n);",
                 f"SELECT\n\t{output}",
                 where_statement,
