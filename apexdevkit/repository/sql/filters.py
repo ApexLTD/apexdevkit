@@ -1,16 +1,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, Protocol, Self
+from typing import TYPE_CHECKING, Protocol, Self
 
-from apexdevkit.repository.sql import NotNone, SqlField
 from apexdevkit.repository.sql.operations import SqlOperation, SqlOr
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from apexdevkit.repository.sql import SqlField
     from apexdevkit.repository.sql.field import SqlFieldSet
-    from apexdevkit.repository.sql.placeholders import KVPlaceHolder, PlaceHolder
+    from apexdevkit.repository.sql.placeholders import FilterPlaceholder, KVPlaceHolder
 
 
 @dataclass(frozen=True)
@@ -138,23 +138,4 @@ class SqlFilter:
                 for index, value in sql_field.filters
             )
             .compile()
-        )
-
-
-@dataclass(frozen=True)
-class FilterPlaceholder:
-    key: PlaceHolder
-    value: PlaceHolder
-
-    def replace(self, key: str, value: Any, index: int = -1) -> str:
-        if value is None:
-            return self.key.is_null(key)
-
-        if isinstance(value, NotNone):
-            return self.key.is_not_null(key)
-
-        return (
-            self.key.replace_with(key)
-            + " = "
-            + self.value.replace_with(key + (f"_filter_{index}" if index >= 0 else ""))
         )

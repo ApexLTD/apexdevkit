@@ -9,7 +9,6 @@ from .field import OrderDirection, SqlFieldSet
 from .filters import (
     CustomFilter,
     FilterLink,
-    FilterPlaceholder,
     IdFilter,
     InsertedIdFilter,
     ParentFilter,
@@ -17,6 +16,7 @@ from .filters import (
 )
 from .operations import SqlAnd, SqlColumnSet
 from .placeholders import (
+    FilterPlaceholder,
     KVPlaceHolder,
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,

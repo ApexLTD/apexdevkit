@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import Any
+
+from apexdevkit.repository.sql import NotNone
 
 
 class PlaceHolder(ABC):
@@ -67,4 +70,23 @@ class KVPlaceHolder:
     def compile(self, name: str, value: str = ""):
         return (
             f"{self.key.replace_with(name)} = {self.value.replace_with(value or name)}"
+        )
+
+
+@dataclass(frozen=True)
+class FilterPlaceholder:
+    key: PlaceHolder
+    value: PlaceHolder
+
+    def replace(self, key: str, value: Any, index: int = -1) -> str:
+        if value is None:
+            return self.key.is_null(key)
+
+        if isinstance(value, NotNone):
+            return self.key.is_not_null(key)
+
+        return (
+            self.key.replace_with(key)
+            + " = "
+            + self.value.replace_with(key + (f"_filter_{index}" if index >= 0 else ""))
         )
