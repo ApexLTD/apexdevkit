@@ -12,7 +12,6 @@ from .filters import (
     FilterPlaceholder,
     IdFilter,
     ParentFilter,
-    SqlFilter,
     StandardFilter,
 )
 from .operations import SqlAnd
@@ -137,18 +136,19 @@ class SqlFieldManager:
 
         @property
         def _filters(self) -> FilterLink:
-            sql_filter = SqlFilter(
-                placeholder=FilterPlaceholder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
-                ),
+            placeholder = FilterPlaceholder(
+                key=self.placeholder_key,
+                value=self.placeholder_value,
             )
 
-            return ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
+            return ParentFilter(
+                self.fields.parent,
+                placeholder=placeholder,
+            ).continue_with(
                 CustomFilter(items=self.custom_filters).continue_with(
                     StandardFilter(
                         fields=list(self.fields.for_filtering()),
-                        filter=sql_filter,
+                        placeholder=placeholder,
                     ),
                 )
             )

@@ -33,7 +33,7 @@ class FilterLink(Protocol):
 @dataclass(frozen=True)
 class ParentFilter:
     parent: SqlField | None
-    filter: SqlFilter
+    placeholder: FilterPlaceholder
 
     following: FilterLink = field(default_factory=NoFilterFilter)
 
@@ -47,7 +47,7 @@ class ParentFilter:
         if self.parent is None:
             return ""
 
-        return self.filter.placeholder.replace(
+        return self.placeholder.replace(
             key=self.parent.name,
             value=self.parent.parent_value,
         )
@@ -56,7 +56,7 @@ class ParentFilter:
 @dataclass(frozen=True)
 class StandardFilter:
     fields: Iterable[SqlField]
-    filter: SqlFilter
+    placeholder: FilterPlaceholder
 
     following: FilterLink = field(default_factory=NoFilterFilter)
 
@@ -65,7 +65,9 @@ class StandardFilter:
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return self.following.attach_to(
-            operation.add_many(self.filter.for_a(item) for item in self.fields)
+            operation.add_many(
+                SqlFilter(self.placeholder).for_a(item) for item in self.fields
+            )
         )
 
 
