@@ -81,20 +81,18 @@ class CustomFilter(FilterLinkBase):
 
 
 @dataclass(frozen=True, kw_only=True)
-class IdFilter(FilterLinkBase):
+class IdFilterReadIdTrue(FilterLinkBase):
     fields: SqlFieldSet
 
     placeholder_key: PlaceHolder
     placeholder_value: PlaceHolder
-
-    read_id: bool = False
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
 
         value_expr = (
             "SCOPE_IDENTITY()"
-            if self.read_id and not id_field.include_in_insert
+            if not id_field.include_in_insert
             else self.placeholder_value.replace_with(id_field.name)
         )
 
@@ -102,16 +100,35 @@ class IdFilter(FilterLinkBase):
             f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
         )
 
-        if not self.read_id:
-            selectable_fields = [
-                selectable
-                for selectable in self.fields
-                if selectable.is_selectable and not selectable.is_id
-            ]
-            for selectable in selectable_fields:
-                key_expr = self.placeholder_key.replace_with(selectable.name)
-                val_expr = self.placeholder_value.replace_with(id_field.name)
-                compiler.add(f"{key_expr} = {val_expr}")
+        return super().attach_to(operation.add(compiler.compile()))
+
+
+@dataclass(frozen=True, kw_only=True)
+class IdFilterReadIdFalse(FilterLinkBase):
+    fields: SqlFieldSet
+
+    placeholder_key: PlaceHolder
+    placeholder_value: PlaceHolder
+
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        id_field = self.fields.id_field
+
+        value_expr = self.placeholder_value.replace_with(id_field.name)
+
+        compiler = SqlOr().add(
+            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
+        )
+
+        selectable_fields = [
+            selectable
+            for selectable in self.fields
+            if selectable.is_selectable and not selectable.is_id
+        ]
+
+        for selectable in selectable_fields:
+            key_expr = self.placeholder_key.replace_with(selectable.name)
+            val_expr = self.placeholder_value.replace_with(id_field.name)
+            compiler.add(f"{key_expr} = {val_expr}")
 
         return super().attach_to(operation.add(compiler.compile()))
 

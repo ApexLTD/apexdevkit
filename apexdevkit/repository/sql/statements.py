@@ -10,7 +10,8 @@ from .filters import (
     CustomFilter,
     FilterLink,
     FilterPlaceholder,
-    IdFilter,
+    IdFilterReadIdFalse,
+    IdFilterReadIdTrue,
     ParentFilter,
     StandardFilter,
 )
@@ -79,14 +80,20 @@ class SqlFieldManager:
     ) -> str:
         _ = include_id
 
-        return _Where(
-            IdFilter(
+        filters = IdFilterReadIdFalse(
+            fields=self.fields,
+            placeholder_value=self.placeholder_value,
+            placeholder_key=self.placeholder_key,
+        ).continue_with(self.filters)
+
+        if read_id:
+            filters = IdFilterReadIdTrue(
                 fields=self.fields,
                 placeholder_value=self.placeholder_value,
                 placeholder_key=self.placeholder_key,
-                read_id=read_id,
-            ).continue_with(self.filters),
-        ).compile()
+            ).continue_with(self.filters)
+
+        return _Where(filters).compile()
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         return FluentDict(raw).merge(self.fields.as_payload())
