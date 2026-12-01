@@ -229,7 +229,7 @@ class SqlTemplates:
             where_statement = "\n".join(
                 [
                     f"FROM {self.target}",
-                    self.fields.where_statement(include_id=True, read_id=True),
+                    self.fields.where().with_inserted_id().compile(),
                 ]
             )
         except ValueError:
