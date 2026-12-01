@@ -32,26 +32,10 @@ if TYPE_CHECKING:
 @dataclass
 class SqlFieldManager:
     fields: SqlFieldSet
-    custom_filters: list[str]
+    filters: FilterLink
 
     placeholder_value: PlaceHolder
     placeholder_key: PlaceHolder
-
-    @property
-    def filters(self) -> FilterLink:
-        sql_filter = SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        )
-
-        return ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
-            CustomFilter(items=self.custom_filters).continue_with(
-                StandardFilter(
-                    fields=self.fields.for_filtering(),
-                    filter=sql_filter,
-                ),
-            )
-        )
 
     @property
     def id_name(self) -> str:
@@ -145,9 +129,25 @@ class SqlFieldManager:
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
-                custom_filters=self.custom_filters,
                 placeholder_value=self.placeholder_value,
                 placeholder_key=self.placeholder_key,
+                filters=self._filters,
+            )
+
+        @property
+        def _filters(self) -> FilterLink:
+            sql_filter = SqlFilter(
+                placeholder_key=self.placeholder_key,
+                placeholder_value=self.placeholder_value,
+            )
+
+            return ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
+                CustomFilter(items=self.custom_filters).continue_with(
+                    StandardFilter(
+                        fields=list(self.fields.for_filtering()),
+                        filter=sql_filter,
+                    ),
+                )
             )
 
 
