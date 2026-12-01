@@ -1,6 +1,6 @@
 {
   "apid": "1",
-  "idempotency_id": null,
+  "uuid": null,
   "clr": "red",
   "pid": "test"
 }

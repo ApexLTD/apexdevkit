@@ -1,4 +1,3 @@
-
 from pytest_apex import ApprovalCase
 
 from apexdevkit.repository.sql.mssql import SqlTable

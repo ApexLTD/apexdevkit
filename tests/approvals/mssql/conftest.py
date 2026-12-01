@@ -26,6 +26,7 @@ _FORMATTER = AliasFormatter(
         id="apid",
         color="clr",
         parent="pid",
+        idempotency_id="uuid",
     ),
 )
 TABLE_WITHOUT_PARENT = (
@@ -57,6 +58,15 @@ TABLE_WITHOUT_USERNAME = (
     .with_a(sql_field=SqlField("clr"))
     .build(with_a=_FORMATTER)
 )
+TABLE_WITH_MULTIPLE_IDS = (
+    MsSqlTableBuilder[Apple]()
+    .with_schema("test")
+    .with_table("apples")
+    .with_a(sql_field=SqlField("apid").as_id().order_by())
+    .with_a(sql_field=SqlField("uuid").selectable())
+    .with_a(sql_field=SqlField("clr"))
+    .build(with_a=_FORMATTER)
+)
 
 
 @pytest.fixture(
@@ -65,6 +75,7 @@ TABLE_WITHOUT_USERNAME = (
         "no_username",
         "with_parent",
         "no_parent",
+        "with_multiple_ids",
     ]
 )
 def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
@@ -77,5 +88,7 @@ def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
             return TABLE_WITH_PARENT
         case "no_parent":
             return TABLE_WITHOUT_PARENT
+        case "with_multiple_ids":
+            return TABLE_WITH_MULTIPLE_IDS
         case _ as kind:
             raise RuntimeError(f"Unknown table type: {kind}")
