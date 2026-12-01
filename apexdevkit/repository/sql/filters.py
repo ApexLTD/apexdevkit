@@ -59,50 +59,35 @@ class ParentFilter(FilterLinkBase):
         )
 
 
-@dataclass(frozen=True)
-class StandardFilter:
+@dataclass(frozen=True, kw_only=True)
+class StandardFilter(FilterLinkBase):
     fields: Iterable[SqlField]
     placeholder: FilterPlaceholder
 
-    following: FilterLink = field(default_factory=NoFilterFilter)
-
-    def continue_with(self, following: FilterLink) -> FilterLink:
-        return replace(self, following=following)
-
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return self.following.attach_to(
+        return super().attach_to(
             operation.add_many(
                 SqlFilter(self.placeholder).for_a(item) for item in self.fields
             )
         )
 
 
-@dataclass(frozen=True)
-class CustomFilter:
+@dataclass(frozen=True, kw_only=True)
+class CustomFilter(FilterLinkBase):
     items: Iterable[str] = field(default_factory=list)
 
-    following: FilterLink = field(default_factory=NoFilterFilter)
-
-    def continue_with(self, following: FilterLink) -> FilterLink:
-        return replace(self, following=following)
-
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return self.following.attach_to(operation.add_many(self.items))
+        return super().attach_to(operation.add_many(self.items))
 
 
-@dataclass(frozen=True)
-class IdFilter:
+@dataclass(frozen=True, kw_only=True)
+class IdFilter(FilterLinkBase):
     fields: SqlFieldSet
 
     placeholder_key: PlaceHolder
     placeholder_value: PlaceHolder
 
     read_id: bool = False
-
-    following: FilterLink = field(default_factory=NoFilterFilter)
-
-    def continue_with(self, following: FilterLink) -> FilterLink:
-        return replace(self, following=following)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
@@ -128,7 +113,7 @@ class IdFilter:
                 val_expr = self.placeholder_value.replace_with(id_field.name)
                 compiler.add(f"{key_expr} = {val_expr}")
 
-        return self.following.attach_to(operation.add(compiler.compile()))
+        return super().attach_to(operation.add(compiler.compile()))
 
 
 @dataclass(frozen=True)
