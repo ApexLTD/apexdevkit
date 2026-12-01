@@ -5,18 +5,17 @@ from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
 
-from apexdevkit.repository.sql.field import (
+from .field import OrderDirection, SqlFieldSet
+from .filters import (
     CustomFilter,
     FilterLink,
     IdFilter,
-    OrderDirection,
     ParentFilter,
-    SqlFieldSet,
     SqlFilter,
     StandardFilter,
 )
-from apexdevkit.repository.sql.operations import SqlAnd
-from apexdevkit.repository.sql.placeholders import (
+from .operations import SqlAnd
+from .placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
     PlaceHolder,
@@ -27,7 +26,7 @@ from apexdevkit.repository.sql.placeholders import (
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Mapping
 
-    from apexdevkit.repository.sql import SqlField
+    from .field import SqlField
 
 
 @dataclass
