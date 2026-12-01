@@ -91,9 +91,9 @@ class IdFilterReadIdTrue(FilterLinkBase):
         id_field = self.fields.id_field
 
         value_expr = (
-            "SCOPE_IDENTITY()"
-            if not id_field.include_in_insert
-            else self.placeholder_value.replace_with(id_field.name)
+            self.placeholder_value.replace_with(id_field.name)
+            if id_field.include_in_insert
+            else "SCOPE_IDENTITY()"
         )
 
         compiler = SqlOr().add(
