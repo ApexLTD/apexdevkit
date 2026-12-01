@@ -142,7 +142,7 @@ class SqlFieldManager:
             )
 
             return ParentFilter(
-                self.fields.parent,
+                parent=self.fields.parent,
                 placeholder=placeholder,
             ).continue_with(
                 CustomFilter(items=self.custom_filters).continue_with(

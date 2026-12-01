@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol, Self
 
 from apexdevkit.repository.sql import NotNone, SqlField
 from apexdevkit.repository.sql.operations import SqlOperation, SqlOr
@@ -30,18 +30,24 @@ class FilterLink(Protocol):
         pass
 
 
-@dataclass(frozen=True)
-class ParentFilter:
-    parent: SqlField | None
-    placeholder: FilterPlaceholder
-
+@dataclass(frozen=True, kw_only=True)
+class FilterLinkBase:
     following: FilterLink = field(default_factory=NoFilterFilter)
 
-    def continue_with(self, following: FilterLink) -> FilterLink:
+    def continue_with(self, following: FilterLink) -> Self:
         return replace(self, following=following)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return self.following.attach_to(operation.add(self._filter()))
+        return self.following.attach_to(operation)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ParentFilter(FilterLinkBase):
+    parent: SqlField | None
+    placeholder: FilterPlaceholder
+
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        return super().attach_to(operation.add(self._filter()))
 
     def _filter(self) -> str:
         if self.parent is None:
