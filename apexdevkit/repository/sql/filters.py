@@ -48,8 +48,8 @@ class ParentFilter:
             return ""
 
         return FilterPlaceholder(
-            key=self.filter.placeholder_key,
-            value=self.filter.placeholder_value,
+            key=self.filter.key,
+            value=self.filter.value,
         ).replace(
             key=self.parent.name,
             value=self.parent.parent_value,
@@ -128,16 +128,16 @@ class IdFilter:
 
 @dataclass(frozen=True)
 class SqlFilter:
-    placeholder_key: PlaceHolder
-    placeholder_value: PlaceHolder
+    key: PlaceHolder
+    value: PlaceHolder
 
     def for_a(self, sql_field: SqlField) -> str:
         return (
             SqlOr()
             .add_many(
                 FilterPlaceholder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
+                    key=self.key,
+                    value=self.value,
                 ).replace(
                     key=sql_field.name,
                     value=value,

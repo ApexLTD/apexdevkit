@@ -137,8 +137,8 @@ class SqlFieldManager:
         @property
         def _filters(self) -> FilterLink:
             sql_filter = SqlFilter(
-                placeholder_key=self.placeholder_key,
-                placeholder_value=self.placeholder_value,
+                key=self.placeholder_key,
+                value=self.placeholder_value,
             )
 
             return ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
