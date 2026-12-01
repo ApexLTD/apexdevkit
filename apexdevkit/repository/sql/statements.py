@@ -77,29 +77,6 @@ class SqlFieldManager:
             placeholder_value=self.placeholder_value,
         )
 
-    def where_statement(
-        self,
-        *,
-        include_id: bool = True,
-        read_id: bool = False,
-    ) -> str:
-        _ = include_id
-
-        filters: FilterLink = IdFilter(
-            fields=self.fields,
-            placeholder_value=self.placeholder_value,
-            placeholder_key=self.placeholder_key,
-        )
-
-        if read_id:
-            filters = InsertedIdFilter(
-                id_field=self.fields.id_field,
-                placeholder_value=self.placeholder_value,
-                placeholder_key=self.placeholder_key,
-            )
-
-        return _Where(filters.continue_with(self.filters)).compile()
-
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         return FluentDict(raw).merge(self.fields.as_payload())
 
