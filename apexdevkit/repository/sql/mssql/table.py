@@ -9,11 +9,12 @@ from pypebbles import FluentDict
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
-from apexdevkit.repository.sql.statements import SqlFieldManager
+from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
 )
+from apexdevkit.repository.sql.statements import SqlFieldManager
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -209,7 +210,7 @@ class SqlTemplates:
 
     @property
     def columns(self) -> str:
-        return ",\n".join([f"\t{c}" for c in self.fields.columns])
+        return SqlColumnSet(operands=self.fields.columns).compile()
 
     def count_all(self) -> str:
         return "\n".join(
