@@ -252,7 +252,7 @@ class SqlTemplates:
             [
                 f"SELECT\n{self.columns}",
                 f"FROM {self.target}",
-                self.fields.where_statement(include_id=True),
+                self.fields.where().with_id().compile(),
             ]
         )
 
@@ -279,7 +279,7 @@ class SqlTemplates:
             [
                 f"UPDATE {self.target}",
                 f"SET\n\t{updates}",
-                self.fields.where_statement(include_id=True),
+                self.fields.where().with_id().compile(),
             ]
         )
 
@@ -288,7 +288,7 @@ class SqlTemplates:
             [
                 "DELETE",
                 f"FROM {self.target}",
-                self.fields.where_statement(include_id=True),
+                self.fields.where().with_id().compile(),
             ]
         )
 
