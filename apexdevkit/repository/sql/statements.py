@@ -38,6 +38,18 @@ class SqlFieldManager:
     placeholder_key: PlaceHolder
 
     @property
+    def filters(self) -> FilterLink:
+        return CustomFilter(items=self.custom_filters).continue_with(
+            StandardFilter(
+                fields=self.fields.for_filtering(),
+                filter=SqlFilter(
+                    placeholder_key=self.placeholder_key,
+                    placeholder_value=self.placeholder_value,
+                ),
+            ),
+        )
+
+    @property
     def id_name(self) -> str:
         return self.fields.id_field.name
 
@@ -75,14 +87,10 @@ class SqlFieldManager:
         )
 
         return _Where(
-            ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
-                CustomFilter(items=self.custom_filters).continue_with(
-                    StandardFilter(
-                        fields=self.fields.for_filtering(),
-                        filter=sql_filter,
-                    )
-                )
-            )
+            ParentFilter(
+                self.fields.parent,
+                filter=sql_filter,
+            ).continue_with(self.filters)
         )
 
     def where_statement(
@@ -105,14 +113,7 @@ class SqlFieldManager:
                     placeholder_value=self.placeholder_value,
                     placeholder_key=self.placeholder_key,
                     read_id=read_id,
-                ).continue_with(
-                    CustomFilter(items=self.custom_filters).continue_with(
-                        StandardFilter(
-                            fields=self.fields.for_filtering(),
-                            filter=sql_filter,
-                        ),
-                    ),
-                ),
+                ).continue_with(self.filters),
             )
         ).compile()
 
