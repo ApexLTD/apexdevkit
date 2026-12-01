@@ -68,8 +68,11 @@ class KVPlaceHolder:
     value: PlaceHolder
 
     def compile(self, name: str, value: str = ""):
-        return (
-            f"{self.key.replace_with(name)} = {self.value.replace_with(value or name)}"
+        return " = ".join(
+            [
+                self.key.replace_with(name),
+                self.value.replace_with(value or name),
+            ]
         )
 
 
@@ -85,8 +88,11 @@ class FilterPlaceholder:
         if isinstance(value, NotNone):
             return self.key.is_not_null(key)
 
-        return (
-            self.key.replace_with(key)
-            + " = "
-            + self.value.replace_with(key + (f"_filter_{index}" if index >= 0 else ""))
+        return " = ".join(
+            [
+                self.key.replace_with(key),
+                self.value.replace_with(
+                    key + (f"_filter_{index}" if index >= 0 else "")
+                ),
+            ]
         )
