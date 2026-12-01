@@ -108,14 +108,17 @@ class IdFilter(FilterLinkBase):
     placeholder_key: PlaceHolder
     placeholder_value: PlaceHolder
 
+    @property
+    def placeholder(self) -> Placeholder:
+        return Placeholder(
+            key=self.placeholder_key,
+            value=self.placeholder_value,
+        )
+
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
 
-        value_expr = self.placeholder_value.replace_with(id_field.name)
-
-        compiler = SqlOr().add(
-            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
-        )
+        compiler = SqlOr().add(self.placeholder.replace_with(id_field.name))
 
         selectable_fields = [
             selectable
@@ -124,11 +127,20 @@ class IdFilter(FilterLinkBase):
         ]
 
         for selectable in selectable_fields:
-            key_expr = self.placeholder_key.replace_with(selectable.name)
-            val_expr = self.placeholder_value.replace_with(id_field.name)
-            compiler.add(f"{key_expr} = {val_expr}")
+            compiler.add(self.placeholder.replace_with(selectable.name, id_field.name))
 
         return super().attach_to(operation.add(compiler.compile()))
+
+
+@dataclass(frozen=True)
+class Placeholder:
+    key: PlaceHolder
+    value: PlaceHolder
+
+    def replace_with(self, name: str, value: str = ""):
+        return (
+            f"{self.key.replace_with(name)} = {self.value.replace_with(value or name)}"
+        )
 
 
 @dataclass(frozen=True)
