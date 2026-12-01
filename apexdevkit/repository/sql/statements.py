@@ -39,14 +39,18 @@ class SqlFieldManager:
 
     @property
     def filters(self) -> FilterLink:
-        return CustomFilter(items=self.custom_filters).continue_with(
-            StandardFilter(
-                fields=self.fields.for_filtering(),
-                filter=SqlFilter(
-                    placeholder_key=self.placeholder_key,
-                    placeholder_value=self.placeholder_value,
+        sql_filter = SqlFilter(
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        )
+
+        return ParentFilter(self.fields.parent, filter=sql_filter).continue_with(
+            CustomFilter(items=self.custom_filters).continue_with(
+                StandardFilter(
+                    fields=self.fields.for_filtering(),
+                    filter=sql_filter,
                 ),
-            ),
+            )
         )
 
     @property
@@ -81,17 +85,7 @@ class SqlFieldManager:
         yield from self.fields
 
     def where(self) -> _Where:
-        sql_filter = SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        )
-
-        return _Where(
-            ParentFilter(
-                self.fields.parent,
-                filter=sql_filter,
-            ).continue_with(self.filters)
-        )
+        return _Where(self.filters)
 
     def where_statement(
         self,
@@ -101,23 +95,13 @@ class SqlFieldManager:
     ) -> str:
         _ = include_id
 
-        sql_filter = SqlFilter(
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
-        )
-
         return _Where(
             IdFilter(
                 fields=self.fields,
                 placeholder_value=self.placeholder_value,
                 placeholder_key=self.placeholder_key,
                 read_id=read_id,
-            ).continue_with(
-                ParentFilter(
-                    self.fields.parent,
-                    filter=sql_filter,
-                ).continue_with(self.filters)
-            ),
+            ).continue_with(self.filters),
         ).compile()
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
