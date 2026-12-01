@@ -10,6 +10,10 @@ from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
 from apexdevkit.repository.sql.statements import SqlFieldManager
+from apexdevkit.repository.sql.placeholders import (
+    MsSqlKeyPlaceholder,
+    MsSqlValuePlaceholder,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -218,11 +222,21 @@ class SqlTemplates:
 
     def insert(self) -> str:
         columns = ", ".join(
-            ["[" + f.name + "]" for f in self.fields if f.include_in_insert]
+            [
+                MsSqlKeyPlaceholder().replace_with(f.name)
+                for f in self.fields
+                if f.include_in_insert
+            ]
         )
+
         placeholders = ", ".join(
-            [f"%({f.name})s" for f in self.fields if f.include_in_insert]
+            [
+                MsSqlValuePlaceholder().replace_with(f.name)
+                for f in self.fields
+                if f.include_in_insert
+            ]
         )
+
         try:
             _ = self.fields.id_name
             output = ", ".join(["[" + f.name + "] AS " + f.name for f in self.fields])
