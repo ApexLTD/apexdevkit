@@ -6,7 +6,7 @@ from .conftest import Apple
 
 
 def test_should_count(approve: ApprovalCase, table: SqlTable[Apple]) -> None:
-    approve.json().mapping(table.count_all().payload)
+    approve.json().mapping(table.count_all().payload)  # type: ignore[arg-type]
 
 
 def test_should_insert(
@@ -14,7 +14,7 @@ def test_should_insert(
     table: SqlTable[Apple],
     apple: Apple,
 ) -> None:
-    approve.json().mapping(table.insert(apple).payload)
+    approve.json().mapping(table.insert(apple).payload)  # type: ignore[arg-type]
 
 
 def test_should_select(
@@ -22,14 +22,14 @@ def test_should_select(
     table: SqlTable[Apple],
     apple: Apple,
 ) -> None:
-    approve.json().mapping(table.select(apple.id).payload)
+    approve.json().mapping(table.select(apple.id).payload)  # type: ignore[arg-type]
 
 
 def test_should_select_all(
     approve: ApprovalCase,
     table: SqlTable[Apple],
 ) -> None:
-    approve.json().mapping(table.select_all().payload)
+    approve.json().mapping(table.select_all().payload)  # type: ignore[arg-type]
 
 
 def test_should_update(
@@ -37,7 +37,7 @@ def test_should_update(
     table: SqlTable[Apple],
     apple: Apple,
 ) -> None:
-    approve.json().mapping(table.update(apple).payload)
+    approve.json().mapping(table.update(apple).payload)  # type: ignore[arg-type]
 
 
 def test_should_delete(
@@ -45,11 +45,11 @@ def test_should_delete(
     table: SqlTable[Apple],
     apple: Apple,
 ) -> None:
-    approve.json().mapping(table.delete(apple.id).payload)
+    approve.json().mapping(table.delete(apple.id).payload)  # type: ignore[arg-type]
 
 
 def test_should_delete_all(
     approve: ApprovalCase,
     table: SqlTable[Apple],
 ) -> None:
-    approve.json().mapping(table.delete_all().payload)
+    approve.json().mapping(table.delete_all().payload)  # type: ignore[arg-type]
