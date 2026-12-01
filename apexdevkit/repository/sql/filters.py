@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Protocol, Self
 
 from apexdevkit.repository.sql import NotNone, SqlField
 from apexdevkit.repository.sql.operations import SqlOperation, SqlOr
+from apexdevkit.repository.sql.placeholders import KVPlaceholder
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -138,17 +139,6 @@ class IdFilter(FilterLinkBase):
             compiler.add(self.placeholder.compile(selectable.name, id_field.name))
 
         return super().attach_to(operation.add(compiler.compile()))
-
-
-@dataclass(frozen=True)
-class KVPlaceholder:
-    key: PlaceHolder
-    value: PlaceHolder
-
-    def compile(self, name: str, value: str = ""):
-        return (
-            f"{self.key.replace_with(name)} = {self.value.replace_with(value or name)}"
-        )
 
 
 @dataclass(frozen=True)

@@ -57,3 +57,14 @@ class SqliteKeyPlaceholder(PlaceHolder):
 class SqliteValuePlaceholder(PlaceHolder):
     def replace_with(self, value: str) -> str:
         return f":{value}"
+
+
+@dataclass(frozen=True)
+class KVPlaceholder:
+    key: PlaceHolder
+    value: PlaceHolder
+
+    def compile(self, name: str, value: str = ""):
+        return (
+            f"{self.key.replace_with(name)} = {self.value.replace_with(value or name)}"
+        )
