@@ -254,7 +254,10 @@ class SqlTemplates:
             )
         except ValueError:
             output = SqlColumnSet(
-                operands=[f"%({f.name})s AS {f.name}" for f in self.fields]
+                operands=[
+                    MsSqlValuePlaceholder().with_alias().replace_with(f.name)
+                    for f in self.fields
+                ]
             )
             where_statement = ""
 
