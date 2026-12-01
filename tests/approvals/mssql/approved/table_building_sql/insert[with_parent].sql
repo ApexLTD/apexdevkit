@@ -11,7 +11,9 @@ VALUES (
     %(pid)s
 );
 SELECT
-    [apid] AS apid, [clr] AS clr, [pid] AS pid
+    [apid] AS apid,
+    [clr] AS clr,
+    [pid] AS pid
 FROM [test].[apples]
 WHERE ([apid] = %(apid)s AND [pid] = %(pid)s)
 REVERT

@@ -240,8 +240,8 @@ class SqlTemplates:
 
         try:
             _ = self.fields.id_name
-            output = ", ".join(
-                [
+            output = SqlColumnSet(
+                operands=[
                     MsSqlKeyPlaceholder().with_alias().replace_with(f.name)
                     for f in self.fields
                 ]
@@ -253,7 +253,9 @@ class SqlTemplates:
                 ]
             )
         except ValueError:
-            output = ", ".join(["%(" + f.name + ")s AS " + f.name for f in self.fields])
+            output = SqlColumnSet(
+                operands=[f"%({f.name})s AS {f.name}" for f in self.fields]
+            )
             where_statement = ""
 
         return "\n".join(
@@ -262,7 +264,7 @@ class SqlTemplates:
                 f"INTO {self.target}",
                 f"\n(\n{columns}\n)",
                 f"VALUES (\n{placeholders}\n);",
-                f"SELECT\n\t{output}",
+                f"SELECT\n{output}",
                 where_statement,
             ]
         )

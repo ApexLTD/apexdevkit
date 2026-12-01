@@ -9,7 +9,8 @@ VALUES (
     %(clr)s
 );
 SELECT
-    [apid] AS apid, [clr] AS clr
+    [apid] AS apid,
+    [clr] AS clr
 FROM [test].[apples]
 WHERE [apid] = %(apid)s
 REVERT
