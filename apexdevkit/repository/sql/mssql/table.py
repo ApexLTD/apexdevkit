@@ -275,7 +275,7 @@ class SqlTemplates:
     def select(self) -> str:
         return self.combine(
             "SELECT",
-            str(self.columns),
+            self.columns,
             f"FROM {self.target}",
             self.fields.where().with_id().compile(),
         )
@@ -283,15 +283,15 @@ class SqlTemplates:
     def select_all(self) -> str:
         return self.combine(
             "SELECT",
-            str(self.columns),
+            self.columns,
             f"FROM {self.target}",
             self.fields.where().without_id().compile(),
             self.fields.order,
         )
 
     def update(self) -> str:
-        updates = ", ".join(
-            [
+        updates = SqlColumnSet(
+            operands=[
                 f"{f.name} = %({f.name})s"
                 for f in self.fields
                 if not f.is_id and not f.is_parent and f.include_in_update
@@ -300,7 +300,7 @@ class SqlTemplates:
 
         return self.combine(
             f"UPDATE {self.target}",
-            f"SET\n\t{updates}",
+            f"SET\n{updates}",
             self.fields.where().with_id().compile(),
         )
 
