@@ -87,18 +87,30 @@ class InsertedIdFilter(FilterLinkBase):
     placeholder_key: PlaceHolder
     placeholder_value: PlaceHolder
 
+    @property
+    def placeholder(self) -> Placeholder:
+        return Placeholder(
+            key=self.placeholder_key,
+            value=self.placeholder_value,
+        )
+
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        value_expr = (
-            self.placeholder_value.replace_with(self.id_field.name)
-            if self.id_field.include_in_insert
-            else "SCOPE_IDENTITY()"
+        return super().attach_to(
+            operation.add(
+                SqlOr()
+                .add(
+                    self.placeholder.replace_with(
+                        name=self.id_field.name,
+                        value=(
+                            self.id_field.name
+                            if self.id_field.include_in_insert
+                            else "SCOPE_IDENTITY()"
+                        ),
+                    )
+                )
+                .compile()
+            )
         )
-
-        compiler = SqlOr().add(
-            f"{self.placeholder_key.replace_with(self.id_field.name)} = {value_expr}"
-        )
-
-        return super().attach_to(operation.add(compiler.compile()))
 
 
 @dataclass(frozen=True, kw_only=True)

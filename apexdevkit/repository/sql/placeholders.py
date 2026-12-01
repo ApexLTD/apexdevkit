@@ -31,6 +31,9 @@ class MsSqlValuePlaceholder(PlaceHolder):
         return AliasPlaceholder(self, value)
 
     def replace_with(self, value: str) -> str:
+        if value == "SCOPE_IDENTITY()":
+            return value
+
         return f"%({value})s"
 
 
