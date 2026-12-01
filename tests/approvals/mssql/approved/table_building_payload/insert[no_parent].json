@@ -1,6 +1,6 @@
 {
   "apid": "1",
-  "uuid": null,
+  "uuid": "some random uuid",
   "clr": "red",
   "pid": "test",
   "kingdom": "fruits",

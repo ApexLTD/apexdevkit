@@ -1,5 +1,5 @@
 UPDATE [test].[apples]
 SET
-    uuid = None, clr = red
+    uuid = some random uuid, clr = red
 WHERE ([apid] = 1 OR [uuid] = 1)
 REVERT

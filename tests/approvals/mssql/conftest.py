@@ -17,7 +17,12 @@ class Apple(Entity):
 
 @pytest.fixture
 def apple() -> Apple:
-    return Apple(color="red", parent="test", id="1")
+    return Apple(
+        id="1",
+        idempotency_id="some random uuid",
+        color="red",
+        parent="test",
+    )
 
 
 _FORMATTER = AliasFormatter(
