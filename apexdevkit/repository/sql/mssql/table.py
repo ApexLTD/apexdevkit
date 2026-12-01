@@ -218,8 +218,7 @@ class SqlTemplates:
 
     def count_all(self) -> str:
         return self.combine(
-            "SELECT count(*) AS n_items",
-            f"FROM {self.target}",
+            *SqlTarget(self.target).count(),
             self.fields.where().without_id().compile(),
         )
 
@@ -264,8 +263,7 @@ class SqlTemplates:
             where_statement = ""
 
         return self.combine(
-            "INSERT",
-            f"INTO {self.target}",
+            *SqlTarget(self.target).insert(),
             f"\n(\n{columns}\n)",
             f"VALUES (\n{placeholders}\n);",
             f"SELECT\n{output}",
@@ -274,17 +272,13 @@ class SqlTemplates:
 
     def select(self) -> str:
         return self.combine(
-            "SELECT",
-            self.columns,
-            f"FROM {self.target}",
+            *SqlTarget(self.target).select(self.columns),
             self.fields.where().with_id().compile(),
         )
 
     def select_all(self) -> str:
         return self.combine(
-            "SELECT",
-            self.columns,
-            f"FROM {self.target}",
+            *SqlTarget(self.target).select(self.columns),
             self.fields.where().without_id().compile(),
             self.fields.order,
         )
@@ -299,24 +293,48 @@ class SqlTemplates:
         )
 
         return self.combine(
-            f"UPDATE {self.target}",
+            *SqlTarget(self.target).update(),
             f"SET\n{updates}",
             self.fields.where().with_id().compile(),
         )
 
     def delete(self) -> str:
         return self.combine(
-            "DELETE",
-            f"FROM {self.target}",
+            *SqlTarget(self.target).delete(),
             self.fields.where().with_id().compile(),
         )
 
     def delete_all(self) -> str:
+
         return self.combine(
-            "DELETE",
-            f"FROM {self.target}",
+            *SqlTarget(self.target).delete(),
             self.fields.where().without_id().compile(),
         )
+
+
+@dataclass(frozen=True)
+class SqlTarget:
+    name: str
+
+    def count(self) -> Iterable[str]:
+        yield "SELECT count(*) AS n_items"
+        yield f"FROM {self.name}"
+
+    def insert(self) -> Iterable[str]:
+        yield "INSERT"
+        yield f"INTO {self.name}"
+
+    def select(self, columns: Any) -> Iterable[str]:
+        yield "SELECT"
+        yield str(columns)
+        yield f"FROM {self.name}"
+
+    def update(self) -> Iterable[str]:
+        yield f"UPDATE {self.name}"
+
+    def delete(self) -> Iterable[str]:
+        yield "DELETE"
+        yield f"FROM {self.name}"
 
 
 @dataclass(frozen=True, kw_only=True)
