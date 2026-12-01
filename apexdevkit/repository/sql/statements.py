@@ -43,7 +43,7 @@ class SqlFieldManager:
 
     @property
     def columns(self) -> Iterable[str]:
-        return [self.placeholder_key.replace_with(field.name) for field in self.fields]
+        return [self.placeholder_key.replace_with(f.name) for f in self.fields]
 
     @property
     def composite(self) -> list[str]:
