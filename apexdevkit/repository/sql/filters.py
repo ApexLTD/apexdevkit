@@ -81,7 +81,7 @@ class CustomFilter(FilterLinkBase):
 
 
 @dataclass(frozen=True, kw_only=True)
-class IdFilterReadIdTrue(FilterLinkBase):
+class InsertedIdFilter(FilterLinkBase):
     id_field: SqlField
 
     placeholder_key: PlaceHolder
@@ -102,7 +102,7 @@ class IdFilterReadIdTrue(FilterLinkBase):
 
 
 @dataclass(frozen=True, kw_only=True)
-class IdFilterReadIdFalse(FilterLinkBase):
+class IdFilter(FilterLinkBase):
     fields: SqlFieldSet
 
     placeholder_key: PlaceHolder

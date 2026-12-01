@@ -10,8 +10,8 @@ from .filters import (
     CustomFilter,
     FilterLink,
     FilterPlaceholder,
-    IdFilterReadIdFalse,
-    IdFilterReadIdTrue,
+    IdFilter,
+    InsertedIdFilter,
     ParentFilter,
     StandardFilter,
 )
@@ -70,7 +70,15 @@ class SqlFieldManager:
         yield from self.fields
 
     def where(self) -> _Where:
-        return _Where(self.filters)
+        return self.where_alt().without_id()
+
+    def where_alt(self) -> WhereStatement:
+        return WhereStatement(
+            fields=self.fields,
+            filters=self.filters,
+            placeholder_key=self.placeholder_key,
+            placeholder_value=self.placeholder_value,
+        )
 
     def where_statement(
         self,
@@ -80,14 +88,14 @@ class SqlFieldManager:
     ) -> str:
         _ = include_id
 
-        filters: FilterLink = IdFilterReadIdFalse(
+        filters: FilterLink = IdFilter(
             fields=self.fields,
             placeholder_value=self.placeholder_value,
             placeholder_key=self.placeholder_key,
         )
 
         if read_id:
-            filters = IdFilterReadIdTrue(
+            filters = InsertedIdFilter(
                 id_field=self.fields.id_field,
                 placeholder_value=self.placeholder_value,
                 placeholder_key=self.placeholder_key,
@@ -159,6 +167,36 @@ class SqlFieldManager:
                     ),
                 )
             )
+
+
+@dataclass(frozen=True)
+class WhereStatement:
+    fields: SqlFieldSet
+    filters: FilterLink
+
+    placeholder_value: PlaceHolder
+    placeholder_key: PlaceHolder
+
+    def without_id(self) -> _Where:
+        return _Where(self.filters)
+
+    def with_id(self) -> _Where:
+        return _Where(
+            IdFilter(
+                fields=self.fields,
+                placeholder_value=self.placeholder_value,
+                placeholder_key=self.placeholder_key,
+            ).continue_with(self.filters)
+        )
+
+    def with_inserted_id(self) -> _Where:
+        return _Where(
+            InsertedIdFilter(
+                id_field=self.fields.id_field,
+                placeholder_value=self.placeholder_value,
+                placeholder_key=self.placeholder_key,
+            ).continue_with(self.filters)
+        )
 
 
 @dataclass(frozen=True)
