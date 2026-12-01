@@ -8,7 +8,11 @@ INTO [test].[apples]
     [manager]
 )
 VALUES (
-    %(apid)s, %(clr)s, %(pid)s, %(kingdom)s, %(manager)s
+    %(apid)s,
+    %(clr)s,
+    %(pid)s,
+    %(kingdom)s,
+    %(manager)s
 );
 SELECT
     [apid] AS apid, [clr] AS clr, [pid] AS pid, [kingdom] AS kingdom, [manager] AS manager

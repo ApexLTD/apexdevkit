@@ -230,8 +230,8 @@ class SqlTemplates:
             ]
         )
 
-        placeholders = ", ".join(
-            [
+        placeholders = SqlColumnSet(
+            operands=[
                 MsSqlValuePlaceholder().replace_with(f.name)
                 for f in self.fields
                 if f.include_in_insert
@@ -261,7 +261,7 @@ class SqlTemplates:
                 "INSERT",
                 f"INTO {self.target}",
                 f"\n(\n{columns}\n)",
-                f"VALUES (\n\t{placeholders}\n);",
+                f"VALUES (\n{placeholders}\n);",
                 f"SELECT\n\t{output}",
                 where_statement,
             ]

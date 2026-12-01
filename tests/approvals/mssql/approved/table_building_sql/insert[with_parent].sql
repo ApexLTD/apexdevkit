@@ -6,7 +6,9 @@ INTO [test].[apples]
     [pid]
 )
 VALUES (
-    %(apid)s, %(clr)s, %(pid)s
+    %(apid)s,
+    %(clr)s,
+    %(pid)s
 );
 SELECT
     [apid] AS apid, [clr] AS clr, [pid] AS pid
