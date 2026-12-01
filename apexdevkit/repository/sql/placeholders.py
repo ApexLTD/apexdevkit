@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+
+class PlaceHolder(ABC):
+    def is_null(self, value: str) -> str:
+        return self.replace_with(value) + " IS NULL"
+
+    def is_not_null(self, value: str) -> str:
+        return self.replace_with(value) + " IS NOT NULL"
+
+    @abstractmethod
+    def replace_with(self, value: str) -> str:
+        pass
+
+
+@dataclass(frozen=True)
+class MsSqlKeyPlaceholder(PlaceHolder):
+    def replace_with(self, value: str) -> str:
+        return f"[{value}]"
+
+
+@dataclass(frozen=True)
+class MsSqlValuePlaceholder(PlaceHolder):
+    def replace_with(self, value: str) -> str:
+        return f"%({value})s"
+
+
+@dataclass(frozen=True)
+class SqliteKeyPlaceholder(PlaceHolder):
+    def replace_with(self, value: str) -> str:
+        return f"{value}"
+
+
+@dataclass(frozen=True)
+class SqliteValuePlaceholder(PlaceHolder):
+    def replace_with(self, value: str) -> str:
+        return f":{value}"
