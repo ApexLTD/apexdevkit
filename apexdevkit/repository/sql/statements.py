@@ -25,7 +25,7 @@ from .placeholders import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping
+    from collections.abc import Iterator, Mapping
 
     from .field import SqlField
 
@@ -43,7 +43,7 @@ class SqlFieldManager:
         return self.fields.id_field.name
 
     @property
-    def columns(self) -> Iterable[str]:
+    def columns(self) -> list[str]:
         return [self.placeholder_key.replace_with(f.name) for f in self.fields]
 
     @property
