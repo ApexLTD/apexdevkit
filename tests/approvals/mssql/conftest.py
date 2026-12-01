@@ -1,0 +1,81 @@
+from dataclasses import dataclass
+
+import pytest
+
+from apexdevkit.formatter import AliasFormatter, AliasMapping, DataclassFormatter
+from apexdevkit.repository import Entity
+from apexdevkit.repository.sql import MsSqlTableBuilder, SqlField
+from apexdevkit.repository.sql.mssql import SqlTable, TableWithUser
+
+
+@dataclass(frozen=True, kw_only=True)
+class Apple(Entity):
+    color: str
+
+    parent: str | None = None
+
+
+@pytest.fixture
+def apple() -> Apple:
+    return Apple(color="red", parent="test", id="1")
+
+
+_FORMATTER = AliasFormatter(
+    DataclassFormatter(Apple),
+    alias=AliasMapping.parse(
+        id="apid",
+        color="clr",
+        parent="pid",
+    ),
+)
+TABLE_WITHOUT_PARENT = (
+    MsSqlTableBuilder[Apple]()
+    .with_schema("test")
+    .with_table("apples")
+    .with_a(sql_field=SqlField("apid").as_id().order_by(descending=True))
+    .and_a(sql_field=SqlField("clr"))
+    .and_a(sql_field=SqlField("pid"))
+    .and_a(sql_field=SqlField("kingdom").fixed(value="fruits"))
+    .and_a(sql_field=SqlField("manager").fixed(value=None).filter(values=[5, 4]))
+    .with_custom_filters(["pid > 5"])
+    .build(with_a=_FORMATTER)
+)
+TABLE_WITH_PARENT = (
+    MsSqlTableBuilder[Apple]()
+    .with_schema("test")
+    .with_table("apples")
+    .with_a(sql_field=SqlField("apid").as_id().order_by())
+    .with_a(sql_field=SqlField("clr"))
+    .with_a(sql_field=SqlField("pid").parent("test"))
+    .build(with_a=_FORMATTER)
+)
+TABLE_WITHOUT_USERNAME = (
+    MsSqlTableBuilder[Apple]()
+    .with_schema("test")
+    .with_table("apples")
+    .with_a(sql_field=SqlField("apid").as_id())
+    .with_a(sql_field=SqlField("clr"))
+    .build(with_a=_FORMATTER)
+)
+
+
+@pytest.fixture(
+    params=[
+        "with_username",
+        "no_username",
+        "with_parent",
+        "no_parent",
+    ]
+)
+def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
+    match request.param:
+        case "no_username":
+            return TABLE_WITHOUT_USERNAME
+        case "with_username":
+            return TableWithUser[Apple](name="test", inner=TABLE_WITHOUT_USERNAME)
+        case "with_parent":
+            return TABLE_WITH_PARENT
+        case "no_parent":
+            return TABLE_WITHOUT_PARENT
+        case _ as kind:
+            raise RuntimeError(f"Unknown table type: {kind}")
