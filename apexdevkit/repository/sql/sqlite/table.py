@@ -137,7 +137,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
             SELECT
                 {columns}
             FROM {self.table_name.upper()}
-            {self.fields.where_statement(include_id=True)};
+            {self.fields.where().with_id().compile()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
@@ -179,14 +179,14 @@ class _DefaultSqlTable[T](SqlTable[T]):
             UPDATE {self.table_name.upper()}
             SET
                 {updates}
-            {self.fields.where_statement(include_id=True)};
+            {self.fields.where().with_id().compile()};
         """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
 
     def delete(self, item_id: str) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
             FROM {self.table_name.upper()}
-            {self.fields.where_statement(include_id=True)};
+            {self.fields.where().with_id().compile()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def delete_all(self) -> DatabaseCommand:
