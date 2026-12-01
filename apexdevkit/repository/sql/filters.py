@@ -99,7 +99,7 @@ class InsertedIdFilter(FilterLinkBase):
             operation.add(
                 SqlOr()
                 .add(
-                    self.placeholder.replace_with(
+                    self.placeholder.compile(
                         name=self.id_field.name,
                         value=(
                             self.id_field.name
@@ -130,7 +130,7 @@ class IdFilter(FilterLinkBase):
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
 
-        compiler = SqlOr().add(self.placeholder.replace_with(id_field.name))
+        compiler = SqlOr().add(self.placeholder.compile(id_field.name))
 
         selectable_fields = [
             selectable
@@ -139,7 +139,7 @@ class IdFilter(FilterLinkBase):
         ]
 
         for selectable in selectable_fields:
-            compiler.add(self.placeholder.replace_with(selectable.name, id_field.name))
+            compiler.add(self.placeholder.compile(selectable.name, id_field.name))
 
         return super().attach_to(operation.add(compiler.compile()))
 
@@ -149,7 +149,7 @@ class Placeholder:
     key: PlaceHolder
     value: PlaceHolder
 
-    def replace_with(self, name: str, value: str = ""):
+    def compile(self, name: str, value: str = ""):
         return (
             f"{self.key.replace_with(name)} = {self.value.replace_with(value or name)}"
         )
