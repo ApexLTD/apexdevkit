@@ -88,8 +88,8 @@ class InsertedIdFilter(FilterLinkBase):
     placeholder_value: PlaceHolder
 
     @property
-    def placeholder(self) -> Placeholder:
-        return Placeholder(
+    def placeholder(self) -> KVPlaceholder:
+        return KVPlaceholder(
             key=self.placeholder_key,
             value=self.placeholder_value,
         )
@@ -117,8 +117,8 @@ class IdFilter(FilterLinkBase):
     placeholder_value: PlaceHolder
 
     @property
-    def placeholder(self) -> Placeholder:
-        return Placeholder(
+    def placeholder(self) -> KVPlaceholder:
+        return KVPlaceholder(
             key=self.placeholder_key,
             value=self.placeholder_value,
         )
@@ -141,7 +141,7 @@ class IdFilter(FilterLinkBase):
 
 
 @dataclass(frozen=True)
-class Placeholder:
+class KVPlaceholder:
     key: PlaceHolder
     value: PlaceHolder
 
