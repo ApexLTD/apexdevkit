@@ -212,13 +212,15 @@ class SqlTemplates:
     def columns(self) -> SqlColumnSet:
         return SqlColumnSet(operands=self.fields.columns)
 
+    @staticmethod
+    def combine(*sql: Any) -> str:
+        return "\n".join([str(line) for line in sql])
+
     def count_all(self) -> str:
-        return "\n".join(
-            [
-                "SELECT count(*) AS n_items",
-                f"FROM {self.target}",
-                self.fields.where().without_id().compile(),
-            ]
+        return self.combine(
+            "SELECT count(*) AS n_items",
+            f"FROM {self.target}",
+            self.fields.where().without_id().compile(),
         )
 
     def insert(self) -> str:
@@ -261,36 +263,30 @@ class SqlTemplates:
             )
             where_statement = ""
 
-        return "\n".join(
-            [
-                "INSERT",
-                f"INTO {self.target}",
-                f"\n(\n{columns}\n)",
-                f"VALUES (\n{placeholders}\n);",
-                f"SELECT\n{output}",
-                where_statement,
-            ]
+        return self.combine(
+            "INSERT",
+            f"INTO {self.target}",
+            f"\n(\n{columns}\n)",
+            f"VALUES (\n{placeholders}\n);",
+            f"SELECT\n{output}",
+            where_statement,
         )
 
     def select(self) -> str:
-        return "\n".join(
-            [
-                "SELECT",
-                str(self.columns),
-                f"FROM {self.target}",
-                self.fields.where().with_id().compile(),
-            ]
+        return self.combine(
+            "SELECT",
+            str(self.columns),
+            f"FROM {self.target}",
+            self.fields.where().with_id().compile(),
         )
 
     def select_all(self) -> str:
-        return "\n".join(
-            [
-                "SELECT",
-                str(self.columns),
-                f"FROM {self.target}",
-                self.fields.where().without_id().compile(),
-                self.fields.order,
-            ]
+        return self.combine(
+            "SELECT",
+            str(self.columns),
+            f"FROM {self.target}",
+            self.fields.where().without_id().compile(),
+            self.fields.order,
         )
 
     def update(self) -> str:
@@ -302,30 +298,24 @@ class SqlTemplates:
             ]
         )
 
-        return "\n".join(
-            [
-                f"UPDATE {self.target}",
-                f"SET\n\t{updates}",
-                self.fields.where().with_id().compile(),
-            ]
+        return self.combine(
+            f"UPDATE {self.target}",
+            f"SET\n\t{updates}",
+            self.fields.where().with_id().compile(),
         )
 
     def delete(self) -> str:
-        return "\n".join(
-            [
-                "DELETE",
-                f"FROM {self.target}",
-                self.fields.where().with_id().compile(),
-            ]
+        return self.combine(
+            "DELETE",
+            f"FROM {self.target}",
+            self.fields.where().with_id().compile(),
         )
 
     def delete_all(self) -> str:
-        return "\n".join(
-            [
-                "DELETE",
-                f"FROM {self.target}",
-                self.fields.where().without_id().compile(),
-            ]
+        return self.combine(
+            "DELETE",
+            f"FROM {self.target}",
+            self.fields.where().without_id().compile(),
         )
 
 
