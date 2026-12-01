@@ -18,8 +18,21 @@ class PlaceHolder(ABC):
 
 @dataclass(frozen=True)
 class MsSqlKeyPlaceholder(PlaceHolder):
+    def with_alias(self, value: str = "") -> PlaceHolder:
+        return AliasPlaceholder(self, value)
+
     def replace_with(self, value: str) -> str:
         return f"[{value}]"
+
+
+@dataclass(frozen=True)
+class AliasPlaceholder(PlaceHolder):
+    inner: PlaceHolder
+
+    alias: str = ""
+
+    def replace_with(self, value: str) -> str:
+        return self.inner.replace_with(value) + f" AS {self.alias or value}"
 
 
 @dataclass(frozen=True)

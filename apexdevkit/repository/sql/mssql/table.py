@@ -239,7 +239,12 @@ class SqlTemplates:
 
         try:
             _ = self.fields.id_name
-            output = ", ".join(["[" + f.name + "] AS " + f.name for f in self.fields])
+            output = ", ".join(
+                [
+                    MsSqlKeyPlaceholder().with_alias().replace_with(f.name)
+                    for f in self.fields
+                ]
+            )
             where_statement = "\n".join(
                 [
                     f"FROM {self.target}",
