@@ -1,0 +1,10 @@
+{
+  "apid": "1",
+  "idempotency_id": null,
+  "clr": "red",
+  "pid": "test",
+  "kingdom": "fruits",
+  "manager": null,
+  "manager_filter_0": 5,
+  "manager_filter_1": 4
+}
