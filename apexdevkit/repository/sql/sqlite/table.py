@@ -5,12 +5,8 @@ from typing import TYPE_CHECKING, Any, Self
 
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import (
-    NotNone,
-    SqlField,
-    SqlFieldManager,
-    SqlFieldSet,
-)
+from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
+from apexdevkit.repository.sql.statements import SqlFieldManager
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

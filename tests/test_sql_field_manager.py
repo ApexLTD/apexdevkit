@@ -1,11 +1,7 @@
 import pytest
 
-from apexdevkit.repository.sql.field import (
-    NotNone,
-    SqlField,
-    SqlFieldManager,
-    SqlFieldSet,
-)
+from apexdevkit.repository.sql import SqlFieldManager
+from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
 
 
 def test_id_returns_id_field_name() -> None:
