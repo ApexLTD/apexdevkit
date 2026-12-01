@@ -17,6 +17,7 @@ from .filters import (
 )
 from .operations import SqlAnd, SqlColumnSet
 from .placeholders import (
+    KVPlaceHolder,
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
     PlaceHolder,
@@ -171,8 +172,10 @@ class WhereStatement:
         return _Where(
             IdFilter(
                 fields=self.fields,
-                placeholder_value=self.placeholder_value,
-                placeholder_key=self.placeholder_key,
+                placeholder=KVPlaceHolder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                ),
             ).continue_with(self.filters)
         )
 
@@ -180,8 +183,10 @@ class WhereStatement:
         return _Where(
             InsertedIdFilter(
                 id_field=self.fields.id_field,
-                placeholder_value=self.placeholder_value,
-                placeholder_key=self.placeholder_key,
+                placeholder=KVPlaceHolder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                ),
             ).continue_with(self.filters)
         )
 

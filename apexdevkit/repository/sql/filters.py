@@ -5,13 +5,12 @@ from typing import TYPE_CHECKING, Any, Protocol, Self
 
 from apexdevkit.repository.sql import NotNone, SqlField
 from apexdevkit.repository.sql.operations import SqlOperation, SqlOr
-from apexdevkit.repository.sql.placeholders import KVPlaceholder
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from apexdevkit.repository.sql.field import SqlFieldSet
-    from apexdevkit.repository.sql.placeholders import PlaceHolder
+    from apexdevkit.repository.sql.placeholders import KVPlaceHolder, PlaceHolder
 
 
 @dataclass(frozen=True)
@@ -84,16 +83,7 @@ class CustomFilter(FilterLinkBase):
 @dataclass(frozen=True, kw_only=True)
 class InsertedIdFilter(FilterLinkBase):
     id_field: SqlField
-
-    placeholder_key: PlaceHolder
-    placeholder_value: PlaceHolder
-
-    @property
-    def placeholder(self) -> KVPlaceholder:
-        return KVPlaceholder(
-            key=self.placeholder_key,
-            value=self.placeholder_value,
-        )
+    placeholder: KVPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
@@ -113,16 +103,7 @@ class InsertedIdFilter(FilterLinkBase):
 @dataclass(frozen=True, kw_only=True)
 class IdFilter(FilterLinkBase):
     fields: SqlFieldSet
-
-    placeholder_key: PlaceHolder
-    placeholder_value: PlaceHolder
-
-    @property
-    def placeholder(self) -> KVPlaceholder:
-        return KVPlaceholder(
-            key=self.placeholder_key,
-            value=self.placeholder_value,
-        )
+    placeholder: KVPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field

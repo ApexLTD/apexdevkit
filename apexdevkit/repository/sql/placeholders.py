@@ -60,7 +60,7 @@ class SqliteValuePlaceholder(PlaceHolder):
 
 
 @dataclass(frozen=True)
-class KVPlaceholder:
+class KVPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
 
