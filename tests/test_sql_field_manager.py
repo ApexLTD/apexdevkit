@@ -155,8 +155,7 @@ def test_where_statement_uses_scope_identity_for_read_id_when_not_inserted() -> 
     )
 
     assert (
-        manager.where_statement(include_id=True, read_id=True)
-        == "WHERE [id] = SCOPE_IDENTITY()"
+        manager.where().with_inserted_id().compile() == "WHERE [id] = SCOPE_IDENTITY()"
     )
 
 
