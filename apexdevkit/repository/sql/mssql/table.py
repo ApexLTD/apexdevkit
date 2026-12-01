@@ -127,7 +127,7 @@ class MsSqlTableBuilder[T]:
                 fields=self.fields,
                 formatter=with_a,
                 templates=SqlTemplates(
-                    target=self.target,
+                    target=SqlTarget(self.target),
                     fields=(
                         SqlFieldManager.Builder.for_mssql()
                         .with_fields(self.fields)
@@ -205,7 +205,7 @@ class AutoMsSqlTable[T](SqlTable[T]):
 
 @dataclass(frozen=True, kw_only=True)
 class SqlTemplates:
-    target: str
+    target: SqlTarget
     fields: SqlFieldManager
 
     @property
@@ -218,7 +218,7 @@ class SqlTemplates:
 
     def count_all(self) -> str:
         return self.combine(
-            *SqlTarget(self.target).count(),
+            *self.target.count(),
             self.fields.where().without_id().compile(),
         )
 
@@ -263,7 +263,7 @@ class SqlTemplates:
             where_statement = ""
 
         return self.combine(
-            *SqlTarget(self.target).insert(),
+            *self.target.insert(),
             f"\n(\n{columns}\n)",
             f"VALUES (\n{placeholders}\n);",
             f"SELECT\n{output}",
@@ -272,13 +272,13 @@ class SqlTemplates:
 
     def select(self) -> str:
         return self.combine(
-            *SqlTarget(self.target).select(self.columns),
+            *self.target.select(self.columns),
             self.fields.where().with_id().compile(),
         )
 
     def select_all(self) -> str:
         return self.combine(
-            *SqlTarget(self.target).select(self.columns),
+            *self.target.select(self.columns),
             self.fields.where().without_id().compile(),
             self.fields.order,
         )
@@ -293,21 +293,21 @@ class SqlTemplates:
         )
 
         return self.combine(
-            *SqlTarget(self.target).update(),
+            *self.target.update(),
             f"SET\n{updates}",
             self.fields.where().with_id().compile(),
         )
 
     def delete(self) -> str:
         return self.combine(
-            *SqlTarget(self.target).delete(),
+            *self.target.delete(),
             self.fields.where().with_id().compile(),
         )
 
     def delete_all(self) -> str:
 
         return self.combine(
-            *SqlTarget(self.target).delete(),
+            *self.target.delete(),
             self.fields.where().without_id().compile(),
         )
 
@@ -315,6 +315,9 @@ class SqlTemplates:
 @dataclass(frozen=True)
 class SqlTarget:
     name: str
+
+    def __str__(self) -> str:
+        return self.name
 
     def count(self) -> Iterable[str]:
         yield "SELECT count(*) AS n_items"
