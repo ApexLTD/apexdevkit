@@ -208,10 +208,6 @@ class SqlTemplates:
     target: SqlTarget
     fields: SqlFieldManager
 
-    @property
-    def columns(self) -> SqlColumnSet:
-        return self.fields.columns
-
     @staticmethod
     def combine(*sql: Any) -> str:
         return "\n".join([str(line) for line in sql])
@@ -272,13 +268,13 @@ class SqlTemplates:
 
     def select(self) -> str:
         return self.combine(
-            *self.target.select(self.columns),
+            *self.target.select(self.fields.columns),
             self.fields.where().with_id().compile(),
         )
 
     def select_all(self) -> str:
         return self.combine(
-            *self.target.select(self.columns),
+            *self.target.select(self.fields.columns),
             self.fields.where().without_id().compile(),
             self.fields.order,
         )
