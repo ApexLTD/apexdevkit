@@ -82,22 +82,20 @@ class CustomFilter(FilterLinkBase):
 
 @dataclass(frozen=True, kw_only=True)
 class IdFilterReadIdTrue(FilterLinkBase):
-    fields: SqlFieldSet
+    id_field: SqlField
 
     placeholder_key: PlaceHolder
     placeholder_value: PlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        id_field = self.fields.id_field
-
         value_expr = (
-            self.placeholder_value.replace_with(id_field.name)
-            if id_field.include_in_insert
+            self.placeholder_value.replace_with(self.id_field.name)
+            if self.id_field.include_in_insert
             else "SCOPE_IDENTITY()"
         )
 
         compiler = SqlOr().add(
-            f"{self.placeholder_key.replace_with(id_field.name)} = {value_expr}"
+            f"{self.placeholder_key.replace_with(self.id_field.name)} = {value_expr}"
         )
 
         return super().attach_to(operation.add(compiler.compile()))

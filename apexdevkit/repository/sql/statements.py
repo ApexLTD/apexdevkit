@@ -80,7 +80,7 @@ class SqlFieldManager:
     ) -> str:
         _ = include_id
 
-        filters = IdFilterReadIdFalse(
+        filters: FilterLink = IdFilterReadIdFalse(
             fields=self.fields,
             placeholder_value=self.placeholder_value,
             placeholder_key=self.placeholder_key,
@@ -88,7 +88,7 @@ class SqlFieldManager:
 
         if read_id:
             filters = IdFilterReadIdTrue(
-                fields=self.fields,
+                id_field=self.fields.id_field,
                 placeholder_value=self.placeholder_value,
                 placeholder_key=self.placeholder_key,
             ).continue_with(self.filters)
