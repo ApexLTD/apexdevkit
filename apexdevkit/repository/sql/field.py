@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, Self
 
 from pypebbles import FluentDict
 
+from .operations import SqlOperation, SqlOr, SqlAnd
 from .placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
@@ -415,54 +415,6 @@ class IdFilter:
                 compiler.add(f"{key_expr} = {val_expr}")
 
         return self.following.attach_to(operation.add(compiler.compile()))
-
-
-@dataclass(frozen=True, kw_only=True)
-class SqlOperation(ABC):
-    operands: list[str] = field(default_factory=list)
-
-    def __len__(self) -> int:
-        return len(self.operands)
-
-    def add(self, operand: str) -> Self:
-        if operand:
-            self.operands.append(operand)
-
-        return self
-
-    def add_many(self, operands: Iterable[str]) -> Self:
-        for operand in operands:
-            self.add(operand)
-
-        return self
-
-    @abstractmethod
-    def compile(self) -> str:
-        pass
-
-
-@dataclass(frozen=True)
-class SqlOr(SqlOperation):
-    def compile(self) -> str:
-        match len(self.operands):
-            case 0:
-                return ""
-            case 1:
-                return self.operands[0]
-            case _:
-                return "(" + " OR ".join(self.operands) + ")"
-
-
-@dataclass(frozen=True)
-class SqlAnd(SqlOperation):
-    def compile(self) -> str:
-        match len(self.operands):
-            case 0:
-                return ""
-            case 1:
-                return self.operands[0]
-            case _:
-                return "(" + " AND ".join(self.operands) + ")"
 
 
 @dataclass(frozen=True)
