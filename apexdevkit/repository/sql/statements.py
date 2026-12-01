@@ -84,16 +84,16 @@ class SqlFieldManager:
             fields=self.fields,
             placeholder_value=self.placeholder_value,
             placeholder_key=self.placeholder_key,
-        ).continue_with(self.filters)
+        )
 
         if read_id:
             filters = IdFilterReadIdTrue(
                 id_field=self.fields.id_field,
                 placeholder_value=self.placeholder_value,
                 placeholder_key=self.placeholder_key,
-            ).continue_with(self.filters)
+            )
 
-        return _Where(filters).compile()
+        return _Where(filters.continue_with(self.filters)).compile()
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         return FluentDict(raw).merge(self.fields.as_payload())
