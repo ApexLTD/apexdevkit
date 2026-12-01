@@ -183,4 +183,4 @@ class _Where:
         if len(clause) < 1:
             return ""
 
-        return "WHERE " + clause.compile()
+        return f"WHERE {clause.compile()}"
