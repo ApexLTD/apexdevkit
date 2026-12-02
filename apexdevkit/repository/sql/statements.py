@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 @dataclass
 class SqlFieldManager:
     fields: SqlFieldSet
-    filters: FilterLink
+    filters: FilterStatement
     placeholder: SqlPlaceHolder
 
     def for_update(self) -> SqlColumnSet:
@@ -65,7 +65,7 @@ class SqlFieldManager:
     def where(self) -> WhereStatement:
         return WhereStatement(
             fields=self.fields,
-            filters=FilterStatement().prepend(self.filters),
+            filters=self.filters,
             placeholder=self.placeholder,
         )
 
@@ -103,7 +103,7 @@ class SqlFieldManager:
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
-                filters=self._filters,
+                filters=FilterStatement().prepend(self._filters),
                 placeholder=self.placeholder,
             )
 
@@ -188,9 +188,7 @@ class FilterStatement:
     items: list[FilterLink] = field(default_factory=list)
 
     def prepend(self, item: FilterLink) -> Self:
-        self.items.insert(0, item)
-
-        return self
+        return FilterStatement(items=[item] + self.items)
 
     def compile(self) -> str:
         result = SqlAnd()
