@@ -23,11 +23,8 @@ class SqlPlaceHolder:
             value=self.value,
         )
 
-    def filter(self, index: int) -> SqlPlaceHolder:
-        return SqlPlaceHolder(
-            key=self.key,
-            value=FilterPlaceholder(index, inner=self.value),
-        )
+    def filter(self, index: int) -> Self:
+        return replace(self, value=FilterPlaceholder(index, inner=self.value))
 
 
 class PlaceHolder(Protocol):
