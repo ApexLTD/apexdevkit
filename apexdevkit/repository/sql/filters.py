@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, Self
 
@@ -79,7 +80,10 @@ class CustomFilter:
     items: Iterable[str] = field(default_factory=list)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add_many(self.items)
+        return operation.add(self.compile())
+
+    def compile(self) -> SqlOperation:
+        return SqlAnd().add_many(self.items)
 
 
 @dataclass(frozen=True, kw_only=True)
