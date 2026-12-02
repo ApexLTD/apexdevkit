@@ -50,7 +50,7 @@ class SqlFieldManager:
         result = SqlColumnSet()
 
         for f in self.fields:
-            result.add(self.placeholder.replace_key(f.name))
+            result.add(self.placeholder.named(f.name).compile())
 
         return result
 
