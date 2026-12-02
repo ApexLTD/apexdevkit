@@ -69,7 +69,16 @@ class StandardFilter(FilterLinkBase):
         )
 
     def for_a(self, item: SqlField) -> str:
-        return SqlFilter(self.placeholder).for_a(item)
+        return (
+            SqlOr()
+            .add_many(
+                self.placeholder.filter(index=index)
+                .with_condition(value)
+                .compile(item.name)
+                for index, value in item.filters
+            )
+            .compile()
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -119,20 +128,3 @@ class IdFilter(FilterLinkBase):
             compiler.add(self.placeholder.named(selectable.name).compile(id_field.name))
 
         return super().attach_to(operation.add(compiler.compile()))
-
-
-@dataclass(frozen=True)
-class SqlFilter:
-    placeholder: SqlPlaceHolder
-
-    def for_a(self, sql_field: SqlField) -> str:
-        return (
-            SqlOr()
-            .add_many(
-                self.placeholder.filter(index=index)
-                .with_condition(value)
-                .compile(sql_field.name)
-                for index, value in sql_field.filters
-            )
-            .compile()
-        )
