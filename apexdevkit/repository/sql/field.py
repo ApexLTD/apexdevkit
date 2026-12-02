@@ -128,6 +128,13 @@ class SqlFieldSet:
     def for_filtering(self) -> Iterable[SqlField]:
         return (item for item in self.items if item.is_filter and item.filter_values)
 
+    def for_update(self) -> Iterable[SqlField]:
+        return (
+            item
+            for item in self.items
+            if not item.is_id and not item.is_parent and item.include_in_update
+        )
+
     def as_payload(self) -> Mapping[str, Any]:
         payload = {}
 

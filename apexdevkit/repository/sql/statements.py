@@ -33,8 +33,7 @@ class SqlFieldManager:
         return SqlColumnSet(
             operands=[
                 self.placeholder.preserve_key().named(f.name).compile(f.name)
-                for f in self.fields
-                if not f.is_id and not f.is_parent and f.include_in_update
+                for f in self.fields.for_update()
             ]
         )
 
