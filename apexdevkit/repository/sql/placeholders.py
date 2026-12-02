@@ -18,7 +18,7 @@ class SqlPlaceHolder:
         return replace(self, value=FilterPlaceholder(index, inner=self.value))
 
     def with_condition(self, value: Any) -> PlaceHolder:
-        return ConditionalPlaceholder(condition=value, placeholder=self)
+        return ConditionalPlaceholder(condition=value, inner=self)
 
     def named(self, name: str) -> Self:
         return replace(self, key=PreSetPlaceholder(self.key.compile(name)))
@@ -67,7 +67,7 @@ class FilterPlaceholder:
 @dataclass(frozen=True)
 class ConditionalPlaceholder:
     condition: Any
-    placeholder: SqlPlaceHolder
+    inner: PlaceHolder
 
     def compile(self, value: str) -> str:
         if self.condition is None:
@@ -76,7 +76,7 @@ class ConditionalPlaceholder:
         if isinstance(self.condition, NotNone):
             return f"{value} IS NOT NULL"
 
-        return self.placeholder.compile(value)
+        return self.inner.compile(value)
 
 
 @dataclass(frozen=True)
