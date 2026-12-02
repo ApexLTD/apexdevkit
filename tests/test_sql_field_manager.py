@@ -90,7 +90,7 @@ def test_where_statement_returns_empty_string_without_filters() -> None:
         .build()
     )
 
-    assert str(manager.where().without_id().compile()) == ""
+    assert str(manager.where().without_id()) == ""
 
 
 def test_where_statement_includes_parent_filter_with_value() -> None:
@@ -104,7 +104,7 @@ def test_where_statement_includes_parent_filter_with_value() -> None:
         .build()
     )
 
-    assert str(manager.where().without_id().compile()) == "WHERE parent_id = :parent_id"
+    assert str(manager.where().without_id()) == "WHERE parent_id = :parent_id"
 
 
 def test_where_statement_includes_parent_filter_with_null_value() -> None:
@@ -118,7 +118,7 @@ def test_where_statement_includes_parent_filter_with_null_value() -> None:
         .build()
     )
 
-    assert str(manager.where().without_id().compile()) == "WHERE parent_id IS NULL"
+    assert str(manager.where().without_id()) == "WHERE parent_id IS NULL"
 
 
 def test_where_statement_includes_id_filter_when_requested() -> None:
@@ -128,7 +128,7 @@ def test_where_statement_includes_id_filter_when_requested() -> None:
         .build()
     )
 
-    assert str(manager.where().with_id().compile()) == "WHERE id = :id"
+    assert str(manager.where().with_id()) == "WHERE id = :id"
 
 
 def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
@@ -142,10 +142,7 @@ def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
         .build()
     )
 
-    assert (
-        str(manager.where().with_id().compile())
-        == "WHERE (id = :id OR external_id = :id)"
-    )
+    assert str(manager.where().with_id()) == "WHERE (id = :id OR external_id = :id)"
 
 
 def test_where_statement_uses_scope_identity_for_read_id_when_not_inserted() -> None:
@@ -155,10 +152,7 @@ def test_where_statement_uses_scope_identity_for_read_id_when_not_inserted() -> 
         .build()
     )
 
-    assert (
-        str(manager.where().with_inserted_id().compile())
-        == "WHERE [id] = SCOPE_IDENTITY()"
-    )
+    assert str(manager.where().with_inserted_id()) == "WHERE [id] = SCOPE_IDENTITY()"
 
 
 def test_where_statement_includes_custom_filters() -> None:
@@ -169,7 +163,7 @@ def test_where_statement_includes_custom_filters() -> None:
         .build()
     )
 
-    assert str(manager.where().without_id().compile()) == "WHERE is_deleted = 0"
+    assert str(manager.where().without_id()) == "WHERE is_deleted = 0"
 
 
 def test_where_statement_includes_general_filter_values() -> None:
@@ -184,7 +178,7 @@ def test_where_statement_includes_general_filter_values() -> None:
     )
 
     assert (
-        str(manager.where().without_id().compile())
+        str(manager.where().without_id())
         == "WHERE (status = :status_filter_0 OR status = :status_filter_1)"
     )
 
@@ -201,7 +195,7 @@ def test_where_statement_includes_null_and_not_null_filters() -> None:
     )
 
     assert (
-        str(manager.where().without_id().compile())
+        str(manager.where().without_id())
         == "WHERE (archived_at IS NULL OR archived_at IS NOT NULL)"
     )
 
@@ -238,7 +232,4 @@ def test_builder_creates_mssql_manager_with_mssql_formatters() -> None:
         .build()
     )
 
-    assert (
-        str(manager.where().without_id().compile())
-        == "WHERE [parent_id] = %(parent_id)s"
-    )
+    assert str(manager.where().without_id()) == "WHERE [parent_id] = %(parent_id)s"
