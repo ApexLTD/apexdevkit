@@ -31,18 +31,12 @@ class FilterLink(Protocol):
 
 
 @dataclass(frozen=True, kw_only=True)
-class FilterLinkBase:
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation
-
-
-@dataclass(frozen=True, kw_only=True)
-class ParentFilter(FilterLinkBase):
+class ParentFilter:
     parent: SqlField | None
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return super().attach_to(operation.add(self._filter()))
+        return operation.add(self._filter())
 
     def _filter(self) -> str:
         if self.parent is None:
@@ -54,14 +48,12 @@ class ParentFilter(FilterLinkBase):
 
 
 @dataclass(frozen=True, kw_only=True)
-class StandardFilter(FilterLinkBase):
+class StandardFilter:
     fields: Iterable[SqlField]
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return super().attach_to(
-            operation.add_many(self.for_a(item) for item in self.fields)
-        )
+        return operation.add_many(self.for_a(item) for item in self.fields)
 
     def for_a(self, item: SqlField) -> str:
         return (
@@ -77,32 +69,30 @@ class StandardFilter(FilterLinkBase):
 
 
 @dataclass(frozen=True, kw_only=True)
-class CustomFilter(FilterLinkBase):
+class CustomFilter:
     items: Iterable[str] = field(default_factory=list)
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return super().attach_to(operation.add_many(self.items))
+        return operation.add_many(self.items)
 
 
 @dataclass(frozen=True, kw_only=True)
-class InsertedIdFilter(FilterLinkBase):
+class InsertedIdFilter:
     id_field: SqlField
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return super().attach_to(
-            operation.add(
-                self.placeholder.named(self.id_field.name).compile(
-                    self.id_field.name
-                    if self.id_field.include_in_insert
-                    else "SCOPE_IDENTITY()"
-                )
+        return operation.add(
+            self.placeholder.named(self.id_field.name).compile(
+                self.id_field.name
+                if self.id_field.include_in_insert
+                else "SCOPE_IDENTITY()"
             )
         )
 
 
 @dataclass(frozen=True, kw_only=True)
-class IdFilter(FilterLinkBase):
+class IdFilter:
     fields: SqlFieldSet
     placeholder: SqlPlaceHolder
 
@@ -122,4 +112,4 @@ class IdFilter(FilterLinkBase):
         for selectable in selectable_fields:
             compiler.add(self.placeholder.named(selectable.name).compile(id_field.name))
 
-        return super().attach_to(operation.add(compiler.compile()))
+        return operation.add(compiler.compile())
