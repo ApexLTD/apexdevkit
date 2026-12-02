@@ -62,7 +62,7 @@ class StandardFilter:
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return operation.add(self.compile())
 
-    def compile(self) -> SqlAnd:
+    def compile(self) -> SqlOperation:
         return SqlAnd().add_many(self.compile_one(item) for item in self.fields)
 
     def compile_one(self, item: SqlField) -> SqlOperation:
