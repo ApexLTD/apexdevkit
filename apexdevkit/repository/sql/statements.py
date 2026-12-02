@@ -193,4 +193,15 @@ class Clause:
     def compile(self, argument: Any) -> str:
         clause = str(argument)
 
-        return clause and f"{self.name} {clause}"
+        return Compiled(clause and f"{self.name} {clause}")
+
+
+@dataclass(frozen=True)
+class Compiled:
+    value: Any
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+    def compile(self) -> str:
+        return self.value
