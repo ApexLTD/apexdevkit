@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
 
-from .field import OrderDirection, SqlFieldSet
+from .field import SqlFieldSet
 from .filters import (
     ComboFilter,
     CustomFilter,
@@ -39,9 +39,7 @@ class SqlFieldManager:
 
     def for_ordering(self) -> list[str]:
         return [
-            f"{item.name} DESC"
-            if item.order == OrderDirection.DESCENDING
-            else item.name
+            f"{item.name} DESC" if item.order.is_descending() else item.name
             for item in self.fields.for_ordering()
         ]
 

@@ -18,6 +18,9 @@ class OrderDirection(StrEnum):
     ASCENDING = "ASC"
     DESCENDING = "DESC"
 
+    def is_descending(self) -> bool:
+        return self == OrderDirection.DESCENDING
+
 
 @dataclass(frozen=True)
 class SqlField:
