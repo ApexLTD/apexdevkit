@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from apexdevkit.repository.sql import SqlField
     from apexdevkit.repository.sql.field import SqlFieldSet
-    from apexdevkit.repository.sql.placeholders import FilterPlaceholder, KVPlaceHolder
+    from apexdevkit.repository.sql.placeholders import KVPlaceHolder
 
 
 @dataclass(frozen=True)
@@ -67,7 +67,7 @@ class StandardFilter(FilterLinkBase):
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
             operation.add_many(
-                SqlFilter(self.placeholder.filter()).for_a(item) for item in self.fields
+                SqlFilter(self.placeholder).for_a(item) for item in self.fields
             )
         )
 
@@ -124,13 +124,13 @@ class IdFilter(FilterLinkBase):
 
 @dataclass(frozen=True)
 class SqlFilter:
-    placeholder: FilterPlaceholder
+    placeholder: KVPlaceHolder
 
     def for_a(self, sql_field: SqlField) -> str:
         return (
             SqlOr()
             .add_many(
-                self.placeholder.replace(
+                self.placeholder.filter().replace(
                     key=sql_field.name,
                     value=value,
                     index=index,
