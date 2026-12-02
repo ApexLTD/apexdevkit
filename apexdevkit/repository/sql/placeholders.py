@@ -14,6 +14,9 @@ class SqlPlaceHolder:
     def preserve_key(self) -> Self:
         return replace(self, key=NoPlaceHolder())
 
+    def filter(self, index: int) -> Self:
+        return replace(self, value=FilterPlaceholder(index, inner=self.value))
+
     def named(self, name: str) -> PartialPlaceholder:
         return PartialPlaceholder(
             key=CompiledPlaceholder(
@@ -22,9 +25,6 @@ class SqlPlaceHolder:
             ),
             value=self.value,
         )
-
-    def filter(self, index: int) -> Self:
-        return replace(self, value=FilterPlaceholder(index, inner=self.value))
 
 
 class PlaceHolder(Protocol):
@@ -35,6 +35,18 @@ class PlaceHolder(Protocol):
 class NoPlaceHolder:
     def compile(self, value: str) -> str:
         return value
+
+
+@dataclass(frozen=True)
+class FilterPlaceholder:
+    index: int
+    inner: PlaceHolder
+
+    def __post_init__(self) -> None:
+        assert self.index >= 0
+
+    def compile(self, value: str) -> str:
+        return self.inner.compile(f"{value}_filter_{self.index}")
 
 
 @dataclass(frozen=True)
@@ -76,18 +88,6 @@ class CompiledPlaceholder:
 
     def __str__(self) -> str:
         return self.compiled
-
-
-@dataclass(frozen=True)
-class FilterPlaceholder(PlaceHolder):
-    index: int
-    inner: PlaceHolder
-
-    def __post_init__(self) -> None:
-        assert self.index >= 0
-
-    def compile(self, value: str) -> str:
-        return self.inner.compile(f"{value}_filter_{self.index}")
 
 
 @dataclass(frozen=True)
