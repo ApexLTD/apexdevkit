@@ -72,8 +72,8 @@ class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
 
-    def filter(self, index: int = -1) -> FilterPlaceHolder:
-        if index < 0:
+    def filter(self, index: int | None = None) -> FilterPlaceHolder:
+        if index is None:
             return FilterPlaceHolder(key=self.key, value=self.value)
 
         return FilterPlaceHolder(
