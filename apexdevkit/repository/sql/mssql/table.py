@@ -290,7 +290,7 @@ class SqlTemplates:
 
         return self.combine(
             *self.target.update(),
-            f"SET\n{updates}",
+            updates,
             self.fields.where().with_id().compile(),
         )
 
@@ -330,6 +330,7 @@ class SqlTarget:
 
     def update(self) -> Iterable[str]:
         yield f"UPDATE {self.name}"
+        yield "SET"
 
     def delete(self) -> Iterable[str]:
         yield "DELETE"
