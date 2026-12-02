@@ -187,9 +187,6 @@ class _Where:
 class FilterStatement:
     items: list[FilterLink] = field(default_factory=list)
 
-    def __len__(self) -> int:
-        return len(self.items)
-
     def prepend(self, item: FilterLink) -> Self:
         self.items.insert(0, item)
 
