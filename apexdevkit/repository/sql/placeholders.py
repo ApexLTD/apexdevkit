@@ -9,12 +9,12 @@ from apexdevkit.repository.sql import NotNone
 
 class PlaceHolder(ABC):
     @abstractmethod
-    def replace_with(self, value: str) -> str:
+    def compile(self, value: str) -> str:
         pass
 
 
 class NoPlaceHolder(PlaceHolder):
-    def replace_with(self, value: str) -> str:
+    def compile(self, value: str) -> str:
         return value
 
 
@@ -23,7 +23,7 @@ class MsSqlKeyPlaceholder(PlaceHolder):
     def with_alias(self, value: str = "") -> PlaceHolder:
         return AliasPlaceholder(self, value)
 
-    def replace_with(self, value: str) -> str:
+    def compile(self, value: str) -> str:
         return f"[{value}]"
 
 
@@ -32,7 +32,7 @@ class MsSqlValuePlaceholder(PlaceHolder):
     def with_alias(self, value: str = "") -> PlaceHolder:
         return AliasPlaceholder(self, value)
 
-    def replace_with(self, value: str) -> str:
+    def compile(self, value: str) -> str:
         if value == "SCOPE_IDENTITY()":
             return value
 
@@ -45,19 +45,19 @@ class AliasPlaceholder(PlaceHolder):
 
     alias: str = ""
 
-    def replace_with(self, value: str) -> str:
-        return self.inner.replace_with(value) + f" AS {self.alias or value}"
+    def compile(self, value: str) -> str:
+        return self.inner.compile(value) + f" AS {self.alias or value}"
 
 
 @dataclass(frozen=True)
 class SqliteKeyPlaceholder(PlaceHolder):
-    def replace_with(self, value: str) -> str:
+    def compile(self, value: str) -> str:
         return f"{value}"
 
 
 @dataclass(frozen=True)
 class SqliteValuePlaceholder(PlaceHolder):
-    def replace_with(self, value: str) -> str:
+    def compile(self, value: str) -> str:
         return f":{value}"
 
 
@@ -70,7 +70,7 @@ class KVPlaceHolder:
         return PartialPlaceholder(
             key=CompiledPlaceholder(
                 raw=name,
-                compiled=self.key.replace_with(name),
+                compiled=self.key.compile(name),
             ),
             value=self.value,
         )
@@ -106,7 +106,7 @@ class PartialPlaceholder:
         return " = ".join(
             [
                 str(self.key),
-                self.value.replace_with(value),
+                self.value.compile(value),
             ]
         )
 
@@ -137,8 +137,8 @@ class FilterPlaceholder(PlaceHolder):
     def __post_init__(self) -> None:
         assert self.index >= 0
 
-    def replace_with(self, value: str) -> str:
-        return self.inner.replace_with(f"{value}_filter_{self.index}")
+    def compile(self, value: str) -> str:
+        return self.inner.compile(f"{value}_filter_{self.index}")
 
 
 @dataclass(frozen=True)

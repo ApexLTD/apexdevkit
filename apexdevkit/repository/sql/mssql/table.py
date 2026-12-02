@@ -221,7 +221,7 @@ class SqlTemplates:
     def insert(self) -> str:
         columns = SqlColumnSet(
             operands=[
-                MsSqlKeyPlaceholder().replace_with(f.name)
+                MsSqlKeyPlaceholder().compile(f.name)
                 for f in self.fields
                 if f.include_in_insert
             ]
@@ -229,7 +229,7 @@ class SqlTemplates:
 
         placeholders = SqlColumnSet(
             operands=[
-                MsSqlValuePlaceholder().replace_with(f.name)
+                MsSqlValuePlaceholder().compile(f.name)
                 for f in self.fields
                 if f.include_in_insert
             ]
@@ -239,7 +239,7 @@ class SqlTemplates:
             _ = self.fields.id_name
             output = SqlColumnSet(
                 operands=[
-                    MsSqlKeyPlaceholder().with_alias().replace_with(f.name)
+                    MsSqlKeyPlaceholder().with_alias().compile(f.name)
                     for f in self.fields
                 ]
             )
@@ -252,7 +252,7 @@ class SqlTemplates:
         except ValueError:
             output = SqlColumnSet(
                 operands=[
-                    MsSqlValuePlaceholder().with_alias().replace_with(f.name)
+                    MsSqlValuePlaceholder().with_alias().compile(f.name)
                     for f in self.fields
                 ]
             )
