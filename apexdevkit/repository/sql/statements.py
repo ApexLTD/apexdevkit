@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Self, Iterable
+from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
 
@@ -26,7 +26,7 @@ from .placeholders import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterable, Iterator, Mapping
 
     from .field import SqlField
 

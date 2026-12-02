@@ -297,7 +297,6 @@ class SqlTemplates:
         )
 
     def delete_all(self) -> str:
-
         return self.combine(
             *self.target.delete(),
             self.fields.where().without_id().compile(),
