@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Protocol, Self
 
-from apexdevkit.repository.sql.operations import Identity, SqlAnd, SqlOperation, SqlOr
+from apexdevkit.repository.sql.operations import SqlAnd, SqlOperation, SqlOr
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -42,10 +42,10 @@ class ParentFilter:
 
     def compile(self) -> SqlOperation:
         if self.parent is None:
-            return Identity(value="")
+            return SqlAnd()
 
-        return Identity(
-            value=self.placeholder.with_condition(self.parent.parent_value).compile(
+        return SqlAnd().add(
+            self.placeholder.with_condition(self.parent.parent_value).compile(
                 self.parent.name
             )
         )
@@ -82,8 +82,8 @@ class InsertedIdFilter:
     placeholder: SqlPlaceHolder
 
     def compile(self) -> SqlOperation:
-        return Identity(
-            value=self.placeholder.named(self.id_field.name).compile(
+        return SqlAnd().add(
+            self.placeholder.named(self.id_field.name).compile(
                 self.id_field.name
                 if self.id_field.include_in_insert
                 else "SCOPE_IDENTITY()"
