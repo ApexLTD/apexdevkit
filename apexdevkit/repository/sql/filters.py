@@ -89,13 +89,10 @@ class InsertedIdFilter(FilterLinkBase):
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
             operation.add(
-                self.placeholder.compile(
-                    name=self.id_field.name,
-                    value=(
-                        self.id_field.name
-                        if self.id_field.include_in_insert
-                        else "SCOPE_IDENTITY()"
-                    ),
+                self.placeholder.named(self.id_field.name).compile(
+                    self.id_field.name
+                    if self.id_field.include_in_insert
+                    else "SCOPE_IDENTITY()"
                 )
             )
         )
