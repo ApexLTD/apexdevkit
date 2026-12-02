@@ -35,16 +35,7 @@ if TYPE_CHECKING:
 class SqlFieldManager:
     fields: SqlFieldSet
     filters: FilterLink
-
-    placeholder_value: PlaceHolder
-    placeholder_key: PlaceHolder
-
-    @property
-    def placeholder(self) -> KVPlaceHolder:
-        return KVPlaceHolder(
-            key=self.placeholder_key,
-            value=self.placeholder_value,
-        )
+    placeholder: KVPlaceHolder
 
     def for_update(self) -> SqlColumnSet:
         return SqlColumnSet(
@@ -129,9 +120,11 @@ class SqlFieldManager:
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
-                placeholder_value=self.placeholder_value,
-                placeholder_key=self.placeholder_key,
                 filters=self._filters,
+                placeholder=KVPlaceHolder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                ),
             )
 
         @property
