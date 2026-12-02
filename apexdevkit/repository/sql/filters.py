@@ -99,17 +99,19 @@ class IdFilter:
     def compile(self) -> SqlOperation:
         id_field = self.fields.id_field
 
-        compiler = SqlOr().add(
-            self.placeholder.named(id_field.name).compile(id_field.name)
-        )
-
         selectable_fields = [
             selectable
             for selectable in self.fields
             if selectable.is_selectable and not selectable.is_id
         ]
 
-        for selectable in selectable_fields:
-            compiler.add(self.placeholder.named(selectable.name).compile(id_field.name))
+        compiler = (
+            SqlOr()
+            .add(self.placeholder.named(id_field.name).compile(id_field.name))
+            .add_many(
+                self.placeholder.named(selectable.name).compile(id_field.name)
+                for selectable in selectable_fields
+            )
+        )
 
         return compiler
