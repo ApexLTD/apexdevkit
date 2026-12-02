@@ -11,13 +11,13 @@ class PlaceHolder(Protocol):
         pass
 
 
-class NoPlaceHolder(PlaceHolder):
+class NoPlaceHolder:
     def compile(self, value: str) -> str:
         return value
 
 
 @dataclass(frozen=True)
-class MsSqlKeyPlaceholder(PlaceHolder):
+class MsSqlKeyPlaceholder:
     def with_alias(self, value: str = "") -> PlaceHolder:
         return AliasPlaceholder(self, value)
 
@@ -26,7 +26,7 @@ class MsSqlKeyPlaceholder(PlaceHolder):
 
 
 @dataclass(frozen=True)
-class MsSqlValuePlaceholder(PlaceHolder):
+class MsSqlValuePlaceholder:
     def with_alias(self, value: str = "") -> PlaceHolder:
         return AliasPlaceholder(self, value)
 
@@ -38,7 +38,7 @@ class MsSqlValuePlaceholder(PlaceHolder):
 
 
 @dataclass(frozen=True)
-class AliasPlaceholder(PlaceHolder):
+class AliasPlaceholder:
     inner: PlaceHolder
 
     alias: str = ""
@@ -48,13 +48,13 @@ class AliasPlaceholder(PlaceHolder):
 
 
 @dataclass(frozen=True)
-class SqliteKeyPlaceholder(PlaceHolder):
+class SqliteKeyPlaceholder:
     def compile(self, value: str) -> str:
         return f"{value}"
 
 
 @dataclass(frozen=True)
-class SqliteValuePlaceholder(PlaceHolder):
+class SqliteValuePlaceholder:
     def compile(self, value: str) -> str:
         return f":{value}"
 
