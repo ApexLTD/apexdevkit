@@ -63,9 +63,9 @@ class StandardFilter:
         return operation.add(self.compile())
 
     def compile(self) -> SqlAnd:
-        return SqlAnd().add_many(self.for_a(item) for item in self.fields)
+        return SqlAnd().add_many(self.compile_one(item) for item in self.fields)
 
-    def for_a(self, item: SqlField) -> SqlOperation:
+    def compile_one(self, item: SqlField) -> SqlOperation:
         return SqlOr().add_many(
             self.placeholder.filter(index=index)
             .with_condition(value)
