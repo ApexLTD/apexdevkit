@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Protocol, Self
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Protocol
 
 from apexdevkit.repository.sql.operations import SqlOperation, SqlOr
 
@@ -32,13 +32,8 @@ class FilterLink(Protocol):
 
 @dataclass(frozen=True, kw_only=True)
 class FilterLinkBase:
-    following: FilterLink = field(default_factory=NoFilterFilter)
-
-    def continue_with(self, following: FilterLink) -> Self:
-        return replace(self, following=following)
-
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return self.following.attach_to(operation)
+        return operation
 
 
 @dataclass(frozen=True, kw_only=True)
