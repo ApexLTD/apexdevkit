@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
-from typing import Any, Self
+from typing import Any, Protocol, Self
 
 from apexdevkit.repository.sql import NotNone
 
 
-class PlaceHolder(ABC):
-    @abstractmethod
+class PlaceHolder(Protocol):
     def compile(self, value: str) -> str:
         pass
 
