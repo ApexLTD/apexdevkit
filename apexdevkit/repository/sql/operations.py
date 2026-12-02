@@ -15,13 +15,19 @@ class SqlOperation(ABC):
     def __len__(self) -> int:
         return len(self.operands)
 
-    def add(self, operand: str) -> Self:
+    def add(self, operand: str | SqlOperation) -> Self:
+        if isinstance(operand, type(self)):
+            return self.add_many(operand.operands)
+
+        if not isinstance(operand, str):
+            operand = operand.compile()
+
         if operand:
             self.operands.append(operand)
 
         return self
 
-    def add_many(self, operands: Iterable[str]) -> Self:
+    def add_many(self, operands: Iterable[str | SqlOperation]) -> Self:
         for operand in operands:
             self.add(operand)
 

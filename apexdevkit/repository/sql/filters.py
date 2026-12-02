@@ -60,18 +60,16 @@ class StandardFilter:
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add_many(self.for_a(item) for item in self.fields)
+        return operation.add(
+            SqlAnd().add_many(self.for_a(item) for item in self.fields)
+        )
 
-    def for_a(self, item: SqlField) -> str:
-        return (
-            SqlOr()
-            .add_many(
-                self.placeholder.filter(index=index)
-                .with_condition(value)
-                .compile(item.name)
-                for index, value in item.filters
-            )
-            .compile()
+    def for_a(self, item: SqlField) -> SqlOperation:
+        return SqlOr().add_many(
+            self.placeholder.filter(index=index)
+            .with_condition(value)
+            .compile(item.name)
+            for index, value in item.filters
         )
 
 
