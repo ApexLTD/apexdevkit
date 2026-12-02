@@ -8,12 +8,6 @@ from apexdevkit.repository.sql import NotNone
 
 
 class PlaceHolder(ABC):
-    def is_null(self, value: str) -> str:
-        return self.replace_with(value) + " IS NULL"
-
-    def is_not_null(self, value: str) -> str:
-        return self.replace_with(value) + " IS NOT NULL"
-
     @abstractmethod
     def replace_with(self, value: str) -> str:
         pass
@@ -92,9 +86,6 @@ class KVPlaceHolder:
 
     def preserve_key(self) -> Self:
         return replace(self, key=NoPlaceHolder())
-
-    def compile(self, name: str, value: str) -> str:
-        return self.named(name).compile(value)
 
 
 @dataclass(frozen=True)
