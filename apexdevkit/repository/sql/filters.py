@@ -27,13 +27,13 @@ class ComboFilter:
         result: SqlOperation = SqlAnd()
 
         for item in self.items:
-            result = item.attach_to(result)
+            result = result.add(item.compile())
 
         return result.compile()
 
 
 class FilterLink(Protocol):
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+    def compile(self) -> SqlOperation:
         pass
 
 
