@@ -22,10 +22,7 @@ class SqlPlaceHolder:
 
     def named(self, name: str) -> PartialPlaceholder:
         return PartialPlaceholder(
-            key=CompiledPlaceholder(
-                raw=name,
-                compiled=self.key.compile(name),
-            ),
+            key=self.key.compile(name),
             value=self.value,
         )
 
@@ -77,13 +74,13 @@ class ConditionalPlaceholder:
 
 @dataclass(frozen=True)
 class PartialPlaceholder:
-    key: CompiledPlaceholder
+    key: str
     value: PlaceHolder
 
     def compile(self, value: str) -> str:
         return " = ".join(
             [
-                str(self.key),
+                self.key,
                 self.value.compile(value),
             ]
         )
