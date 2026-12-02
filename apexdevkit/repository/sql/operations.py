@@ -67,4 +67,4 @@ class SqlAnd(SqlOperation):
 @dataclass(frozen=True)
 class SqlColumnSet(SqlOperation):
     def compile(self) -> str:
-        return ",\n".join([f"\t{o}" for o in self.operands])
+        return "\t" + ",\n\t".join(self.operands)
