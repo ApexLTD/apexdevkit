@@ -57,9 +57,8 @@ class SqlFieldManager:
 
         return [self.id_name] if len(names) == 0 else names
 
-    @property
-    def order(self) -> str:
-        return OrderByStatement(list(self.fields.for_ordering())).compile()
+    def order(self) -> OrderByStatement:
+        return OrderByStatement(list(self.fields.for_ordering()))
 
     def __iter__(self) -> Iterator[SqlField]:
         yield from self.fields
