@@ -23,9 +23,6 @@ class NoFilterFilter:
 
 
 class FilterLink(Protocol):
-    def continue_with(self, following: FilterLink) -> FilterLink:
-        pass
-
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         pass
 
