@@ -72,11 +72,20 @@ class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
 
-    def filter(self, index: int | None = None) -> FilterPlaceHolder:
-        if index is None:
-            return FilterPlaceHolder(key=self.key, value=self.value)
+    def named(self, name: str) -> PartialPlaceholder:
+        return PartialPlaceholder(
+            key=CompiledPlaceholder(
+                raw=name,
+                compiled=self.key.replace_with(name),
+            ),
+            value=self.value,
+        )
 
-        return FilterPlaceHolder(
+    def filter(self, index: int | None = None) -> KVPlaceHolder:
+        if index is None:
+            return KVPlaceHolder(key=self.key, value=self.value)
+
+        return KVPlaceHolder(
             key=self.key,
             value=_FilterPlaceholder(index, inner=self.value),
         )
@@ -93,21 +102,6 @@ class KVPlaceHolder:
                 self.key.replace_with(name),
                 self.value.replace_with(value),
             ]
-        )
-
-
-@dataclass(frozen=True)
-class FilterPlaceHolder:
-    key: PlaceHolder
-    value: PlaceHolder
-
-    def named(self, name: str) -> PartialPlaceholder:
-        return PartialPlaceholder(
-            key=CompiledPlaceholder(
-                raw=name,
-                compiled=self.key.replace_with(name),
-            ),
-            value=self.value,
         )
 
 
