@@ -104,30 +104,26 @@ class SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
                 placeholder=self.placeholder,
-                filters=self._filters,
-            )
-
-        @property
-        def _filters(self) -> FilterStatement:
-            return (
-                FilterStatement()
-                .append(
-                    ParentFilter(
-                        parent=self.fields.parent,
-                        placeholder=self.placeholder,
+                filters=(
+                    FilterStatement()
+                    .append(
+                        ParentFilter(
+                            parent=self.fields.parent,
+                            placeholder=self.placeholder,
+                        )
                     )
-                )
-                .append(
-                    CustomFilter(
-                        items=self.custom_filters,
+                    .append(
+                        CustomFilter(
+                            items=self.custom_filters,
+                        )
                     )
-                )
-                .append(
-                    StandardFilter(
-                        fields=list(self.fields.for_filtering()),
-                        placeholder=self.placeholder,
+                    .append(
+                        StandardFilter(
+                            fields=list(self.fields.for_filtering()),
+                            placeholder=self.placeholder,
+                        )
                     )
-                )
+                ),
             )
 
 
