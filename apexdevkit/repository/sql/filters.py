@@ -13,15 +13,6 @@ if TYPE_CHECKING:
     from apexdevkit.repository.sql.placeholders import SqlPlaceHolder
 
 
-@dataclass(frozen=True)
-class NoFilterFilter:
-    def continue_with(self, following: FilterLink) -> FilterLink:
-        return following
-
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation
-
-
 class FilterLink(Protocol):
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         pass
