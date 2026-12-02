@@ -37,11 +37,13 @@ class SqlFieldManager:
             ]
         )
 
-    def for_ordering(self) -> list[str]:
-        return [
-            f"{item.name} DESC" if item.order.is_descending() else item.name
-            for item in self.fields.for_ordering()
-        ]
+    def for_ordering(self) -> SqlColumnSet:
+        return SqlColumnSet(
+            operands=[
+                f"{item.name} DESC" if item.order.is_descending() else item.name
+                for item in self.fields.for_ordering()
+            ]
+        )
 
     @property
     def id_name(self) -> str:
@@ -63,7 +65,7 @@ class SqlFieldManager:
         return [self.id_name] if len(names) == 0 else names
 
     def order(self) -> Compiled:
-        return Clause.named("ORDER BY").compile(", ".join(self.for_ordering()))
+        return Clause.named("ORDER BY").compile(self.for_ordering().horizontal())
 
     def __iter__(self) -> Iterator[SqlField]:
         yield from self.fields
