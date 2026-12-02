@@ -132,9 +132,6 @@ class OrderByStatement:
     fields: list[SqlField]
 
     def compile(self) -> str:
-        if not self.fields:
-            return ""
-
         fields = [
             f"{item.name} DESC"
             if item.order == OrderDirection.DESCENDING
@@ -142,7 +139,9 @@ class OrderByStatement:
             for item in self.fields
         ]
 
-        return "ORDER BY " + ", ".join(fields)
+        clause = ", ".join(fields)
+
+        return clause and f"ORDER BY {clause}"
 
 
 @dataclass(frozen=True)
