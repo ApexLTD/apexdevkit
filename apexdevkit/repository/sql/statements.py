@@ -147,31 +147,35 @@ class WhereStatement:
     placeholder: SqlPlaceHolder
 
     def without_id(self) -> _Where:
-        return _Where(self.filters)
+        return _Where(FilterStatement().add(self.filters))
 
     def with_id(self) -> _Where:
         return _Where(
-            IdFilter(
-                fields=self.fields,
-                placeholder=self.placeholder,
-            ).continue_with(self.filters)
+            FilterStatement().add(
+                IdFilter(
+                    fields=self.fields,
+                    placeholder=self.placeholder,
+                ).continue_with(self.filters)
+            )
         )
 
     def with_inserted_id(self) -> _Where:
         return _Where(
-            InsertedIdFilter(
-                id_field=self.fields.id_field,
-                placeholder=self.placeholder,
-            ).continue_with(self.filters)
+            FilterStatement().add(
+                InsertedIdFilter(
+                    id_field=self.fields.id_field,
+                    placeholder=self.placeholder,
+                ).continue_with(self.filters)
+            )
         )
 
 
 @dataclass(frozen=True)
 class _Where:
-    filter: FilterLink
+    filter: FilterStatement
 
     def compile(self) -> str:
-        clause = FilterStatement().add(self.filter).compile()
+        clause = self.filter.compile()
 
         if len(clause) < 1:
             return ""
