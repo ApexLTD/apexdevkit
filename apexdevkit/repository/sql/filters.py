@@ -117,12 +117,7 @@ class IdFilter(FilterLinkBase):
         ]
 
         for selectable in selectable_fields:
-            compiler.add(
-                self.placeholder.compile(
-                    name=selectable.name,
-                    value=id_field.name,
-                )
-            )
+            compiler.add(self.placeholder.named(selectable.name).compile(id_field.name))
 
         return super().attach_to(operation.add(compiler.compile()))
 
