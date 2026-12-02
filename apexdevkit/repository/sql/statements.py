@@ -171,9 +171,30 @@ class _Where:
     filter: FilterLink
 
     def compile(self) -> str:
-        clause = self.filter.attach_to(SqlAnd())
+        clause = FilterStatement().add(self.filter).compile()
 
         if len(clause) < 1:
             return ""
 
-        return f"WHERE {clause.compile()}"
+        return f"WHERE {clause}"
+
+
+@dataclass(frozen=True)
+class FilterStatement:
+    items: list[FilterLink] = field(default_factory=list)
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def add(self, item: FilterLink) -> Self:
+        self.items.insert(0, item)
+
+        return self
+
+    def compile(self) -> str:
+        result = SqlAnd()
+
+        for item in self.items:
+            result = item.attach_to(result)
+
+        return result.compile()
