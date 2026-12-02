@@ -54,6 +54,15 @@ class PartialPlaceholder:
     key: CompiledPlaceholder
     value: PlaceHolder
 
+    def compile_with(self, condition: Any) -> str:
+        if condition is None:
+            return self.is_null()
+
+        if isinstance(condition, NotNone):
+            return self.is_not_null()
+
+        return self.compile(self.key.raw)
+
     def is_null(self) -> str:
         return f"{self.key} IS NULL"
 
@@ -67,15 +76,6 @@ class PartialPlaceholder:
                 self.value.compile(value),
             ]
         )
-
-    def compile_with(self, condition: Any) -> str:
-        if condition is None:
-            return self.is_null()
-
-        if isinstance(condition, NotNone):
-            return self.is_not_null()
-
-        return self.compile(self.key.raw)
 
 
 @dataclass(frozen=True)
