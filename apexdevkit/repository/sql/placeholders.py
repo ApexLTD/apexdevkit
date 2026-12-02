@@ -17,27 +17,6 @@ class NoPlaceHolder:
 
 
 @dataclass(frozen=True)
-class MsSqlKeyPlaceholder:
-    def with_alias(self, value: str = "") -> PlaceHolder:
-        return AliasPlaceholder(self, value)
-
-    def compile(self, value: str) -> str:
-        return f"[{value}]"
-
-
-@dataclass(frozen=True)
-class MsSqlValuePlaceholder:
-    def with_alias(self, value: str = "") -> PlaceHolder:
-        return AliasPlaceholder(self, value)
-
-    def compile(self, value: str) -> str:
-        if value == "SCOPE_IDENTITY()":
-            return value
-
-        return f"%({value})s"
-
-
-@dataclass(frozen=True)
 class AliasPlaceholder:
     inner: PlaceHolder
 
@@ -45,18 +24,6 @@ class AliasPlaceholder:
 
     def compile(self, value: str) -> str:
         return self.inner.compile(value) + f" AS {self.alias or value}"
-
-
-@dataclass(frozen=True)
-class SqliteKeyPlaceholder:
-    def compile(self, value: str) -> str:
-        return f"{value}"
-
-
-@dataclass(frozen=True)
-class SqliteValuePlaceholder:
-    def compile(self, value: str) -> str:
-        return f":{value}"
 
 
 @dataclass(frozen=True)
@@ -140,9 +107,42 @@ class FilterPlaceholder(PlaceHolder):
 
 
 @dataclass(frozen=True)
+class MsSqlKeyPlaceholder:
+    def with_alias(self, value: str = "") -> PlaceHolder:
+        return AliasPlaceholder(self, value)
+
+    def compile(self, value: str) -> str:
+        return f"[{value}]"
+
+
+@dataclass(frozen=True)
+class MsSqlValuePlaceholder:
+    def with_alias(self, value: str = "") -> PlaceHolder:
+        return AliasPlaceholder(self, value)
+
+    def compile(self, value: str) -> str:
+        if value == "SCOPE_IDENTITY()":
+            return value
+
+        return f"%({value})s"
+
+
+@dataclass(frozen=True)
 class MsSqlPlaceholder(KVPlaceHolder):
     key: PlaceHolder = field(default_factory=MsSqlKeyPlaceholder)
     value: PlaceHolder = field(default_factory=MsSqlValuePlaceholder)
+
+
+@dataclass(frozen=True)
+class SqliteKeyPlaceholder:
+    def compile(self, value: str) -> str:
+        return f"{value}"
+
+
+@dataclass(frozen=True)
+class SqliteValuePlaceholder:
+    def compile(self, value: str) -> str:
+        return f":{value}"
 
 
 @dataclass(frozen=True)
