@@ -91,12 +91,13 @@ class InsertedIdFilter:
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(
-            self.placeholder.named(self.id_field.name).compile(
-                self.id_field.name
-                if self.id_field.include_in_insert
-                else "SCOPE_IDENTITY()"
-            )
+        return operation.add(self.compile())
+
+    def compile(self) -> str:
+        return self.placeholder.named(self.id_field.name).compile(
+            self.id_field.name
+            if self.id_field.include_in_insert
+            else "SCOPE_IDENTITY()"
         )
 
 
