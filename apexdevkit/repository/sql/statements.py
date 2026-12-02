@@ -150,11 +150,15 @@ class WhereStatement:
     filters: ComboFilter
     placeholder: SqlPlaceHolder
 
+    @property
+    def clause(self) -> Clause:
+        return Clause.named("WHERE")
+
     def without_id(self) -> Compiled:
-        return Clause.named("WHERE").compile(self.filters)
+        return self.clause.compile(self.filters)
 
     def with_id(self) -> Compiled:
-        return Clause.named("WHERE").compile(
+        return self.clause.compile(
             self.filters.prepend(
                 IdFilter(
                     fields=self.fields,
@@ -164,7 +168,7 @@ class WhereStatement:
         )
 
     def with_inserted_id(self) -> Compiled:
-        return Clause.named("WHERE").compile(
+        return self.clause.compile(
             self.filters.prepend(
                 InsertedIdFilter(
                     id_field=self.fields.id_field,
