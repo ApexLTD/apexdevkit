@@ -97,12 +97,7 @@ class KVPlaceHolder:
         return self.key.replace_with(value)
 
     def compile(self, name: str, value: str) -> str:
-        return " = ".join(
-            [
-                self.key.replace_with(name),
-                self.value.replace_with(value),
-            ]
-        )
+        return self.named(name).compile(value)
 
 
 @dataclass(frozen=True)
