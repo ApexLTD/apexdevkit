@@ -72,11 +72,11 @@ class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
 
-    def filter(self, index: int = -1) -> FilterPlaceholder:
+    def filter(self, index: int = -1) -> FilterPlaceHolder:
         if index < 0:
-            return FilterPlaceholder(key=self.key, value=self.value)
+            return FilterPlaceHolder(key=self.key, value=self.value)
 
-        return FilterPlaceholder(
+        return FilterPlaceHolder(
             key=self.key,
             value=_FilterPlaceholder(index, inner=self.value),
         )
@@ -103,7 +103,7 @@ class KVPlaceHolder:
 
 
 @dataclass(frozen=True)
-class FilterPlaceholder:
+class FilterPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
 
