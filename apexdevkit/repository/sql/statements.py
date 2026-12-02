@@ -65,7 +65,7 @@ class SqlFieldManager:
     def where(self) -> WhereStatement:
         return WhereStatement(
             fields=self.fields,
-            filters=self.filters,
+            filters=FilterStatement().add(self.filters),
             placeholder=self.placeholder,
         )
 
@@ -143,17 +143,15 @@ class OrderByStatement:
 @dataclass(frozen=True)
 class WhereStatement:
     fields: SqlFieldSet
-    filters: FilterLink
+    filters: FilterStatement
     placeholder: SqlPlaceHolder
 
     def without_id(self) -> _Where:
-        return _Where(FilterStatement().add(self.filters))
+        return _Where(self.filters)
 
     def with_id(self) -> _Where:
         return _Where(
-            FilterStatement()
-            .add(self.filters)
-            .add(
+            self.filters.add(
                 IdFilter(
                     fields=self.fields,
                     placeholder=self.placeholder,
@@ -163,9 +161,7 @@ class WhereStatement:
 
     def with_inserted_id(self) -> _Where:
         return _Where(
-            FilterStatement()
-            .add(self.filters)
-            .add(
+            self.filters.add(
                 InsertedIdFilter(
                     id_field=self.fields.id_field,
                     placeholder=self.placeholder,
