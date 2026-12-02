@@ -151,21 +151,25 @@ class WhereStatement:
 
     def with_id(self) -> _Where:
         return _Where(
-            FilterStatement().add(
+            FilterStatement()
+            .add(self.filters)
+            .add(
                 IdFilter(
                     fields=self.fields,
                     placeholder=self.placeholder,
-                ).continue_with(self.filters)
+                )
             )
         )
 
     def with_inserted_id(self) -> _Where:
         return _Where(
-            FilterStatement().add(
+            FilterStatement()
+            .add(self.filters)
+            .add(
                 InsertedIdFilter(
                     id_field=self.fields.id_field,
                     placeholder=self.placeholder,
-                ).continue_with(self.filters)
+                )
             )
         )
 
