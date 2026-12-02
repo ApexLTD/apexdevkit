@@ -107,10 +107,7 @@ class IdFilter(FilterLinkBase):
         id_field = self.fields.id_field
 
         compiler = SqlOr().add(
-            self.placeholder.compile(
-                name=id_field.name,
-                value=id_field.name,
-            )
+            self.placeholder.named(id_field.name).compile(id_field.name)
         )
 
         selectable_fields = [
