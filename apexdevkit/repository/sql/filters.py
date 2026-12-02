@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, Self
 
-from apexdevkit.repository.sql.operations import SqlOperation, SqlOr
+from apexdevkit.repository.sql.operations import SqlAnd, SqlOperation, SqlOr
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -25,6 +25,25 @@ class NoFilterFilter:
 class FilterLink(Protocol):
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         pass
+
+
+@dataclass(frozen=True)
+class ComboFilter:
+    items: list[FilterLink] = field(default_factory=list)
+
+    def append(self, item: FilterLink) -> Self:
+        return ComboFilter(items=self.items + [item])
+
+    def prepend(self, item: FilterLink) -> Self:
+        return ComboFilter(items=[item] + self.items)
+
+    def compile(self) -> str:
+        result = SqlAnd()
+
+        for item in self.items:
+            result = item.attach_to(result)
+
+        return result.compile()
 
 
 @dataclass(frozen=True, kw_only=True)

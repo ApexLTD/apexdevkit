@@ -7,14 +7,14 @@ from pypebbles import FluentDict
 
 from .field import OrderDirection, SqlFieldSet
 from .filters import (
+    ComboFilter,
     CustomFilter,
-    FilterLink,
     IdFilter,
     InsertedIdFilter,
     ParentFilter,
     StandardFilter,
 )
-from .operations import SqlAnd, SqlColumnSet
+from .operations import SqlColumnSet
 from .placeholders import MsSqlPlaceholder, SqlitePlaceholder, SqlPlaceHolder
 
 if TYPE_CHECKING:
@@ -186,22 +186,3 @@ class _Where:
             return ""
 
         return f"WHERE {clause}"
-
-
-@dataclass(frozen=True)
-class ComboFilter:
-    items: list[FilterLink] = field(default_factory=list)
-
-    def append(self, item: FilterLink) -> Self:
-        return ComboFilter(items=self.items + [item])
-
-    def prepend(self, item: FilterLink) -> Self:
-        return ComboFilter(items=[item] + self.items)
-
-    def compile(self) -> str:
-        result = SqlAnd()
-
-        for item in self.items:
-            result = item.attach_to(result)
-
-        return result.compile()
