@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Self
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, Self, Callable, Any
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -66,5 +66,13 @@ class SqlAnd(SqlOperation):
 
 @dataclass(frozen=True)
 class SqlColumnSet(SqlOperation):
+    formatter: Callable[[Iterable[Any]], str] = ", ".join
+
+    def vertical(self) -> Self:
+        return replace(self, formatter=lambda o: "\t" + ",\n\t".join(o))
+
+    def horizontal(self) -> Self:
+        return replace(self, formatter=lambda o: ", ".join(o))
+
     def compile(self) -> str:
-        return "\t" + ",\n\t".join(self.operands)
+        return self.formatter(self.operands)

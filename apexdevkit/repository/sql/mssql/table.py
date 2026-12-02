@@ -258,21 +258,21 @@ class SqlTemplates:
 
         return self.combine(
             *self.target.insert(),
-            f"\n(\n{columns}\n)",
-            f"VALUES (\n{placeholders}\n);",
-            f"SELECT\n{output}",
+            f"\n(\n{columns.vertical()}\n)",
+            f"VALUES (\n{placeholders.vertical()}\n);",
+            f"SELECT\n{output.vertical()}",
             where_statement,
         )
 
     def select(self) -> str:
         return self.combine(
-            *self.target.select(self.fields.columns),
+            *self.target.select(self.fields.columns.vertical()),
             self.fields.where().with_id(),
         )
 
     def select_all(self) -> str:
         return self.combine(
-            *self.target.select(self.fields.columns),
+            *self.target.select(self.fields.columns.vertical()),
             self.fields.where().without_id(),
             self.fields.order(),
         )
@@ -280,7 +280,7 @@ class SqlTemplates:
     def update(self) -> str:
         return self.combine(
             *self.target.update(),
-            self.fields.for_update(),
+            self.fields.for_update().vertical(),
             self.fields.where().with_id(),
         )
 
