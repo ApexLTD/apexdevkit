@@ -179,6 +179,13 @@ class WhereStatement:
     placeholder_value: PlaceHolder
     placeholder_key: PlaceHolder
 
+    @property
+    def placeholder(self) -> KVPlaceHolder:
+        return KVPlaceHolder(
+            key=self.placeholder_key,
+            value=self.placeholder_value,
+        )
+
     def without_id(self) -> _Where:
         return _Where(self.filters)
 
@@ -186,10 +193,7 @@ class WhereStatement:
         return _Where(
             IdFilter(
                 fields=self.fields,
-                placeholder=KVPlaceHolder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
-                ),
+                placeholder=self.placeholder,
             ).continue_with(self.filters)
         )
 
@@ -197,10 +201,7 @@ class WhereStatement:
         return _Where(
             InsertedIdFilter(
                 id_field=self.fields.id_field,
-                placeholder=KVPlaceHolder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
-                ),
+                placeholder=self.placeholder,
             ).continue_with(self.filters)
         )
 
