@@ -16,7 +16,6 @@ from .filters import (
 )
 from .operations import SqlAnd, SqlColumnSet
 from .placeholders import (
-    FilterPlaceholder,
     KVPlaceHolder,
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
@@ -90,6 +89,13 @@ class SqlFieldManager:
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
 
+        @property
+        def placeholder(self) -> KVPlaceHolder:
+            return KVPlaceHolder(
+                key=self.placeholder_key,
+                value=self.placeholder_value,
+            )
+
         @classmethod
         def for_sqlite(cls) -> Self:
             return cls(
@@ -121,27 +127,19 @@ class SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
                 filters=self._filters,
-                placeholder=KVPlaceHolder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
-                ),
+                placeholder=self.placeholder,
             )
 
         @property
         def _filters(self) -> FilterLink:
-            placeholder = FilterPlaceholder(
-                key=self.placeholder_key,
-                value=self.placeholder_value,
-            )
-
             return ParentFilter(
                 parent=self.fields.parent,
-                placeholder=placeholder,
+                placeholder=self.placeholder.filter(),
             ).continue_with(
                 CustomFilter(items=self.custom_filters).continue_with(
                     StandardFilter(
                         fields=list(self.fields.for_filtering()),
-                        placeholder=placeholder,
+                        placeholder=self.placeholder.filter(),
                     ),
                 )
             )

@@ -72,6 +72,9 @@ class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
 
+    def filter(self) -> FilterPlaceholder:
+        return FilterPlaceholder(key=self.key, value=self.value)
+
     def preserve_key(self) -> Self:
         return replace(self, key=NoPlaceHolder())
 
