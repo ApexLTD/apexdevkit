@@ -80,21 +80,6 @@ class PartialPlaceholder:
     key: CompiledPlaceholder
     value: PlaceHolder
 
-    def compile_with(self, condition: Any) -> str:
-        if condition is None:
-            return self.is_null()
-
-        if isinstance(condition, NotNone):
-            return self.is_not_null()
-
-        return self.compile(self.key.raw)
-
-    def is_null(self) -> str:
-        return f"{self.key} IS NULL"
-
-    def is_not_null(self) -> str:
-        return f"{self.key} IS NOT NULL"
-
     def compile(self, value: str) -> str:
         return " = ".join(
             [
