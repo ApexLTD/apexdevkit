@@ -131,15 +131,15 @@ class PartialPlaceholder:
     value: PlaceHolder
 
     def is_null(self) -> str:
-        return f"{self.key.compiled} IS NULL"
+        return f"{self.key} IS NULL"
 
     def is_not_null(self) -> str:
-        return f"{self.key.compiled} IS NOT NULL"
+        return f"{self.key} IS NOT NULL"
 
     def compile(self, value: str) -> str:
         return " = ".join(
             [
-                self.key.compiled,
+                str(self.key),
                 self.value.replace_with(value),
             ]
         )
@@ -158,6 +158,9 @@ class PartialPlaceholder:
 class CompiledPlaceholder:
     raw: str
     compiled: str
+
+    def __str__(self) -> str:
+        return self.compiled
 
 
 @dataclass(frozen=True)
