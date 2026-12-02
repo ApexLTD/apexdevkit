@@ -44,7 +44,7 @@ class FilterLinkBase:
 @dataclass(frozen=True, kw_only=True)
 class ParentFilter(FilterLinkBase):
     parent: SqlField | None
-    placeholder: FilterPlaceholder
+    placeholder: KVPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(operation.add(self._filter()))
@@ -53,7 +53,7 @@ class ParentFilter(FilterLinkBase):
         if self.parent is None:
             return ""
 
-        return self.placeholder.replace(
+        return self.placeholder.filter().replace(
             key=self.parent.name,
             value=self.parent.parent_value,
         )

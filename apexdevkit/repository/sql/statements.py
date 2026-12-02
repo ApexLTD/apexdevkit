@@ -113,7 +113,7 @@ class SqlFieldManager:
         def _filters(self) -> FilterLink:
             return ParentFilter(
                 parent=self.fields.parent,
-                placeholder=self.placeholder.filter(),
+                placeholder=self.placeholder,
             ).continue_with(
                 CustomFilter(items=self.custom_filters).continue_with(
                     StandardFilter(
