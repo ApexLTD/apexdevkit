@@ -109,7 +109,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
         return DatabaseCommand(f"""
             SELECT count(*) as n_items
             FROM {self.table_name.upper()}
-            {self.fields.where().without_id().compile()};
+            {self.fields.where().without_id()};
         """).with_data(self.fields.with_fixed({}))
 
     def insert(self, item: T) -> DatabaseCommand:
@@ -137,7 +137,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
             SELECT
                 {columns}
             FROM {self.table_name.upper()}
-            {self.fields.where().with_id().compile()};
+            {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
@@ -162,7 +162,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
             SELECT
                 {columns}
             FROM {self.table_name.capitalize()}
-            {self.fields.where().without_id().compile()}
+            {self.fields.where().without_id()}
             {self.fields.order()}
         """).with_data(self.fields.with_fixed({}))
 
@@ -179,21 +179,21 @@ class _DefaultSqlTable[T](SqlTable[T]):
             UPDATE {self.table_name.upper()}
             SET
                 {updates}
-            {self.fields.where().with_id().compile()};
+            {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
 
     def delete(self, item_id: str) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
             FROM {self.table_name.upper()}
-            {self.fields.where().with_id().compile()};
+            {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def delete_all(self) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
             FROM {self.table_name.upper()}
-            {self.fields.where().without_id().compile()};
+            {self.fields.where().without_id()};
         """).with_data(self.fields.with_fixed({}))
 
     def load(self, data: Mapping[str, Any]) -> T:
