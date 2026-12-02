@@ -17,6 +17,9 @@ class SqlPlaceHolder:
     def filter(self, index: int) -> Self:
         return replace(self, value=FilterPlaceholder(index, inner=self.value))
 
+    def with_condition(self, value: Any) -> PlaceHolder:
+        return ConditionalPlaceholder(condition=value, placeholder=self)
+
     def named(self, name: str) -> PartialPlaceholder:
         return PartialPlaceholder(
             key=CompiledPlaceholder(
@@ -24,6 +27,14 @@ class SqlPlaceHolder:
                 compiled=self.key.compile(name),
             ),
             value=self.value,
+        )
+
+    def compile(self, value: str) -> str:
+        return " = ".join(
+            [
+                self.key.compile(value),
+                self.value.compile(value),
+            ]
         )
 
 
@@ -47,6 +58,21 @@ class FilterPlaceholder:
 
     def compile(self, value: str) -> str:
         return self.inner.compile(f"{value}_filter_{self.index}")
+
+
+@dataclass(frozen=True)
+class ConditionalPlaceholder:
+    condition: Any
+    placeholder: SqlPlaceHolder
+
+    def compile(self, value: str) -> str:
+        if self.condition is None:
+            return f"{value} IS NULL"
+
+        if isinstance(self.condition, NotNone):
+            return f"{value} IS NOT NULL"
+
+        return self.placeholder.compile(value)
 
 
 @dataclass(frozen=True)

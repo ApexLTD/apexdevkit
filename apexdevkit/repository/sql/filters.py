@@ -53,8 +53,8 @@ class ParentFilter(FilterLinkBase):
         if self.parent is None:
             return ""
 
-        return self.placeholder.named(self.parent.name).compile_with(
-            condition=self.parent.parent_value
+        return self.placeholder.with_condition(self.parent.parent_value).compile(
+            self.parent.name
         )
 
 
@@ -129,8 +129,8 @@ class SqlFilter:
             SqlOr()
             .add_many(
                 self.placeholder.filter(index=index)
-                .named(sql_field.name)
-                .compile_with(condition=value)
+                .with_condition(value)
+                .compile(sql_field.name)
                 for index, value in sql_field.filters
             )
             .compile()
