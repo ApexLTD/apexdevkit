@@ -175,14 +175,6 @@ class WhereStatement:
 
 
 @dataclass(frozen=True)
-class _Where:
-    filter: ComboFilter
-
-    def compile(self) -> str:
-        return Clause.named("WHERE").compile(self.filter)
-
-
-@dataclass(frozen=True)
 class Clause:
     name: str
 
