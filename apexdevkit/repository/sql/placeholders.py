@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from apexdevkit.repository.sql import NotNone
@@ -17,6 +17,11 @@ class PlaceHolder(ABC):
     @abstractmethod
     def replace_with(self, value: str) -> str:
         pass
+
+
+class NoPlaceHolder(PlaceHolder):
+    def replace_with(self, value: str) -> str:
+        return value
 
 
 @dataclass(frozen=True)
@@ -64,8 +69,8 @@ class SqliteValuePlaceholder(PlaceHolder):
 
 @dataclass(frozen=True)
 class KVPlaceHolder:
-    key: PlaceHolder
-    value: PlaceHolder
+    key: PlaceHolder = field(default_factory=NoPlaceHolder)
+    value: PlaceHolder = field(default_factory=NoPlaceHolder)
 
     def compile(self, name: str, value: str = "") -> str:
         return " = ".join(
