@@ -62,12 +62,12 @@ class ParentFilter(FilterLinkBase):
 @dataclass(frozen=True, kw_only=True)
 class StandardFilter(FilterLinkBase):
     fields: Iterable[SqlField]
-    placeholder: FilterPlaceholder
+    placeholder: KVPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
             operation.add_many(
-                SqlFilter(self.placeholder).for_a(item) for item in self.fields
+                SqlFilter(self.placeholder.filter()).for_a(item) for item in self.fields
             )
         )
 

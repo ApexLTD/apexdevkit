@@ -118,7 +118,7 @@ class SqlFieldManager:
                 CustomFilter(items=self.custom_filters).continue_with(
                     StandardFilter(
                         fields=list(self.fields.for_filtering()),
-                        placeholder=self.placeholder.filter(),
+                        placeholder=self.placeholder,
                     ),
                 )
             )
