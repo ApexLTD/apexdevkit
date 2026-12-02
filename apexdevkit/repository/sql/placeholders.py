@@ -94,7 +94,7 @@ class KVPlaceHolder:
         return replace(self, key=NoPlaceHolder())
 
     def replace_key(self, value: str) -> str:
-        return self.key.replace_with(value)
+        return self.named(value).compile()
 
     def compile(self, name: str, value: str) -> str:
         return self.named(name).compile(value)
@@ -111,7 +111,10 @@ class PartialPlaceholder:
     def is_not_null(self) -> str:
         return f"{self.key} IS NOT NULL"
 
-    def compile(self, value: str) -> str:
+    def compile(self, value: str = "") -> str:
+        if not value:
+            return str(self.key)
+
         return " = ".join(
             [
                 str(self.key),
