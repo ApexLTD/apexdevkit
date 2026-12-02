@@ -105,7 +105,7 @@ class IdFilter:
             if selectable.is_selectable and not selectable.is_id
         ]
 
-        compiler = (
+        return (
             SqlOr()
             .add(self.placeholder.named(id_field.name).compile(id_field.name))
             .add_many(
@@ -113,5 +113,3 @@ class IdFilter:
                 for selectable in selectable_fields
             )
         )
-
-        return compiler
