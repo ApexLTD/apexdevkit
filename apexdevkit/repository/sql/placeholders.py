@@ -87,7 +87,7 @@ class KVPlaceHolder:
 
         return KVPlaceHolder(
             key=self.key,
-            value=_FilterPlaceholder(index, inner=self.value),
+            value=FilterPlaceholder(index, inner=self.value),
         )
 
     def preserve_key(self) -> Self:
@@ -144,7 +144,7 @@ class CompiledPlaceholder:
 
 
 @dataclass(frozen=True)
-class _FilterPlaceholder(PlaceHolder):
+class FilterPlaceholder(PlaceHolder):
     index: int
     inner: PlaceHolder
 
