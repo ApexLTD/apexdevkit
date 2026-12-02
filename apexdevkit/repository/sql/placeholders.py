@@ -72,8 +72,8 @@ class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
 
-    def filter(self) -> FilterPlaceholder:
-        return FilterPlaceholder(key=self.key, value=self.value)
+    def filter(self, index: int = -1) -> FilterPlaceholder:
+        return FilterPlaceholder(key=self.key, value=self.value, index=index)
 
     def preserve_key(self) -> Self:
         return replace(self, key=NoPlaceHolder())
@@ -106,6 +106,8 @@ class SqlitePlaceholder(KVPlaceHolder):
 class FilterPlaceholder:
     key: PlaceHolder
     value: PlaceHolder
+
+    index: int = -1
 
     def replace(self, key: str, value: Any, index: int = -1) -> str:
         if value is None:
