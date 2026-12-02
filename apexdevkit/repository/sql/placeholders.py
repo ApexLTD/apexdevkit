@@ -18,8 +18,8 @@ class NoPlaceHolder:
 
 @dataclass(frozen=True)
 class KVPlaceHolder:
-    key: PlaceHolder = field(default_factory=NoPlaceHolder)
-    value: PlaceHolder = field(default_factory=NoPlaceHolder)
+    key: PlaceHolder
+    value: PlaceHolder
 
     def named(self, name: str) -> PartialPlaceholder:
         return PartialPlaceholder(
