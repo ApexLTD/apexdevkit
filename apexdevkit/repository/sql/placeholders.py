@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass, field, replace
+from typing import Any, Self
 
 from apexdevkit.repository.sql import NotNone
 
@@ -71,6 +71,9 @@ class SqliteValuePlaceholder(PlaceHolder):
 class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
+
+    def preserve_key(self) -> Self:
+        return replace(self, key=NoPlaceHolder())
 
     def compile(self, name: str, value: str = "") -> str:
         return " = ".join(

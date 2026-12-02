@@ -280,13 +280,9 @@ class SqlTemplates:
         )
 
     def update(self) -> str:
-        changes = SqlColumnSet(
-            operands=[f"{f.name} = %({f.name})s" for f in self.fields.for_update()]
-        )
-
         return self.combine(
             *self.target.update(),
-            changes,
+            self.fields.for_update(),
             self.fields.where().with_id().compile(),
         )
 

@@ -26,7 +26,7 @@ from .placeholders import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping
+    from collections.abc import Iterator, Mapping
 
     from .field import SqlField
 
@@ -39,12 +39,19 @@ class SqlFieldManager:
     placeholder_value: PlaceHolder
     placeholder_key: PlaceHolder
 
-    def for_update(self) -> Iterable[SqlField]:
-        return [
-            f
-            for f in self.fields
-            if not f.is_id and not f.is_parent and f.include_in_update
-        ]
+    def for_update(self) -> SqlColumnSet:
+        return SqlColumnSet(
+            operands=[
+                KVPlaceHolder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                )
+                .preserve_key()
+                .compile(f.name)
+                for f in self.fields
+                if not f.is_id and not f.is_parent and f.include_in_update
+            ]
+        )
 
     @property
     def id_name(self) -> str:
