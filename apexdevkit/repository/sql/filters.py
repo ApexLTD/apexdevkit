@@ -130,10 +130,9 @@ class SqlFilter:
         return (
             SqlOr()
             .add_many(
-                self.placeholder.filter().replace(
+                self.placeholder.filter(index=index).replace(
                     key=sql_field.name,
                     value=value,
-                    index=index,
                 )
                 for index, value in sql_field.filters
             )

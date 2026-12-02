@@ -97,7 +97,7 @@ class FilterPlaceholder:
 
     index: int = -1
 
-    def replace(self, key: str, value: Any, index: int = -1) -> str:
+    def replace(self, key: str, value: Any) -> str:
         if value is None:
             return self.key.is_null(key)
 
@@ -108,7 +108,7 @@ class FilterPlaceholder:
             [
                 self.key.replace_with(key),
                 self.value.replace_with(
-                    key + (f"_filter_{index}" if index >= 0 else "")
+                    key + (f"_filter_{self.index}" if self.index >= 0 else "")
                 ),
             ]
         )
