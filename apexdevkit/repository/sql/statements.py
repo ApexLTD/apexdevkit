@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Any, Self, Iterable
 
 from pypebbles import FluentDict
 
@@ -103,22 +103,24 @@ class SqlFieldManager:
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
-                filters=FilterStatement().prepend(self._filters),
+                filters=FilterStatement(items=list(self._filters)),
                 placeholder=self.placeholder,
             )
 
         @property
-        def _filters(self) -> FilterLink:
-            return ParentFilter(
+        def _filters(self) -> Iterable[FilterLink]:
+            yield ParentFilter(
                 parent=self.fields.parent,
                 placeholder=self.placeholder,
-            ).continue_with(
-                CustomFilter(items=self.custom_filters).continue_with(
-                    StandardFilter(
-                        fields=list(self.fields.for_filtering()),
-                        placeholder=self.placeholder,
-                    ),
-                )
+            )
+
+            yield CustomFilter(
+                items=self.custom_filters,
+            )
+
+            yield StandardFilter(
+                fields=list(self.fields.for_filtering()),
+                placeholder=self.placeholder,
             )
 
 
