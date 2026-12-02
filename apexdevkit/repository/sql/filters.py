@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Protocol, Self
 
 from apexdevkit.repository.sql.operations import SqlAnd, SqlOperation, SqlOr
@@ -19,13 +18,13 @@ class ComboFilter:
     items: list[FilterLink] = field(default_factory=list)
 
     def append(self, item: FilterLink) -> Self:
-        return ComboFilter(items=[*self.items, item])
+        return replace(self, items=[*self.items, item])
 
     def prepend(self, item: FilterLink) -> Self:
-        return ComboFilter(items=[item, *self.items])
+        return replace(self, items=[item, *self.items])
 
     def compile(self) -> str:
-        result = SqlAnd()
+        result: SqlOperation = SqlAnd()
 
         for item in self.items:
             result = item.attach_to(result)
