@@ -281,11 +281,7 @@ class SqlTemplates:
 
     def update(self) -> str:
         changes = SqlColumnSet(
-            operands=[
-                f"{f.name} = %({f.name})s"
-                for f in self.fields
-                if not f.is_id and not f.is_parent and f.include_in_update
-            ]
+            operands=[f"{f.name} = %({f.name})s" for f in self.fields.for_update()]
         )
 
         return self.combine(

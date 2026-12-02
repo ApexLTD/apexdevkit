@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Any, Self, Iterable
 
 from pypebbles import FluentDict
 
@@ -38,6 +38,13 @@ class SqlFieldManager:
 
     placeholder_value: PlaceHolder
     placeholder_key: PlaceHolder
+
+    def for_update(self) -> Iterable[SqlField]:
+        return [
+            f
+            for f in self.fields
+            if not f.is_id and not f.is_parent and f.include_in_update
+        ]
 
     @property
     def id_name(self) -> str:
