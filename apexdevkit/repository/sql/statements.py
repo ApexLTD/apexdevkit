@@ -179,6 +179,18 @@ class _Where:
     filter: ComboFilter
 
     def compile(self) -> str:
-        clause = str(self.filter)
+        return Clause.named("WHERE").compile(self.filter)
 
-        return clause and f"WHERE {clause}"
+
+@dataclass(frozen=True)
+class Clause:
+    name: str
+
+    @classmethod
+    def named(cls, name: str) -> Self:
+        return cls(name)
+
+    def compile(self, argument: Any) -> str:
+        clause = str(argument)
+
+        return clause and f"{self.name} {clause}"
