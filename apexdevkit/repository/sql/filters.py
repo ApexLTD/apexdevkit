@@ -13,11 +13,6 @@ if TYPE_CHECKING:
     from apexdevkit.repository.sql.placeholders import SqlPlaceHolder
 
 
-class FilterLink(Protocol):
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        pass
-
-
 @dataclass(frozen=True)
 class ComboFilter:
     items: list[FilterLink] = field(default_factory=list)
@@ -35,6 +30,11 @@ class ComboFilter:
             result = item.attach_to(result)
 
         return result.compile()
+
+
+class FilterLink(Protocol):
+    def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        pass
 
 
 @dataclass(frozen=True, kw_only=True)
