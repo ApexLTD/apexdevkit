@@ -65,10 +65,11 @@ class StandardFilter(FilterLinkBase):
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
-            operation.add_many(
-                SqlFilter(self.placeholder).for_a(item) for item in self.fields
-            )
+            operation.add_many(self.for_a(item) for item in self.fields)
         )
+
+    def for_a(self, item: SqlField) -> str:
+        return SqlFilter(self.placeholder).for_a(item)
 
 
 @dataclass(frozen=True, kw_only=True)
