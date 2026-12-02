@@ -80,29 +80,6 @@ class ConditionalPlaceholder:
 
 
 @dataclass(frozen=True)
-class PartialPlaceholder:
-    key: str
-    value: PlaceHolder
-
-    def compile(self, value: str) -> str:
-        return " = ".join(
-            [
-                self.key,
-                self.value.compile(value),
-            ]
-        )
-
-
-@dataclass(frozen=True)
-class CompiledPlaceholder:
-    raw: str
-    compiled: str
-
-    def __str__(self) -> str:
-        return self.compiled
-
-
-@dataclass(frozen=True)
 class AliasPlaceholder:
     inner: PlaceHolder
 
