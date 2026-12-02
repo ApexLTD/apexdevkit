@@ -23,10 +23,7 @@ class SqlPlaceHolder:
             value=self.value,
         )
 
-    def filter(self, index: int | None = None) -> SqlPlaceHolder:
-        if index is None:
-            return SqlPlaceHolder(key=self.key, value=self.value)
-
+    def filter(self, index: int) -> SqlPlaceHolder:
         return SqlPlaceHolder(
             key=self.key,
             value=FilterPlaceholder(index, inner=self.value),
