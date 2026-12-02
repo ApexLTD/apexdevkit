@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Self, Iterable
+from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
 
@@ -103,24 +103,31 @@ class SqlFieldManager:
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
-                filters=FilterStatement(items=list(self._filters)),
+                filters=self._filters,
                 placeholder=self.placeholder,
             )
 
         @property
-        def _filters(self) -> Iterable[FilterLink]:
-            yield ParentFilter(
-                parent=self.fields.parent,
-                placeholder=self.placeholder,
-            )
-
-            yield CustomFilter(
-                items=self.custom_filters,
-            )
-
-            yield StandardFilter(
-                fields=list(self.fields.for_filtering()),
-                placeholder=self.placeholder,
+        def _filters(self) -> FilterStatement:
+            return (
+                FilterStatement()
+                .append(
+                    ParentFilter(
+                        parent=self.fields.parent,
+                        placeholder=self.placeholder,
+                    )
+                )
+                .append(
+                    CustomFilter(
+                        items=self.custom_filters,
+                    )
+                )
+                .append(
+                    StandardFilter(
+                        fields=list(self.fields.for_filtering()),
+                        placeholder=self.placeholder,
+                    )
+                )
             )
 
 
@@ -188,6 +195,9 @@ class _Where:
 @dataclass(frozen=True)
 class FilterStatement:
     items: list[FilterLink] = field(default_factory=list)
+
+    def append(self, item: FilterLink) -> Self:
+        return FilterStatement(items=self.items + [item])
 
     def prepend(self, item: FilterLink) -> Self:
         return FilterStatement(items=[item] + self.items)
