@@ -83,8 +83,10 @@ class SqlFieldManager:
         return WhereStatement(
             fields=self.fields,
             filters=self.filters,
-            placeholder_key=self.placeholder_key,
-            placeholder_value=self.placeholder_value,
+            placeholder=KVPlaceHolder(
+                key=self.placeholder_key,
+                value=self.placeholder_value,
+            ),
         )
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
@@ -175,16 +177,7 @@ class OrderByStatement:
 class WhereStatement:
     fields: SqlFieldSet
     filters: FilterLink
-
-    placeholder_value: PlaceHolder
-    placeholder_key: PlaceHolder
-
-    @property
-    def placeholder(self) -> KVPlaceHolder:
-        return KVPlaceHolder(
-            key=self.placeholder_key,
-            value=self.placeholder_value,
-        )
+    placeholder: KVPlaceHolder
 
     def without_id(self) -> _Where:
         return _Where(self.filters)
