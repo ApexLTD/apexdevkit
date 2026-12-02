@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Protocol, Self
 
-from apexdevkit.repository.sql.operations import SqlAnd, SqlOperation, SqlOr, Identity
+from apexdevkit.repository.sql.operations import Identity, SqlAnd, SqlOperation, SqlOr
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -109,6 +109,11 @@ class IdFilter:
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
+        compiler = self.compile()
+
+        return operation.add(compiler.compile())
+
+    def compile(self) -> SqlOperation:
         id_field = self.fields.id_field
 
         compiler = SqlOr().add(
@@ -124,4 +129,4 @@ class IdFilter:
         for selectable in selectable_fields:
             compiler.add(self.placeholder.named(selectable.name).compile(id_field.name))
 
-        return operation.add(compiler.compile())
+        return compiler
