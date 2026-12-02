@@ -67,7 +67,7 @@ class KVPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
 
-    def compile(self, name: str, value: str = ""):
+    def compile(self, name: str, value: str = "") -> str:
         return " = ".join(
             [
                 self.key.replace_with(name),
