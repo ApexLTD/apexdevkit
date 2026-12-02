@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 @dataclass
 class SqlFieldManager:
     fields: SqlFieldSet
-    filters: FilterStatement
+    filters: ComboFilter
     placeholder: SqlPlaceHolder
 
     def for_update(self) -> SqlColumnSet:
@@ -105,7 +105,7 @@ class SqlFieldManager:
                 fields=self.fields,
                 placeholder=self.placeholder,
                 filters=(
-                    FilterStatement()
+                    ComboFilter()
                     .append(
                         ParentFilter(
                             parent=self.fields.parent,
@@ -148,7 +148,7 @@ class OrderByStatement:
 @dataclass(frozen=True)
 class WhereStatement:
     fields: SqlFieldSet
-    filters: FilterStatement
+    filters: ComboFilter
     placeholder: SqlPlaceHolder
 
     def without_id(self) -> _Where:
@@ -177,7 +177,7 @@ class WhereStatement:
 
 @dataclass(frozen=True)
 class _Where:
-    filter: FilterStatement
+    filter: ComboFilter
 
     def compile(self) -> str:
         clause = self.filter.compile()
@@ -189,14 +189,14 @@ class _Where:
 
 
 @dataclass(frozen=True)
-class FilterStatement:
+class ComboFilter:
     items: list[FilterLink] = field(default_factory=list)
 
     def append(self, item: FilterLink) -> Self:
-        return FilterStatement(items=self.items + [item])
+        return ComboFilter(items=self.items + [item])
 
     def prepend(self, item: FilterLink) -> Self:
-        return FilterStatement(items=[item] + self.items)
+        return ComboFilter(items=[item] + self.items)
 
     def compile(self) -> str:
         result = SqlAnd()
