@@ -56,8 +56,17 @@ class SqlFieldManager:
 
         return [self.id_name] if len(names) == 0 else names
 
-    def order(self) -> OrderByStatement:
-        return OrderByStatement(list(self.fields.for_ordering()))
+    def order(self) -> Compiled:
+        return Clause.named("ORDER BY").compile(
+            ", ".join(
+                [
+                    f"{item.name} DESC"
+                    if item.order == OrderDirection.DESCENDING
+                    else item.name
+                    for item in self.fields.for_ordering()
+                ]
+            )
+        )
 
     def __iter__(self) -> Iterator[SqlField]:
         yield from self.fields
@@ -125,25 +134,6 @@ class SqlFieldManager:
                     )
                 ),
             )
-
-
-@dataclass(frozen=True)
-class OrderByStatement:
-    fields: list[SqlField]
-
-    def __str__(self) -> str:
-        return str(
-            Clause.named("ORDER BY").compile(
-                ", ".join(
-                    [
-                        f"{item.name} DESC"
-                        if item.order == OrderDirection.DESCENDING
-                        else item.name
-                        for item in self.fields
-                    ]
-                )
-            )
-        )
 
 
 @dataclass(frozen=True)
