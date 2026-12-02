@@ -19,11 +19,10 @@ class SqlOperation(ABC):
         if isinstance(operand, type(self)):
             return self.add_many(operand.operands)
 
-        if not isinstance(operand, str):
-            operand = operand.compile()
+        compiled = str(operand)
 
-        if operand:
-            self.operands.append(operand)
+        if compiled:
+            self.operands.append(compiled)
 
         return self
 
