@@ -97,16 +97,8 @@ class IdFilter:
     placeholder: SqlPlaceHolder
 
     def compile(self) -> SqlOperation:
-        return (
-            SqlOr()
-            .add(
-                self.placeholder.named(self.fields.id_field.name).compile(
-                    self.fields.id_field.name
-                )
-            )
-            .add_many(
-                self.placeholder.named(f.name).compile(self.fields.id_field.name)
-                for f in self.fields
-                if f.is_selectable and not f.is_id
-            )
+        return SqlOr().add_many(
+            self.placeholder.named(f.name).compile(self.fields.id_field.name)
+            for f in self.fields
+            if f.is_selectable or f.is_id
         )
