@@ -180,9 +180,6 @@ class _Where:
     filter: ComboFilter
 
     def compile(self) -> str:
-        clause = self.filter.compile()
+        clause = str(self.filter)
 
-        if len(clause) < 1:
-            return ""
-
-        return f"WHERE {clause}"
+        return clause and f"WHERE {clause}"

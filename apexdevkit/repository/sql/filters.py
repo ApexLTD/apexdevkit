@@ -23,6 +23,9 @@ class ComboFilter:
     def prepend(self, item: FilterLink) -> Self:
         return replace(self, items=[item, *self.items])
 
+    def __str__(self) -> str:
+        return self.compile()
+
     def compile(self) -> str:
         result: SqlOperation = SqlAnd()
 
