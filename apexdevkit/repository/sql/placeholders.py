@@ -15,7 +15,7 @@ class SqlPlaceHolder:
         return replace(self, key=NoPlaceHolder())
 
     def filter(self, index: int) -> Self:
-        return replace(self, value=FilterPlaceholder(index, inner=self.value))
+        return replace(self, value=FilterPlaceHolder(index, inner=self.value))
 
     def with_condition(self, value: Any) -> PlaceHolder:
         return ConditionalPlaceholder(condition=value, inner=self)
@@ -53,7 +53,7 @@ class PreSetPlaceholder:
 
 
 @dataclass(frozen=True)
-class FilterPlaceholder:
+class FilterPlaceHolder:
     index: int
     inner: PlaceHolder
 
