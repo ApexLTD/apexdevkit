@@ -15,13 +15,7 @@ from .filters import (
     StandardFilter,
 )
 from .operations import SqlAnd, SqlColumnSet
-from .placeholders import (
-    KVPlaceHolder,
-    MsSqlKeyPlaceholder,
-    MsSqlValuePlaceholder,
-    SqliteKeyPlaceholder,
-    SqliteValuePlaceholder,
-)
+from .placeholders import KVPlaceHolder, MsSqlPlaceholder, SqlitePlaceholder
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -89,21 +83,11 @@ class SqlFieldManager:
 
         @classmethod
         def for_sqlite(cls) -> Self:
-            return cls(
-                KVPlaceHolder(
-                    key=SqliteKeyPlaceholder(),
-                    value=SqliteValuePlaceholder(),
-                )
-            )
+            return cls(SqlitePlaceholder())
 
         @classmethod
         def for_mssql(cls) -> Self:
-            return cls(
-                placeholder=KVPlaceHolder(
-                    key=MsSqlKeyPlaceholder(),
-                    value=MsSqlValuePlaceholder(),
-                )
-            )
+            return cls(MsSqlPlaceholder())
 
         def with_fields(self, fields: SqlFieldSet) -> Self:
             if not fields.contains_id():

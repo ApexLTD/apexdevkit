@@ -91,6 +91,18 @@ class KVPlaceHolder:
 
 
 @dataclass(frozen=True)
+class MsSqlPlaceholder(KVPlaceHolder):
+    key: PlaceHolder = field(default_factory=MsSqlKeyPlaceholder)
+    value: PlaceHolder = field(default_factory=MsSqlValuePlaceholder)
+
+
+@dataclass(frozen=True)
+class SqlitePlaceholder(KVPlaceHolder):
+    key: PlaceHolder = field(default_factory=SqliteKeyPlaceholder)
+    value: PlaceHolder = field(default_factory=SqliteValuePlaceholder)
+
+
+@dataclass(frozen=True)
 class FilterPlaceholder:
     key: PlaceHolder
     value: PlaceHolder
