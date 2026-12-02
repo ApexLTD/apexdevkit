@@ -87,11 +87,11 @@ class KVPlaceHolder:
     def replace_key(self, value: str) -> Self:
         return self.key.replace_with(value)
 
-    def compile(self, name: str, value: str = "") -> str:
+    def compile(self, name: str, value: str) -> str:
         return " = ".join(
             [
                 self.key.replace_with(name),
-                self.value.replace_with(value or name),
+                self.value.replace_with(value),
             ]
         )
 

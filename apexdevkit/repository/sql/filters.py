@@ -108,7 +108,12 @@ class IdFilter(FilterLinkBase):
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
 
-        compiler = SqlOr().add(self.placeholder.compile(id_field.name))
+        compiler = SqlOr().add(
+            self.placeholder.compile(
+                name=id_field.name,
+                value=id_field.name,
+            )
+        )
 
         selectable_fields = [
             selectable
@@ -117,7 +122,12 @@ class IdFilter(FilterLinkBase):
         ]
 
         for selectable in selectable_fields:
-            compiler.add(self.placeholder.compile(selectable.name, id_field.name))
+            compiler.add(
+                self.placeholder.compile(
+                    name=selectable.name,
+                    value=id_field.name,
+                )
+            )
 
         return super().attach_to(operation.add(compiler.compile()))
 

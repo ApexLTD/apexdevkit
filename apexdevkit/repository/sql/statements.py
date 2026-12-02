@@ -32,7 +32,10 @@ class SqlFieldManager:
     def for_update(self) -> SqlColumnSet:
         return SqlColumnSet(
             operands=[
-                self.placeholder.preserve_key().compile(f.name)
+                self.placeholder.preserve_key().compile(
+                    name=f.name,
+                    value=f.name,
+                )
                 for f in self.fields
                 if not f.is_id and not f.is_parent and f.include_in_update
             ]
