@@ -19,7 +19,6 @@ from .placeholders import (
     KVPlaceHolder,
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
-    PlaceHolder,
     SqliteKeyPlaceholder,
     SqliteValuePlaceholder,
 )
@@ -83,31 +82,27 @@ class SqlFieldManager:
 
     @dataclass
     class Builder:
-        placeholder_value: PlaceHolder
-        placeholder_key: PlaceHolder
+        placeholder: KVPlaceHolder
 
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
 
-        @property
-        def placeholder(self) -> KVPlaceHolder:
-            return KVPlaceHolder(
-                key=self.placeholder_key,
-                value=self.placeholder_value,
-            )
-
         @classmethod
         def for_sqlite(cls) -> Self:
             return cls(
-                placeholder_key=SqliteKeyPlaceholder(),
-                placeholder_value=SqliteValuePlaceholder(),
+                KVPlaceHolder(
+                    key=SqliteKeyPlaceholder(),
+                    value=SqliteValuePlaceholder(),
+                )
             )
 
         @classmethod
         def for_mssql(cls) -> Self:
             return cls(
-                placeholder_key=MsSqlKeyPlaceholder(),
-                placeholder_value=MsSqlValuePlaceholder(),
+                placeholder=KVPlaceHolder(
+                    key=MsSqlKeyPlaceholder(),
+                    value=MsSqlValuePlaceholder(),
+                )
             )
 
         def with_fields(self, fields: SqlFieldSet) -> Self:
