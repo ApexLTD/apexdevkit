@@ -17,16 +17,6 @@ class NoPlaceHolder:
 
 
 @dataclass(frozen=True)
-class AliasPlaceholder:
-    inner: PlaceHolder
-
-    alias: str = ""
-
-    def compile(self, value: str) -> str:
-        return self.inner.compile(value) + f" AS {self.alias or value}"
-
-
-@dataclass(frozen=True)
 class KVPlaceHolder:
     key: PlaceHolder = field(default_factory=NoPlaceHolder)
     value: PlaceHolder = field(default_factory=NoPlaceHolder)
@@ -104,6 +94,16 @@ class FilterPlaceholder(PlaceHolder):
 
     def compile(self, value: str) -> str:
         return self.inner.compile(f"{value}_filter_{self.index}")
+
+
+@dataclass(frozen=True)
+class AliasPlaceholder:
+    inner: PlaceHolder
+
+    alias: str = ""
+
+    def compile(self, value: str) -> str:
+        return self.inner.compile(value) + f" AS {self.alias or value}"
 
 
 @dataclass(frozen=True)
