@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Protocol, Self
 
-from apexdevkit.repository.sql.operations import SqlAnd, SqlOperation, SqlOr
+from apexdevkit.repository.sql.operations import SqlAnd, SqlOperation, SqlOr, Identity
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -93,11 +93,13 @@ class InsertedIdFilter:
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return operation.add(self.compile())
 
-    def compile(self) -> str:
-        return self.placeholder.named(self.id_field.name).compile(
-            self.id_field.name
-            if self.id_field.include_in_insert
-            else "SCOPE_IDENTITY()"
+    def compile(self) -> SqlOperation:
+        return Identity(
+            value=self.placeholder.named(self.id_field.name).compile(
+                self.id_field.name
+                if self.id_field.include_in_insert
+                else "SCOPE_IDENTITY()"
+            )
         )
 
 

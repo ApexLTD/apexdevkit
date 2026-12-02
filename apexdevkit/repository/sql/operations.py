@@ -41,6 +41,14 @@ class SqlOperation(ABC):
         pass
 
 
+@dataclass(frozen=True, kw_only=True)
+class Identity(SqlOperation):
+    value: str
+
+    def compile(self) -> str:
+        return self.value
+
+
 @dataclass(frozen=True)
 class SqlOr(SqlOperation):
     def compile(self) -> str:
