@@ -62,7 +62,12 @@ class SqlFieldManager:
         result = SqlColumnSet()
 
         for f in self.fields:
-            result.add(self.placeholder_key.replace_with(f.name))
+            result.add(
+                KVPlaceHolder(
+                    key=self.placeholder_key,
+                    value=self.placeholder_value,
+                ).replace_key(f.name)
+            )
 
         return result
 

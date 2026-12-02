@@ -75,6 +75,9 @@ class KVPlaceHolder:
     def preserve_key(self) -> Self:
         return replace(self, key=NoPlaceHolder())
 
+    def replace_key(self, value: str) -> Self:
+        return self.key.replace_with(value)
+
     def compile(self, name: str, value: str = "") -> str:
         return " = ".join(
             [
