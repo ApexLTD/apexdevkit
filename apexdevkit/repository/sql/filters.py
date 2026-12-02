@@ -40,9 +40,6 @@ class ParentFilter:
     parent: SqlField | None
     placeholder: SqlPlaceHolder
 
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(self.compile())
-
     def compile(self) -> SqlOperation:
         if self.parent is None:
             return Identity(value="")
@@ -58,9 +55,6 @@ class ParentFilter:
 class StandardFilter:
     fields: Iterable[SqlField]
     placeholder: SqlPlaceHolder
-
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(self.compile())
 
     def compile(self) -> SqlOperation:
         return SqlAnd().add_many(self.compile_one(item) for item in self.fields)
@@ -78,9 +72,6 @@ class StandardFilter:
 class CustomFilter:
     items: Iterable[str] = field(default_factory=list)
 
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(self.compile())
-
     def compile(self) -> SqlOperation:
         return SqlAnd().add_many(self.items)
 
@@ -89,9 +80,6 @@ class CustomFilter:
 class InsertedIdFilter:
     id_field: SqlField
     placeholder: SqlPlaceHolder
-
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(self.compile())
 
     def compile(self) -> SqlOperation:
         return Identity(
@@ -107,9 +95,6 @@ class InsertedIdFilter:
 class IdFilter:
     fields: SqlFieldSet
     placeholder: SqlPlaceHolder
-
-    def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(self.compile())
 
     def compile(self) -> SqlOperation:
         id_field = self.fields.id_field
