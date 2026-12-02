@@ -109,9 +109,7 @@ class IdFilter:
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        compiler = self.compile()
-
-        return operation.add(compiler.compile())
+        return operation.add(self.compile())
 
     def compile(self) -> SqlOperation:
         id_field = self.fields.id_field
