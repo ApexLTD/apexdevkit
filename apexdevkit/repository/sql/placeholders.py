@@ -20,11 +20,8 @@ class SqlPlaceHolder:
     def with_condition(self, value: Any) -> PlaceHolder:
         return ConditionalPlaceholder(condition=value, placeholder=self)
 
-    def named(self, name: str) -> PartialPlaceholder:
-        return PartialPlaceholder(
-            key=self.key.compile(name),
-            value=self.value,
-        )
+    def named(self, name: str) -> Self:
+        return replace(self, key=PreSetPlaceholder(self.key.compile(name)))
 
     def compile(self, value: str) -> str:
         return " = ".join(
@@ -43,6 +40,16 @@ class PlaceHolder(Protocol):
 class NoPlaceHolder:
     def compile(self, value: str) -> str:
         return value
+
+
+@dataclass(frozen=True)
+class PreSetPlaceholder:
+    value: str
+
+    def compile(self, value: str) -> str:
+        _ = value
+
+        return self.value
 
 
 @dataclass(frozen=True)
