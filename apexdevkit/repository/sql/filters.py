@@ -24,15 +24,15 @@ class ComboFilter:
         return replace(self, items=[item, *self.items])
 
     def __str__(self) -> str:
-        return self.compile()
+        return str(self.compile())
 
-    def compile(self) -> str:
+    def compile(self) -> SqlOperation:
         result: SqlOperation = SqlAnd()
 
         for item in self.items:
             result = result.add(item.compile())
 
-        return result.compile()
+        return result
 
 
 class FilterLink(Protocol):
