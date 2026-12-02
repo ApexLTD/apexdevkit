@@ -6,20 +6,13 @@ from typing import Any, Protocol, Self
 from apexdevkit.repository.sql import NotNone
 
 
-class PlaceHolder(Protocol):
-    def compile(self, value: str) -> str:
-        pass
-
-
-class NoPlaceHolder:
-    def compile(self, value: str) -> str:
-        return value
-
-
 @dataclass(frozen=True)
 class KVPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
+
+    def preserve_key(self) -> Self:
+        return replace(self, key=NoPlaceHolder())
 
     def named(self, name: str) -> PartialPlaceholder:
         return PartialPlaceholder(
@@ -39,8 +32,15 @@ class KVPlaceHolder:
             value=FilterPlaceholder(index, inner=self.value),
         )
 
-    def preserve_key(self) -> Self:
-        return replace(self, key=NoPlaceHolder())
+
+class PlaceHolder(Protocol):
+    def compile(self, value: str) -> str:
+        pass
+
+
+class NoPlaceHolder:
+    def compile(self, value: str) -> str:
+        return value
 
 
 @dataclass(frozen=True)
