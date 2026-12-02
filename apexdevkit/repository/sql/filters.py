@@ -18,10 +18,10 @@ class ComboFilter:
     items: list[FilterLink] = field(default_factory=list)
 
     def append(self, item: FilterLink) -> Self:
-        return ComboFilter(items=self.items + [item])
+        return ComboFilter(items=[*self.items, item])
 
     def prepend(self, item: FilterLink) -> Self:
-        return ComboFilter(items=[item] + self.items)
+        return ComboFilter(items=[item, *self.items])
 
     def compile(self) -> str:
         result = SqlAnd()
