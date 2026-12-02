@@ -215,7 +215,7 @@ class SqlTemplates:
     def count_all(self) -> str:
         return self.combine(
             *self.target.count(),
-            self.fields.where().without_id().compile(),
+            self.fields.where().without_id(),
         )
 
     def insert(self) -> str:
@@ -245,7 +245,7 @@ class SqlTemplates:
             )
             where_statement = self.combine(
                 f"FROM {self.target}",
-                self.fields.where().with_inserted_id().compile(),
+                self.fields.where().with_inserted_id(),
             )
         except ValueError:
             output = SqlColumnSet(
@@ -267,13 +267,13 @@ class SqlTemplates:
     def select(self) -> str:
         return self.combine(
             *self.target.select(self.fields.columns),
-            self.fields.where().with_id().compile(),
+            self.fields.where().with_id(),
         )
 
     def select_all(self) -> str:
         return self.combine(
             *self.target.select(self.fields.columns),
-            self.fields.where().without_id().compile(),
+            self.fields.where().without_id(),
             self.fields.order(),
         )
 
@@ -281,19 +281,19 @@ class SqlTemplates:
         return self.combine(
             *self.target.update(),
             self.fields.for_update(),
-            self.fields.where().with_id().compile(),
+            self.fields.where().with_id(),
         )
 
     def delete(self) -> str:
         return self.combine(
             *self.target.delete(),
-            self.fields.where().with_id().compile(),
+            self.fields.where().with_id(),
         )
 
     def delete_all(self) -> str:
         return self.combine(
             *self.target.delete(),
-            self.fields.where().without_id().compile(),
+            self.fields.where().without_id(),
         )
 
 

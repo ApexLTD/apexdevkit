@@ -189,4 +189,4 @@ class Compiled:
         return str(self.value)
 
     def compile(self) -> str:
-        return self.value
+        return str(self.value)
