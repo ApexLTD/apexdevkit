@@ -163,7 +163,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
                 {columns}
             FROM {self.table_name.capitalize()}
             {self.fields.where().without_id().compile()}
-            {self.fields.order().compile()}
+            {self.fields.order()}
         """).with_data(self.fields.with_fixed({}))
 
     def update(self, item: T) -> DatabaseCommand:

@@ -274,7 +274,7 @@ class SqlTemplates:
         return self.combine(
             *self.target.select(self.fields.columns),
             self.fields.where().without_id().compile(),
-            self.fields.order().compile(),
+            self.fields.order(),
         )
 
     def update(self) -> str:

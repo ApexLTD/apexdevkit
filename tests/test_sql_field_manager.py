@@ -55,7 +55,7 @@ def test_order_returns_empty_string_without_ordered_fields() -> None:
         .build()
     )
 
-    assert str(manager.order().compile()) == ""
+    assert str(manager.order()) == ""
 
 
 def test_order_returns_order_by_clause_for_ordered_fields() -> None:
@@ -70,7 +70,7 @@ def test_order_returns_order_by_clause_for_ordered_fields() -> None:
         .build()
     )
 
-    assert str(manager.order().compile()) == "ORDER BY name, created_at DESC"
+    assert str(manager.order()) == "ORDER BY name, created_at DESC"
 
 
 def test_iter_yields_fields() -> None:

@@ -131,15 +131,17 @@ class SqlFieldManager:
 class OrderByStatement:
     fields: list[SqlField]
 
-    def compile(self) -> str:
-        return Clause.named("ORDER BY").compile(
-            ", ".join(
-                [
-                    f"{item.name} DESC"
-                    if item.order == OrderDirection.DESCENDING
-                    else item.name
-                    for item in self.fields
-                ]
+    def __str__(self) -> str:
+        return str(
+            Clause.named("ORDER BY").compile(
+                ", ".join(
+                    [
+                        f"{item.name} DESC"
+                        if item.order == OrderDirection.DESCENDING
+                        else item.name
+                        for item in self.fields
+                    ]
+                )
             )
         )
 
@@ -186,7 +188,7 @@ class Clause:
     def named(cls, name: str) -> Self:
         return cls(name)
 
-    def compile(self, argument: Any) -> str:
+    def compile(self, argument: Any) -> Compiled:
         clause = str(argument)
 
         return Compiled(clause and f"{self.name} {clause}")
