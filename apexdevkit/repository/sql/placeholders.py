@@ -101,6 +101,15 @@ class FilterPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
 
+    def named(self, name: str) -> PartialPlaceholder:
+        return PartialPlaceholder(
+            key=CompiledPlaceholder(
+                raw=name,
+                compiled=self.key.replace_with(name),
+            ),
+            value=self.value,
+        )
+
     def replace(self, key: str, value: Any) -> str:
         if value is None:
             return self.key.is_null(key)
@@ -114,6 +123,41 @@ class FilterPlaceHolder:
                 self.value.replace_with(key),
             ]
         )
+
+
+@dataclass(frozen=True)
+class PartialPlaceholder:
+    key: CompiledPlaceholder
+    value: PlaceHolder
+
+    def is_null(self) -> str:
+        return f"{self.key.compiled} IS NULL"
+
+    def is_not_null(self) -> str:
+        return f"{self.key.compiled} IS NOT NULL"
+
+    def compile(self, value: str) -> str:
+        return " = ".join(
+            [
+                self.key.compiled,
+                self.value.replace_with(value),
+            ]
+        )
+
+    def compile_with(self, condition: Any) -> str:
+        if condition is None:
+            return self.is_null()
+
+        if isinstance(condition, NotNone):
+            return self.is_not_null()
+
+        return self.compile(self.key.raw)
+
+
+@dataclass(frozen=True)
+class CompiledPlaceholder:
+    raw: str
+    compiled: str
 
 
 @dataclass(frozen=True)

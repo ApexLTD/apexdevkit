@@ -53,9 +53,10 @@ class ParentFilter(FilterLinkBase):
         if self.parent is None:
             return ""
 
-        return self.placeholder.filter().replace(
-            key=self.parent.name,
-            value=self.parent.parent_value,
+        return (
+            self.placeholder.filter()
+            .named(self.parent.name)
+            .compile_with(condition=self.parent.parent_value)
         )
 
 
