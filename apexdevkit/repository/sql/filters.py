@@ -43,14 +43,16 @@ class ParentFilter:
     placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
-        return operation.add(self._filter())
+        return operation.add(self.compile())
 
-    def _filter(self) -> str:
+    def compile(self) -> SqlOperation:
         if self.parent is None:
-            return ""
+            return Identity(value="")
 
-        return self.placeholder.with_condition(self.parent.parent_value).compile(
-            self.parent.name
+        return Identity(
+            value=self.placeholder.with_condition(self.parent.parent_value).compile(
+                self.parent.name
+            )
         )
 
 
