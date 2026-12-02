@@ -65,7 +65,7 @@ class SqlFieldManager:
     def where(self) -> WhereStatement:
         return WhereStatement(
             fields=self.fields,
-            filters=FilterStatement().add(self.filters),
+            filters=FilterStatement().prepend(self.filters),
             placeholder=self.placeholder,
         )
 
@@ -151,7 +151,7 @@ class WhereStatement:
 
     def with_id(self) -> _Where:
         return _Where(
-            self.filters.add(
+            self.filters.prepend(
                 IdFilter(
                     fields=self.fields,
                     placeholder=self.placeholder,
@@ -161,7 +161,7 @@ class WhereStatement:
 
     def with_inserted_id(self) -> _Where:
         return _Where(
-            self.filters.add(
+            self.filters.prepend(
                 InsertedIdFilter(
                     id_field=self.fields.id_field,
                     placeholder=self.placeholder,
@@ -190,7 +190,7 @@ class FilterStatement:
     def __len__(self) -> int:
         return len(self.items)
 
-    def add(self, item: FilterLink) -> Self:
+    def prepend(self, item: FilterLink) -> Self:
         self.items.insert(0, item)
 
         return self
