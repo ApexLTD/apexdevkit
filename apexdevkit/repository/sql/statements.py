@@ -15,7 +15,7 @@ from .filters import (
     StandardFilter,
 )
 from .operations import SqlAnd, SqlColumnSet
-from .placeholders import SqlPlaceHolder, MsSqlPlaceholder, SqlitePlaceholder
+from .placeholders import MsSqlPlaceholder, SqlitePlaceholder, SqlPlaceHolder
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -47,7 +47,7 @@ class SqlFieldManager:
         result = SqlColumnSet()
 
         for f in self.fields:
-            result.add(self.placeholder.named(f.name).compile())
+            result.add(self.placeholder.key.compile(f.name))
 
         return result
 

@@ -60,10 +60,7 @@ class PartialPlaceholder:
     def is_not_null(self) -> str:
         return f"{self.key} IS NOT NULL"
 
-    def compile(self, value: str = "") -> str:
-        if not value:
-            return str(self.key)
-
+    def compile(self, value: str) -> str:
         return " = ".join(
             [
                 str(self.key),
