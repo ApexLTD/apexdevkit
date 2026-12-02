@@ -27,12 +27,7 @@ class ComboFilter:
         return str(self.compile())
 
     def compile(self) -> SqlOperation:
-        result: SqlOperation = SqlAnd()
-
-        for item in self.items:
-            result = result.add(item.compile())
-
-        return result
+        return SqlAnd().add_many(item.compile() for item in self.items)
 
 
 class FilterLink(Protocol):
