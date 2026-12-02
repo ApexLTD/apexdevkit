@@ -7,7 +7,7 @@ from apexdevkit.repository.sql import NotNone
 
 
 @dataclass(frozen=True)
-class KVPlaceHolder:
+class SqlPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
 
@@ -23,11 +23,11 @@ class KVPlaceHolder:
             value=self.value,
         )
 
-    def filter(self, index: int | None = None) -> KVPlaceHolder:
+    def filter(self, index: int | None = None) -> SqlPlaceHolder:
         if index is None:
-            return KVPlaceHolder(key=self.key, value=self.value)
+            return SqlPlaceHolder(key=self.key, value=self.value)
 
-        return KVPlaceHolder(
+        return SqlPlaceHolder(
             key=self.key,
             value=FilterPlaceholder(index, inner=self.value),
         )
@@ -128,7 +128,7 @@ class MsSqlValuePlaceholder:
 
 
 @dataclass(frozen=True)
-class MsSqlPlaceholder(KVPlaceHolder):
+class MsSqlPlaceholder(SqlPlaceHolder):
     key: PlaceHolder = field(default_factory=MsSqlKeyPlaceholder)
     value: PlaceHolder = field(default_factory=MsSqlValuePlaceholder)
 
@@ -146,6 +146,6 @@ class SqliteValuePlaceholder:
 
 
 @dataclass(frozen=True)
-class SqlitePlaceholder(KVPlaceHolder):
+class SqlitePlaceholder(SqlPlaceHolder):
     key: PlaceHolder = field(default_factory=SqliteKeyPlaceholder)
     value: PlaceHolder = field(default_factory=SqliteValuePlaceholder)

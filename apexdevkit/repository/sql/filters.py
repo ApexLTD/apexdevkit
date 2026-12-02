@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from apexdevkit.repository.sql import SqlField
     from apexdevkit.repository.sql.field import SqlFieldSet
-    from apexdevkit.repository.sql.placeholders import KVPlaceHolder
+    from apexdevkit.repository.sql.placeholders import SqlPlaceHolder
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class FilterLinkBase:
 @dataclass(frozen=True, kw_only=True)
 class ParentFilter(FilterLinkBase):
     parent: SqlField | None
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(operation.add(self._filter()))
@@ -63,7 +63,7 @@ class ParentFilter(FilterLinkBase):
 @dataclass(frozen=True, kw_only=True)
 class StandardFilter(FilterLinkBase):
     fields: Iterable[SqlField]
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
@@ -84,7 +84,7 @@ class CustomFilter(FilterLinkBase):
 @dataclass(frozen=True, kw_only=True)
 class InsertedIdFilter(FilterLinkBase):
     id_field: SqlField
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         return super().attach_to(
@@ -101,7 +101,7 @@ class InsertedIdFilter(FilterLinkBase):
 @dataclass(frozen=True, kw_only=True)
 class IdFilter(FilterLinkBase):
     fields: SqlFieldSet
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def attach_to(self, operation: SqlOperation) -> SqlOperation:
         id_field = self.fields.id_field
@@ -124,7 +124,7 @@ class IdFilter(FilterLinkBase):
 
 @dataclass(frozen=True)
 class SqlFilter:
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def for_a(self, sql_field: SqlField) -> str:
         return (

@@ -15,7 +15,7 @@ from .filters import (
     StandardFilter,
 )
 from .operations import SqlAnd, SqlColumnSet
-from .placeholders import KVPlaceHolder, MsSqlPlaceholder, SqlitePlaceholder
+from .placeholders import SqlPlaceHolder, MsSqlPlaceholder, SqlitePlaceholder
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 class SqlFieldManager:
     fields: SqlFieldSet
     filters: FilterLink
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def for_update(self) -> SqlColumnSet:
         return SqlColumnSet(
@@ -76,7 +76,7 @@ class SqlFieldManager:
 
     @dataclass
     class Builder:
-        placeholder: KVPlaceHolder
+        placeholder: SqlPlaceHolder
 
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
@@ -146,7 +146,7 @@ class OrderByStatement:
 class WhereStatement:
     fields: SqlFieldSet
     filters: FilterLink
-    placeholder: KVPlaceHolder
+    placeholder: SqlPlaceHolder
 
     def without_id(self) -> _Where:
         return _Where(self.filters)
