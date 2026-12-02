@@ -39,15 +39,17 @@ class SqlFieldManager:
     placeholder_value: PlaceHolder
     placeholder_key: PlaceHolder
 
+    @property
+    def placeholder(self) -> KVPlaceHolder:
+        return KVPlaceHolder(
+            key=self.placeholder_key,
+            value=self.placeholder_value,
+        )
+
     def for_update(self) -> SqlColumnSet:
         return SqlColumnSet(
             operands=[
-                KVPlaceHolder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
-                )
-                .preserve_key()
-                .compile(f.name)
+                self.placeholder.preserve_key().compile(f.name)
                 for f in self.fields
                 if not f.is_id and not f.is_parent and f.include_in_update
             ]
@@ -62,12 +64,7 @@ class SqlFieldManager:
         result = SqlColumnSet()
 
         for f in self.fields:
-            result.add(
-                KVPlaceHolder(
-                    key=self.placeholder_key,
-                    value=self.placeholder_value,
-                ).replace_key(f.name)
-            )
+            result.add(self.placeholder.replace_key(f.name))
 
         return result
 
@@ -88,10 +85,7 @@ class SqlFieldManager:
         return WhereStatement(
             fields=self.fields,
             filters=self.filters,
-            placeholder=KVPlaceHolder(
-                key=self.placeholder_key,
-                value=self.placeholder_value,
-            ),
+            placeholder=self.placeholder,
         )
 
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
