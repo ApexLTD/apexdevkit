@@ -103,8 +103,8 @@ class SqlFieldManager:
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
                 fields=self.fields,
-                filters=self._filters,
                 placeholder=self.placeholder,
+                filters=self._filters,
             )
 
         @property
