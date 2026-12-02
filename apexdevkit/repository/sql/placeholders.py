@@ -110,20 +110,6 @@ class FilterPlaceHolder:
             value=self.value,
         )
 
-    def replace(self, key: str, value: Any) -> str:
-        if value is None:
-            return self.key.is_null(key)
-
-        if isinstance(value, NotNone):
-            return self.key.is_not_null(key)
-
-        return " = ".join(
-            [
-                self.key.replace_with(key),
-                self.value.replace_with(key),
-            ]
-        )
-
 
 @dataclass(frozen=True)
 class PartialPlaceholder:
