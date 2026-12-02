@@ -110,14 +110,26 @@ class FilterPlaceholder:
         if isinstance(value, NotNone):
             return self.key.is_not_null(key)
 
+        v = self.value if self.index < 0 else _FilterPlaceholder(self.index, self.value)
+
         return " = ".join(
             [
                 self.key.replace_with(key),
-                self.value.replace_with(
-                    key + (f"_filter_{self.index}" if self.index >= 0 else "")
-                ),
+                v.replace_with(key),
             ]
         )
+
+
+@dataclass(frozen=True)
+class _FilterPlaceholder(PlaceHolder):
+    index: int
+    inner: PlaceHolder
+
+    def __post_init__(self) -> None:
+        assert self.index >= 0
+
+    def replace_with(self, value: str) -> str:
+        return self.inner.replace_with(f"{value}_filter_{self.index}")
 
 
 @dataclass(frozen=True)
