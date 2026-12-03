@@ -15,7 +15,7 @@ from .filters import (
     StandardFilter,
 )
 from .operations import SqlAnd, SqlColumnSet
-from .placeholders import SqlitePlaceholder, SqlPlaceHolder
+from .placeholders import SqlPlaceHolder
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -79,10 +79,6 @@ class SqlFieldManager:
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
         placeholder: SqlPlaceHolder = field(default_factory=SqlPlaceHolder.bare)
-
-        @classmethod
-        def for_sqlite(cls) -> Self:
-            return cls(placeholder=SqlitePlaceholder())
 
         def with_placeholder(self, placeholder: SqlPlaceHolder) -> Self:
             return replace(self, placeholder=placeholder)
