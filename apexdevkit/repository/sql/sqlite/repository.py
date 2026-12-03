@@ -28,10 +28,7 @@ class SqliteRepository(ContainsMixin, Repository[ItemT]):
     def __len__(self) -> int:
         raw = self.db.execute(self.table.count_all()).fetch_one()
 
-        try:
-            return int(raw["n_items"])
-        except KeyError as e:
-            raise UnknownError(raw) from e
+        return int(raw["n_items"])
 
     def create(self, item: ItemT) -> ItemT:
         try:
