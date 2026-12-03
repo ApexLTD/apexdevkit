@@ -195,9 +195,12 @@ class SqlTemplate:
 
         return self.combine(
             "INSERT",
-            f"INTO {self.target} (",
+            f"INTO {self.target}",
+            f"(",
             f"    {insert_columns}",
-            ") VALUES (",
+            ")",
+            "VALUES",
+            "(",
             f"    {placeholders}",
             ")",
             f"RETURNING {return_columns};",

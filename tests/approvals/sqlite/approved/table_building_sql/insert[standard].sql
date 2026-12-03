@@ -1,7 +1,10 @@
 INSERT
-INTO TEST (
+INTO TEST
+(
     id, name, count, parent, fixed
-) VALUES (
+)
+VALUES
+(
     :id, :name, :count, :parent, :fixed
 )
 RETURNING id, name, count, parent, fixed;
