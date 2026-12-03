@@ -127,7 +127,7 @@ class MsSqlTableBuilder[T]:
             inner=AutoMsSqlTable[T](
                 fields=self.fields,
                 formatter=with_a,
-                templates=SqlTemplates(
+                templates=MsSqlTemplates(
                     target=SqlTarget(self.target),
                     fields=(
                         SqlFieldManager.Builder.for_mssql()
@@ -143,7 +143,7 @@ class MsSqlTableBuilder[T]:
 @dataclass(frozen=True, kw_only=True)
 class AutoMsSqlTable[T](SqlTable[T]):
     fields: SqlFieldSet
-    templates: SqlTemplates
+    templates: MsSqlTemplates
     formatter: Formatter[Mapping[str, Any], T]
 
     def dump(self, item: T) -> FluentDict[Any]:
@@ -205,7 +205,7 @@ class AutoMsSqlTable[T](SqlTable[T]):
 
 
 @dataclass(frozen=True, kw_only=True)
-class SqlTemplates:
+class MsSqlTemplates:
     target: SqlTarget
     fields: SqlFieldManager
 

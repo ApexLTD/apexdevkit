@@ -4,10 +4,11 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
-from apexdevkit.repository.sql.operations import SqlColumnSet
+
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
+from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     SqliteKeyPlaceholder,
     SqliteValuePlaceholder,
@@ -92,7 +93,7 @@ class SqliteTableBuilder[T]:
         return AutoSqliteTable(
             fields=SqlFieldSet(self.fields),
             formatter=with_a,
-            templates=SqlTemplate(
+            templates=SqliteTemplate(
                 target=SqlTarget(self.table.upper()),
                 fields=(
                     SqlFieldManager.Builder.for_sqlite()
@@ -107,7 +108,7 @@ class SqliteTableBuilder[T]:
 @dataclass(frozen=True)
 class AutoSqliteTable[T](SqlTable[T]):
     fields: SqlFieldSet
-    templates: SqlTemplate
+    templates: SqliteTemplate
     formatter: Formatter[Mapping[str, Any], T]
 
     def dump(self, item: T) -> FluentDict[Any]:
@@ -181,7 +182,7 @@ class AutoSqliteTable[T](SqlTable[T]):
 
 
 @dataclass(frozen=True)
-class SqlTemplate:
+class SqliteTemplate:
     target: SqlTarget
     fields: SqlFieldManager
 
@@ -216,7 +217,7 @@ class SqlTemplate:
             *self.target.insert(),
             f"\n(\n{columns.vertical()}\n)",
             f"VALUES (\n{placeholders.vertical()}\n)",
-            f"RETURNING",
+            "RETURNING",
             self.fields.columns.vertical(),
         )
 
