@@ -201,8 +201,7 @@ class SqlTemplate:
         )
 
         return self.combine(
-            "INSERT",
-            f"INTO {self.target.name}",
+            *self.target.insert(),
             "(",
             f"    {insert_columns}",
             ")",
@@ -258,22 +257,19 @@ class SqlTemplate:
         )
 
         return self.combine(
-            f"UPDATE {self.target.name}",
-            "SET",
+            *self.target.update(),
             f"    {updates}",
             f"{self.fields.where().with_id()};",
         )
 
     def delete(self) -> str:
         return self.combine(
-            "DELETE",
-            f"FROM {self.target.name}",
+            *self.target.delete(),
             f"{self.fields.where().with_id()};",
         )
 
     def delete_all(self) -> str:
         return self.combine(
-            "DELETE",
-            f"FROM {self.target.name}",
+            *self.target.delete(),
             f"{self.fields.where().without_id()};",
         )
