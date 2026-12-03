@@ -177,6 +177,12 @@ class AutoMsSqlTable[T](SqlTable[T]):
             payload=self.fields.as_payload(),
         )
 
+    def select_duplicate(self, item: T) -> DatabaseCommand:
+        return DatabaseCommand(
+            value=self.templates.select_duplicate(),
+            payload=self.dump(item).merge(self.fields.as_payload()),
+        )
+
     def update(self, item: T) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.update(),
@@ -271,6 +277,9 @@ class SqlTableWrapper[T](SqlTableDecorator[T], ABC):
 
     def select_all(self) -> DatabaseCommand:
         return self.wrap(super().select_all())
+
+    def select_duplicate(self, item: T) -> DatabaseCommand:
+        return self.wrap(super().select_duplicate(item))
 
     def update(self, item: T) -> DatabaseCommand:
         return self.wrap(super().update(item))
