@@ -47,10 +47,6 @@ class SqlField:
     def filters(self) -> Iterable[tuple[int, Any | NotNone | None]]:
         yield from enumerate(self.filter_values)
 
-    @classmethod
-    def named(cls, name: str) -> Self:
-        return cls(name=name)
-
     def as_id(self) -> Self:
         return replace(self, is_id=True)
 
