@@ -79,5 +79,5 @@ def test_delete(table: SqlTable[AppleItem]) -> None:
     assert table.delete("1").sql == WRAPPER
 
 
-def test_delete_all(table: SqlTable[AppleItem]):
+def test_delete_all(table: SqlTable[AppleItem]) -> None:
     assert table.delete_all().sql == WRAPPER
