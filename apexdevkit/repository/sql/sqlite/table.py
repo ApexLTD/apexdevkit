@@ -179,11 +179,9 @@ class SqlTemplate:
 
     def count_all(self) -> str:
         return self.combine(
-            f"""
-            SELECT count(*) as n_items
-            FROM {self.target}
-            {self.fields.where().without_id()};
-            """,
+            "SELECT count(*) as n_items",
+            f"FROM {self.target}",
+            f"{self.fields.where().without_id()};",
         )
 
     def insert(self) -> str:
@@ -196,15 +194,13 @@ class SqlTemplate:
         )
 
         return self.combine(
-            f"""
-            INSERT
-            INTO {self.target} (
-                {insert_columns}
-            ) VALUES (
-                {placeholders}
-            )
-            RETURNING {return_columns};
-            """,
+            "INSERT",
+            f"INTO {self.target} (",
+            f"    {insert_columns}",
+            ") VALUES (",
+            f"    {placeholders}",
+            ")",
+            f"RETURNING {return_columns};",
         )
 
     def select(self) -> str:
