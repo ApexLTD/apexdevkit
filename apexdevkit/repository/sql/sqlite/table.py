@@ -215,13 +215,8 @@ class SqlTemplate:
 
         return self.combine(
             *self.target.insert(),
-            "(",
-            f"    {columns.horizontal()}",
-            ")",
-            "VALUES",
-            "(",
-            f"    {placeholders.horizontal()}",
-            ")",
+            f"\n(\n{columns.vertical()}\n)",
+            f"VALUES (\n{placeholders.vertical()}\n)",
             f"RETURNING {output};",
         )
 
