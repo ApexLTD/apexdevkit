@@ -89,7 +89,7 @@ class SqliteTableBuilder[T]:
             field_manager = field_manager.with_custom_filters(self.custom_filters)
 
         return AutoSqliteTable(
-            table_name=self.table_name,
+            target=self.table_name.upper(),
             formatter=with_a,
             fields=field_manager.build(),
         )
@@ -97,14 +97,14 @@ class SqliteTableBuilder[T]:
 
 @dataclass(frozen=True)
 class AutoSqliteTable[T](SqlTable[T]):
-    table_name: str
+    target: str
     formatter: Formatter[Mapping[str, Any], T]
     fields: SqlFieldManager
 
     def count_all(self) -> DatabaseCommand:
         return DatabaseCommand(f"""
             SELECT count(*) as n_items
-            FROM {self.table_name.upper()}
+            FROM {self.target}
             {self.fields.where().without_id()};
         """).with_data(self.fields.with_fixed({}))
 
@@ -118,7 +118,7 @@ class AutoSqliteTable[T](SqlTable[T]):
         )
 
         return DatabaseCommand(f"""
-            INSERT INTO {self.table_name.upper()} (
+            INSERT INTO {self.target} (
                 {insert_columns}
             ) VALUES (
                 {placeholders}
@@ -132,7 +132,7 @@ class AutoSqliteTable[T](SqlTable[T]):
         return DatabaseCommand(f"""
             SELECT
                 {columns}
-            FROM {self.table_name.upper()}
+            FROM {self.target}
             {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
@@ -147,7 +147,7 @@ class AutoSqliteTable[T](SqlTable[T]):
         return DatabaseCommand(f"""
             SELECT
                 {columns}
-            FROM {self.table_name.upper()}
+            FROM {self.target}
             WHERE {duplicates};
         """).with_data({key: raw[key] for key in raw if key in self.fields.composite})
 
@@ -157,7 +157,7 @@ class AutoSqliteTable[T](SqlTable[T]):
         return DatabaseCommand(f"""
             SELECT
                 {columns}
-            FROM {self.table_name.upper()}
+            FROM {self.target}
             {self.fields.where().without_id()}
             {self.fields.order()}
         """).with_data(self.fields.with_fixed({}))
@@ -172,7 +172,7 @@ class AutoSqliteTable[T](SqlTable[T]):
         )
 
         return DatabaseCommand(f"""
-            UPDATE {self.table_name.upper()}
+            UPDATE {self.target}
             SET
                 {updates}
             {self.fields.where().with_id()};
@@ -181,14 +181,14 @@ class AutoSqliteTable[T](SqlTable[T]):
     def delete(self, item_id: str) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
-            FROM {self.table_name.upper()}
+            FROM {self.target}
             {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def delete_all(self) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
-            FROM {self.table_name.upper()}
+            FROM {self.target}
             {self.fields.where().without_id()};
         """).with_data(self.fields.with_fixed({}))
 
