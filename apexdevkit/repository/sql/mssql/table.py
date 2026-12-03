@@ -1,15 +1,20 @@
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
-from textwrap import dedent
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
 
 from apexdevkit.error import ExistsError
-from apexdevkit.formatter import NoFormatter
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import SqlField, SqlFieldManager, SqlFieldSet
+from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
+from apexdevkit.repository.sql.operations import SqlColumnSet
+from apexdevkit.repository.sql.placeholders import (
+    MsSqlKeyPlaceholder,
+    MsSqlValuePlaceholder,
+)
+from apexdevkit.repository.sql.statements import SqlFieldManager
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -49,6 +54,41 @@ class SqlTable[T]:  # pragma: no cover
         return ExistsError(duplicate).with_duplicate(lambda _: "Unknown")
 
 
+@dataclass(frozen=True, kw_only=True)
+class SqlTableDecorator[T](SqlTable[T]):  # pragma: no cover
+    inner: SqlTable[T]
+
+    def count_all(self) -> DatabaseCommand:
+        return self.inner.count_all()
+
+    def insert(self, item: T) -> DatabaseCommand:
+        return self.inner.insert(item)
+
+    def select(self, item_id: str) -> DatabaseCommand:
+        return self.inner.select(item_id)
+
+    def select_duplicate(self, item: T) -> DatabaseCommand:
+        return self.inner.select_duplicate(item)
+
+    def select_all(self) -> DatabaseCommand:
+        return self.inner.select_all()
+
+    def update(self, item: T) -> DatabaseCommand:
+        return self.inner.update(item)
+
+    def delete(self, item_id: str) -> DatabaseCommand:
+        return self.inner.delete(item_id)
+
+    def delete_all(self) -> DatabaseCommand:
+        return self.inner.delete_all()
+
+    def load(self, data: Mapping[str, Any]) -> T:
+        return self.inner.load(data)
+
+    def exists(self, duplicate: T) -> ExistsError:
+        return self.inner.exists(duplicate)
+
+
 @dataclass(frozen=True)
 class MsSqlTableBuilder[T]:
     schema: str = ""
@@ -59,6 +99,9 @@ class MsSqlTableBuilder[T]:
 
     @property
     def target(self) -> str:
+        if not self.schema or not self.table:
+            raise ValueError("Cannot build sql table.")
+
         return f"[{self.schema}].[{self.table}]"
 
     def with_schema(self, value: str) -> Self:
@@ -78,24 +121,21 @@ class MsSqlTableBuilder[T]:
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))
 
-    def build(self) -> AutoMsSqlTable[T]:
-        if not self.fields.contains_id():
-            raise ValueError("Id field is not provided!")
-
-        if not self.schema or not self.table:
-            raise ValueError("Cannot build sql table.")
-
-        return AutoMsSqlTable[T](
-            fields=self.fields,
-            templates=SqlTemplates(
-                target=self.target,
-                fields=(
-                    SqlFieldManager.Builder.for_mssql()
-                    .with_fields(self.fields)
-                    .with_custom_filters(list(self.custom_filters))
-                    .build()
+    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
+        return TableWithRevert(
+            inner=AutoMsSqlTable[T](
+                fields=self.fields,
+                formatter=with_a,
+                templates=SqlTemplates(
+                    target=SqlTarget(self.target),
+                    fields=(
+                        SqlFieldManager.Builder.for_mssql()
+                        .with_fields(self.fields)
+                        .with_custom_filters(list(self.custom_filters))
+                        .build()
+                    ),
                 ),
-            ),
+            )
         )
 
 
@@ -103,17 +143,13 @@ class MsSqlTableBuilder[T]:
 class AutoMsSqlTable[T](SqlTable[T]):
     fields: SqlFieldSet
     templates: SqlTemplates
-
-    formatter: Formatter[Mapping[str, Any], T] = field(default_factory=NoFormatter)
+    formatter: Formatter[Mapping[str, Any], T]
 
     def dump(self, item: T) -> FluentDict[Any]:
         return FluentDict(self.formatter.dump(item))
 
     def dump_id(self, item_id: str) -> FluentDict[str]:
         return FluentDict({self.fields.id_field.name: item_id})
-
-    def with_a(self, formatter: Formatter[Mapping[str, Any], T]) -> AutoMsSqlTable[T]:
-        return replace(self, formatter=formatter)
 
     def count_all(self) -> DatabaseCommand:
         return DatabaseCommand(
@@ -169,152 +205,179 @@ class AutoMsSqlTable[T](SqlTable[T]):
 
 @dataclass(frozen=True, kw_only=True)
 class SqlTemplates:
-    target: str
+    target: SqlTarget
     fields: SqlFieldManager
 
-    @property
-    def columns(self) -> str:
-        return ", ".join(["[" + sql_field.name + "]" for sql_field in self.fields])
+    @staticmethod
+    def combine(*sql: Any) -> str:
+        return "\n".join([str(line) for line in sql])
 
     def count_all(self) -> str:
-        return f"""
-            SELECT count(*) AS n_items
-            FROM {self.target}
-            {self.fields.where_statement(include_id=False)}
-            REVERT
-        """
+        return self.combine(
+            *self.target.count(),
+            self.fields.where().without_id(),
+        )
 
     def insert(self) -> str:
-        columns = ", ".join(
-            ["[" + field.name + "]" for field in self.fields if field.include_in_insert]
-        )
-        placeholders = ", ".join(
-            [f"%({key.name})s" for key in self.fields if key.include_in_insert]
-        )
-        try:
-            _ = self.fields.id_name
-            output = ", ".join(
-                ["[" + field.name + "] AS " + field.name for field in self.fields]
-            )
-            where_statement = f"""
-                FROM {self.target}
-                {self.fields.where_statement(include_id=True, read_id=True)}
-            """
-        except ValueError:
-            output = ", ".join(
-                ["%(" + field.name + ")s AS " + field.name for field in self.fields]
-            )
-            where_statement = ""
-
-        return f"""
-            INSERT INTO {self.target} (
-                {columns}
-            )
-            VALUES (
-                {placeholders}
-            );
-            SELECT
-                {output}
-            {where_statement}
-            REVERT
-        """
-
-    def select(self) -> str:
-        return f"""
-            SELECT
-                {self.columns}
-            FROM {self.target}
-            {self.fields.where_statement(include_id=True)}
-            REVERT
-        """
-
-    def select_all(self) -> str:
-        return f"""
-            SELECT
-                {self.columns}
-            FROM {self.target}
-            {self.fields.where_statement(include_id=False)}
-            {self.fields.order}
-            REVERT
-        """
-
-    def update(self) -> str:
-        updates = ", ".join(
-            [
-                f"{field.name} = %({field.name})s"
-                for field in self.fields
-                if not field.is_id and not field.is_parent and field.include_in_update
+        columns = SqlColumnSet(
+            operands=[
+                MsSqlKeyPlaceholder().compile(f.name)
+                for f in self.fields
+                if f.include_in_insert
             ]
         )
 
-        return f"""
-            UPDATE {self.target}
-            SET
-                {updates}
-            {self.fields.where_statement(include_id=True)}
-            REVERT
-        """
+        placeholders = SqlColumnSet(
+            operands=[
+                MsSqlValuePlaceholder().compile(f.name)
+                for f in self.fields
+                if f.include_in_insert
+            ]
+        )
+
+        try:
+            _ = self.fields.id_name
+            output = SqlColumnSet(
+                operands=[
+                    MsSqlKeyPlaceholder().with_alias().compile(f.name)
+                    for f in self.fields
+                ]
+            )
+            where_statement = self.combine(
+                f"FROM {self.target}",
+                self.fields.where().with_inserted_id(),
+            )
+        except ValueError:
+            output = SqlColumnSet(
+                operands=[
+                    MsSqlValuePlaceholder().with_alias().compile(f.name)
+                    for f in self.fields
+                ]
+            )
+            where_statement = ""
+
+        return self.combine(
+            *self.target.insert(),
+            f"\n(\n{columns.vertical()}\n)",
+            f"VALUES (\n{placeholders.vertical()}\n);",
+            f"SELECT\n{output.vertical()}",
+            where_statement,
+        )
+
+    def select(self) -> str:
+        return self.combine(
+            *self.target.select(self.fields.columns.vertical()),
+            self.fields.where().with_id(),
+        )
+
+    def select_all(self) -> str:
+        return self.combine(
+            *self.target.select(self.fields.columns.vertical()),
+            self.fields.where().without_id(),
+            self.fields.order(),
+        )
+
+    def update(self) -> str:
+        return self.combine(
+            *self.target.update(),
+            self.fields.for_update().vertical(),
+            self.fields.where().with_id(),
+        )
 
     def delete(self) -> str:
-        return f"""
-            DELETE
-            FROM {self.target}
-            {self.fields.where_statement(include_id=True)}
-            REVERT
-        """
+        return self.combine(
+            *self.target.delete(),
+            self.fields.where().with_id(),
+        )
 
     def delete_all(self) -> str:
-        return f"""
-            DELETE
-            FROM {self.target}
-            {self.fields.where_statement(include_id=False)}
-            REVERT
-        """
+        return self.combine(
+            *self.target.delete(),
+            self.fields.where().without_id(),
+        )
+
+
+@dataclass(frozen=True)
+class SqlTarget:
+    name: str
+
+    def __str__(self) -> str:
+        return self.name
+
+    def count(self) -> Iterable[str]:
+        yield "SELECT count(*) AS n_items"
+        yield f"FROM {self.name}"
+
+    def insert(self) -> Iterable[str]:
+        yield "INSERT"
+        yield f"INTO {self.name}"
+
+    def select(self, columns: Any) -> Iterable[str]:
+        yield "SELECT"
+        yield str(columns)
+        yield f"FROM {self.name}"
+
+    def update(self) -> Iterable[str]:
+        yield f"UPDATE {self.name}"
+        yield "SET"
+
+    def delete(self) -> Iterable[str]:
+        yield "DELETE"
+        yield f"FROM {self.name}"
 
 
 @dataclass(frozen=True, kw_only=True)
-class TableWithUser[T](SqlTable[T]):
+class SqlTableWrapper[T](SqlTableDecorator[T], ABC):
+    @abstractmethod
+    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+        pass
+
+    def count_all(self) -> DatabaseCommand:
+        return self.wrap(super().count_all())
+
+    def insert(self, item: T) -> DatabaseCommand:
+        return self.wrap(super().insert(item))
+
+    def select(self, item_id: str) -> DatabaseCommand:
+        return self.wrap(super().select(item_id))
+
+    def select_all(self) -> DatabaseCommand:
+        return self.wrap(super().select_all())
+
+    def update(self, item: T) -> DatabaseCommand:
+        return self.wrap(super().update(item))
+
+    def delete(self, item_id: str) -> DatabaseCommand:
+        return self.wrap(super().delete(item_id))
+
+    def delete_all(self) -> DatabaseCommand:
+        return self.wrap(super().delete_all())
+
+
+@dataclass(frozen=True, kw_only=True)
+class TableWithUser[T](SqlTableWrapper[T]):
     name: str
-    inner: SqlTable[T]
 
     def __post_init__(self) -> None:
         if not self.name:
             raise ValueError("username must be provided")
 
-    def _wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
         return DatabaseCommand(
             "\n".join(
                 [
                     f"EXECUTE AS USER = '{self.name}'",
-                    dedent(command.value),
+                    command.sql,
                 ]
             ),
             payload=command.payload,
         )
 
-    def count_all(self) -> DatabaseCommand:
-        return self._wrap(self.inner.count_all())
 
-    def insert(self, item: T) -> DatabaseCommand:
-        return self._wrap(self.inner.insert(item))
-
-    def select(self, item_id: str) -> DatabaseCommand:
-        return self._wrap(self.inner.select(item_id))
-
-    def select_all(self) -> DatabaseCommand:
-        return self._wrap(self.inner.select_all())
-
-    def update(self, item: T) -> DatabaseCommand:
-        return self._wrap(self.inner.update(item))
-
-    def delete(self, item_id: str) -> DatabaseCommand:
-        return self._wrap(self.inner.delete(item_id))
-
-    def delete_all(self) -> DatabaseCommand:
-        return self._wrap(self.inner.delete_all())
-
-    def load(self, data: Mapping[str, Any]) -> T:
-        return self.inner.load(data)
-
-    def exists(self, duplicate: T) -> ExistsError:
-        return self.inner.exists(duplicate)
+@dataclass(frozen=True, kw_only=True)
+class TableWithRevert[T](SqlTableWrapper[T]):
+    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+        return DatabaseCommand(
+            f"{command.sql}\nREVERT",
+            payload=command.payload,
+        )

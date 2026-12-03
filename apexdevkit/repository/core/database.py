@@ -4,6 +4,7 @@ from collections.abc import Iterable, Mapping
 from contextlib import AbstractContextManager
 from copy import deepcopy
 from dataclasses import dataclass, field
+from textwrap import dedent
 from typing import Any, Protocol
 
 _RawData = Mapping[str, Any]
@@ -80,6 +81,10 @@ class Cursor(Protocol):  # pragma: no cover
 class DatabaseCommand:
     value: str = field(default_factory=str)
     payload: _RawData | list[_RawData] = field(default_factory=dict)
+
+    @property
+    def sql(self) -> str:
+        return dedent(self.value.expandtabs(4))
 
     def with_data(
         self, value: _RawData | None = None, **fields: Any

@@ -16,8 +16,7 @@ TABLE = (
     .with_table("apples")
     .with_a(sql_field=SqlField("id").as_id())
     .with_a(sql_field=SqlField("color"))
-    .build()
-    .with_a(formatter=DataclassFormatter(AppleItem))
+    .build(with_a=DataclassFormatter(AppleItem))
 )
 
 

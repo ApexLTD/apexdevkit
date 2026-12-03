@@ -5,12 +5,8 @@ from typing import TYPE_CHECKING, Any, Self
 
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import (
-    NotNone,
-    SqlField,
-    SqlFieldManager,
-    SqlFieldSet,
-)
+from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
+from apexdevkit.repository.sql.statements import SqlFieldManager
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -96,7 +92,7 @@ class SqliteTableBuilder[T]:
         if self.custom_filters and len(self.custom_filters) > 0:
             field_manager = field_manager.with_custom_filters(self.custom_filters)
 
-        return _DefaultSqlTable(
+        return AutoSqliteTable(
             self.table_name,
             self.formatter,
             field_manager.build(),
@@ -104,7 +100,7 @@ class SqliteTableBuilder[T]:
 
 
 @dataclass(frozen=True)
-class _DefaultSqlTable[T](SqlTable[T]):
+class AutoSqliteTable[T](SqlTable[T]):
     table_name: str
     formatter: Formatter[Mapping[str, Any], T]
     fields: SqlFieldManager
@@ -113,7 +109,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
         return DatabaseCommand(f"""
             SELECT count(*) as n_items
             FROM {self.table_name.upper()}
-            {self.fields.where_statement(include_id=False)};
+            {self.fields.where().without_id()};
         """).with_data(self.fields.with_fixed({}))
 
     def insert(self, item: T) -> DatabaseCommand:
@@ -141,7 +137,7 @@ class _DefaultSqlTable[T](SqlTable[T]):
             SELECT
                 {columns}
             FROM {self.table_name.upper()}
-            {self.fields.where_statement(include_id=True)};
+            {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
@@ -166,8 +162,8 @@ class _DefaultSqlTable[T](SqlTable[T]):
             SELECT
                 {columns}
             FROM {self.table_name.capitalize()}
-            {self.fields.where_statement(include_id=False)}
-            {self.fields.order}
+            {self.fields.where().without_id()}
+            {self.fields.order()}
         """).with_data(self.fields.with_fixed({}))
 
     def update(self, item: T) -> DatabaseCommand:
@@ -183,21 +179,21 @@ class _DefaultSqlTable[T](SqlTable[T]):
             UPDATE {self.table_name.upper()}
             SET
                 {updates}
-            {self.fields.where_statement(include_id=True)};
+            {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
 
     def delete(self, item_id: str) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
             FROM {self.table_name.upper()}
-            {self.fields.where_statement(include_id=True)};
+            {self.fields.where().with_id()};
         """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
 
     def delete_all(self) -> DatabaseCommand:
         return DatabaseCommand(f"""
             DELETE
             FROM {self.table_name.upper()}
-            {self.fields.where_statement(include_id=False)};
+            {self.fields.where().without_id()};
         """).with_data(self.fields.with_fixed({}))
 
     def load(self, data: Mapping[str, Any]) -> T:
