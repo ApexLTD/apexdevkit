@@ -8,6 +8,7 @@ from pypebbles import FluentDict
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
+from apexdevkit.repository.sql.placeholders import SqliteKeyPlaceholder
 from apexdevkit.repository.sql.statements import SqlFieldManager
 from apexdevkit.repository.sql.target import SqlTarget
 
@@ -192,18 +193,22 @@ class SqlTemplate:
         )
 
     def insert(self) -> str:
-        insert_columns = ", ".join(
-            [field.name for field in self.fields if field.include_in_insert]
+        columns = ", ".join(
+            [
+                SqliteKeyPlaceholder().compile(f.name)
+                for f in self.fields
+                if f.include_in_insert
+            ]
         )
-        return_columns = ", ".join([field.name for field in self.fields])
         placeholders = ", ".join(
             [f":{key.name}" for key in self.fields if key.include_in_insert]
         )
+        return_columns = ", ".join([field.name for field in self.fields])
 
         return self.combine(
             *self.target.insert(),
             "(",
-            f"    {insert_columns}",
+            f"    {columns}",
             ")",
             "VALUES",
             "(",
