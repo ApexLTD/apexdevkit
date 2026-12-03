@@ -92,7 +92,7 @@ class SqliteTableBuilder[T]:
         if self.custom_filters and len(self.custom_filters) > 0:
             field_manager = field_manager.with_custom_filters(self.custom_filters)
 
-        return _DefaultSqlTable(
+        return AutoSqliteTable(
             self.table_name,
             self.formatter,
             field_manager.build(),
@@ -100,7 +100,7 @@ class SqliteTableBuilder[T]:
 
 
 @dataclass(frozen=True)
-class _DefaultSqlTable[T](SqlTable[T]):
+class AutoSqliteTable[T](SqlTable[T]):
     table_name: str
     formatter: Formatter[Mapping[str, Any], T]
     fields: SqlFieldManager
