@@ -73,7 +73,7 @@ class MsSqlTableBuilder[T]:
         if not self.schema or not self.table:
             raise ValueError("Cannot build sql table.")
 
-        return f"[{self.schema}].[{self.table}]"
+        return SqlTarget(f"[{self.schema}].[{self.table}]")
 
     def with_schema(self, value: str) -> Self:
         return replace(self, schema=value)
@@ -98,7 +98,7 @@ class MsSqlTableBuilder[T]:
                 fields=self.fields,
                 formatter=with_a,
                 templates=MsSqlTemplates(
-                    target=SqlTarget(self.target),
+                    target=self.target,
                     fields=(
                         SqlFieldManager.Builder.for_mssql()
                         .with_fields(self.fields)
