@@ -89,24 +89,20 @@ class SqliteTableBuilder[T]:
             field_manager = field_manager.with_custom_filters(self.custom_filters)
 
         return AutoSqliteTable(
-            target=self.table_name.upper(),
-            formatter=with_a,
             fields=field_manager.build(),
+            formatter=with_a,
+            templates=SqlTemplate(
+                target=self.table_name.upper(),
+                fields=field_manager.build(),
+            ),
         )
 
 
 @dataclass(frozen=True)
 class AutoSqliteTable[T](SqlTable[T]):
-    target: str
     fields: SqlFieldManager
+    templates: SqlTemplate
     formatter: Formatter[Mapping[str, Any], T]
-
-    @property
-    def templates(self) -> SqlTemplate:
-        return SqlTemplate(
-            target=self.target,
-            fields=self.fields,
-        )
 
     def count_all(self) -> DatabaseCommand:
         return DatabaseCommand(
