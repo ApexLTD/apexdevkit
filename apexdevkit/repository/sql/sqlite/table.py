@@ -4,7 +4,7 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
-
+from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
@@ -196,16 +196,16 @@ class SqlTemplate:
         )
 
     def insert(self) -> str:
-        columns = ", ".join(
-            [
+        columns = SqlColumnSet(
+            operands=[
                 SqliteKeyPlaceholder().compile(f.name)
                 for f in self.fields
                 if f.include_in_insert
             ]
         )
 
-        placeholders = ", ".join(
-            [
+        placeholders = SqlColumnSet(
+            operands=[
                 SqliteValuePlaceholder().compile(key.name)
                 for key in self.fields
                 if key.include_in_insert
@@ -216,11 +216,11 @@ class SqlTemplate:
         return self.combine(
             *self.target.insert(),
             "(",
-            f"    {columns}",
+            f"    {columns.horizontal()}",
             ")",
             "VALUES",
             "(",
-            f"    {placeholders}",
+            f"    {placeholders.horizontal()}",
             ")",
             f"RETURNING {output};",
         )
