@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class SqliteTableBuilder[T]:
     table: str | None = None
-    fields: list[SqlField] | None = None
+    fields: SqlFieldSet = field(default_factory=SqlFieldSet)
     custom_filters: list[str] = field(default_factory=list)
 
     def with_name(self, value: str) -> Self:
@@ -52,6 +52,14 @@ class SqliteTableBuilder[T]:
             raise ValueError("Only filter fields can be 'not null'.")
 
         return replace(self, fields=key_list)
+
+    def and_a(self, sql_field: SqlField) -> Self:
+        return self.with_a(sql_field=sql_field)
+
+    def with_a(self, sql_field: SqlField) -> Self:
+        self.fields.add(sql_field)
+
+        return self
 
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))

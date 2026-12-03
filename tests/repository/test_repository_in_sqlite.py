@@ -41,7 +41,8 @@ def repository(sqlite_db: Database) -> SqliteRepository[AppleItem]:
         table=(
             SqliteTableBuilder[AppleItem]()
             .with_name(TABLE)
-            .with_fields([SqlField("id").as_id(), SqlField("color")])
+            .with_a(SqlField("id").as_id())
+            .and_a(SqlField("color"))
             .build(with_a=DataclassFormatter(AppleItem))
         ),
     )

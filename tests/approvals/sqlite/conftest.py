@@ -23,15 +23,11 @@ def apple() -> Apple:
 TABLE = (
     SqliteTableBuilder[Apple]()
     .with_name("test")
-    .with_fields(
-        [
-            SqlField("id").as_id().composite(),
-            SqlField("name").selectable(),
-            SqlField("count"),
-            SqlField("parent").parent(value=0),
-            SqlField("fixed").fixed(value=1),
-        ]
-    )
+    .and_a(SqlField("id").as_id().composite())
+    .and_a(SqlField("name").selectable())
+    .and_a(SqlField("count"))
+    .and_a(SqlField("parent").parent(value=0))
+    .and_a(SqlField("fixed").fixed(value=1))
     .build(with_a=DataclassFormatter(Apple))
 )
 
