@@ -89,7 +89,7 @@ class SqliteTableBuilder[T]:
             fields=SqlFieldSet(self.fields),
             formatter=with_a,
             templates=SqlTemplate(
-                target=self.table.upper(),
+                target=SqlTarget(self.table.upper()),
                 fields=(
                     SqlFieldManager.Builder.for_sqlite()
                     .with_fields(SqlFieldSet(self.fields))
@@ -178,12 +178,8 @@ class AutoSqliteTable[T](SqlTable[T]):
 
 @dataclass(frozen=True)
 class SqlTemplate:
-    target: str
+    target: SqlTarget
     fields: SqlFieldManager
-
-    @property
-    def _target(self):
-        return SqlTarget(self.target)
 
     @staticmethod
     def combine(*sql: Any) -> str:
@@ -191,7 +187,7 @@ class SqlTemplate:
 
     def count_all(self) -> str:
         return self.combine(
-            *self._target.count(),
+            *self.target.count(),
             self.fields.where().without_id(),
         )
 
@@ -206,7 +202,7 @@ class SqlTemplate:
 
         return self.combine(
             "INSERT",
-            f"INTO {self.target}",
+            f"INTO {self.target.name}",
             "(",
             f"    {insert_columns}",
             ")",
@@ -223,7 +219,7 @@ class SqlTemplate:
         return self.combine(
             "SELECT",
             f"    {columns}",
-            f"FROM {self.target}",
+            f"FROM {self.target.name}",
             f"{self.fields.where().with_id()};",
         )
 
@@ -237,7 +233,7 @@ class SqlTemplate:
         return self.combine(
             "SELECT",
             f"    {columns}",
-            f"FROM {self.target}",
+            f"FROM {self.target.name}",
             f"WHERE {duplicates};",
         )
 
@@ -247,7 +243,7 @@ class SqlTemplate:
         return self.combine(
             "SELECT",
             f"    {columns}",
-            f"FROM {self.target}",
+            f"FROM {self.target.name}",
             f"{self.fields.where().without_id()}",
             f"{self.fields.order()}",
         )
@@ -262,7 +258,7 @@ class SqlTemplate:
         )
 
         return self.combine(
-            f"UPDATE {self.target}",
+            f"UPDATE {self.target.name}",
             "SET",
             f"    {updates}",
             f"{self.fields.where().with_id()};",
@@ -271,13 +267,13 @@ class SqlTemplate:
     def delete(self) -> str:
         return self.combine(
             "DELETE",
-            f"FROM {self.target}",
+            f"FROM {self.target.name}",
             f"{self.fields.where().with_id()};",
         )
 
     def delete_all(self) -> str:
         return self.combine(
             "DELETE",
-            f"FROM {self.target}",
+            f"FROM {self.target.name}",
             f"{self.fields.where().without_id()};",
         )
