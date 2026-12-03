@@ -53,3 +53,11 @@ def test_should_delete_all(
     table: SqlTable[Apple],
 ) -> None:
     approve.sql().compact(table.delete_all().sql)
+
+
+def test_should_select_duplicate(
+    approve: ApprovalCase,
+    table: SqlTable[Apple],
+    apple: Apple,
+) -> None:
+    approve.sql().compact(table.select_duplicate(apple).sql)
