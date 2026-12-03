@@ -1,0 +1,73 @@
+import pytest
+
+from apexdevkit.repository.core import DatabaseCommand
+from apexdevkit.repository.sql import SqlTable
+from apexdevkit.repository.sql.mssql import TableWithUser
+
+from .data import AppleItem
+
+
+class FakeTable(SqlTable[AppleItem]):
+    def count_all(self) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def insert(self, item: AppleItem) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def select(self, item_id: str) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def select_duplicate(self, item: AppleItem) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def select_all(self) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def update(self, item: AppleItem) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def delete(self, item_id: str) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+    def delete_all(self) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql")
+
+
+WRAPPER = "EXECUTE AS USER = 'Blake'\nSome Sql\nREVERT"
+
+
+@pytest.fixture
+def table() -> SqlTable[AppleItem]:
+    return TableWithUser[AppleItem](name="Blake", inner=FakeTable())
+
+
+def test_count_all(table: SqlTable[AppleItem]):
+    assert table.count_all().sql == WRAPPER
+
+
+def test_insert(table: SqlTable[AppleItem]):
+    assert table.insert(AppleItem(id="1", color="red")).sql == WRAPPER
+
+
+def test_select(table: SqlTable[AppleItem]):
+    assert table.select("1").sql == WRAPPER
+
+
+def test_select_duplicate(table: SqlTable[AppleItem]):
+    assert table.select_duplicate(AppleItem(id="1", color="red")).sql == WRAPPER
+
+
+def test_select_all(table: SqlTable[AppleItem]):
+    assert table.select_all().sql == WRAPPER
+
+
+def test_update(table: SqlTable[AppleItem]):
+    assert table.update(AppleItem(id="1", color="red")).sql == WRAPPER
+
+
+def test_delete(table: SqlTable[AppleItem]):
+    assert table.delete("1").sql == WRAPPER
+
+
+def test_delete_all(table: SqlTable[AppleItem]):
+    assert table.delete_all().sql == WRAPPER
