@@ -53,9 +53,6 @@ class SqliteTableBuilder[T]:
         return replace(self, custom_filters=list(filters))
 
     def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
-        if not self.table or not self.fields:
-            raise ValueError("Parameter missing.")
-
         return AutoSqliteTable(
             fields=SqlFieldSet(self.fields),
             formatter=with_a,
