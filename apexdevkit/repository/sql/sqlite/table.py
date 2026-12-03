@@ -98,8 +98,8 @@ class SqliteTableBuilder[T]:
 @dataclass(frozen=True)
 class AutoSqliteTable[T](SqlTable[T]):
     target: str
-    formatter: Formatter[Mapping[str, Any], T]
     fields: SqlFieldManager
+    formatter: Formatter[Mapping[str, Any], T]
 
     @property
     def templates(self) -> SqlTemplate:

@@ -9,13 +9,13 @@ from pypebbles import FluentDict
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
-from apexdevkit.repository.sql.target import SqlTarget
 from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
 )
 from apexdevkit.repository.sql.statements import SqlFieldManager
+from apexdevkit.repository.sql.target import SqlTarget
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
