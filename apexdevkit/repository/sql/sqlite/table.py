@@ -207,12 +207,10 @@ class SqlTemplate:
         columns = ", ".join([field.name for field in self.fields])
 
         return self.combine(
-            f"""
-            SELECT
-                {columns}
-            FROM {self.target}
-            {self.fields.where().with_id()};
-            """,
+            f"SELECT",
+            f"    {columns}",
+            f"FROM {self.target}",
+            f"{self.fields.where().with_id()};",
         )
 
     def select_duplicate(self) -> str:
