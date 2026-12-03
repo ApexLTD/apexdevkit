@@ -14,9 +14,9 @@ from apexdevkit.repository.sql.placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
 )
-from apexdevkit.repository.sql.template import SqlTemplate
 from apexdevkit.repository.sql.statements import SqlFieldManager
 from apexdevkit.repository.sql.target import SqlTarget
+from apexdevkit.repository.sql.template import SqlTemplate
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
