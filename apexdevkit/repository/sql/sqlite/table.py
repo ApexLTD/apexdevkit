@@ -173,12 +173,16 @@ class SqlTemplate:
     target: str
     fields: SqlFieldManager
 
+    @staticmethod
+    def combine(*sql: Any) -> str:
+        return "\n".join([str(line) for line in sql])
+
     def count_all(self) -> str:
-        return f"""
+        return self.combine(f"""
             SELECT count(*) as n_items
             FROM {self.target}
             {self.fields.where().without_id()};
-        """
+        """)
 
     def insert(self) -> str:
         insert_columns = ", ".join(
@@ -189,7 +193,7 @@ class SqlTemplate:
             [f":{key.name}" for key in self.fields if key.include_in_insert]
         )
 
-        return f"""
+        return self.combine(f"""
             INSERT
             INTO {self.target} (
                 {insert_columns}
@@ -197,17 +201,17 @@ class SqlTemplate:
                 {placeholders}
             )
             RETURNING {return_columns};
-        """
+        """)
 
     def select(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
 
-        return f"""
+        return self.combine(f"""
             SELECT
                 {columns}
             FROM {self.target}
             {self.fields.where().with_id()};
-        """
+        """)
 
     def select_duplicate(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
@@ -216,23 +220,23 @@ class SqlTemplate:
             [f"{field} = :{field}" for field in self.fields.composite]
         )
 
-        return f"""
+        return self.combine(f"""
             SELECT
                 {columns}
             FROM {self.target}
             WHERE {duplicates};
-        """
+        """)
 
     def select_all(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
 
-        return f"""
+        return self.combine(f"""
             SELECT
                 {columns}
             FROM {self.target}
             {self.fields.where().without_id()}
             {self.fields.order()}
-        """
+        """)
 
     def update(self) -> str:
         updates = ", ".join(
@@ -243,23 +247,23 @@ class SqlTemplate:
             ]
         )
 
-        return f"""
+        return self.combine(f"""
             UPDATE {self.target}
             SET
                 {updates}
             {self.fields.where().with_id()};
-        """
+        """)
 
     def delete(self) -> str:
-        return f"""
+        return self.combine(f"""
             DELETE
             FROM {self.target}
             {self.fields.where().with_id()};
-        """
+        """)
 
     def delete_all(self) -> str:
-        return f"""
+        return self.combine(f"""
             DELETE
             FROM {self.target}
             {self.fields.where().without_id()};
-        """
+        """)
