@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Self
 
+from pypebbles import FluentDict
+
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
@@ -89,7 +91,7 @@ class SqliteTableBuilder[T]:
             field_manager = field_manager.with_custom_filters(self.custom_filters)
 
         return AutoSqliteTable(
-            fields=field_manager.build(),
+            fields=SqlFieldSet(self.fields),
             formatter=with_a,
             templates=SqlTemplate(
                 target=self.table_name.upper(),
@@ -100,70 +102,76 @@ class SqliteTableBuilder[T]:
 
 @dataclass(frozen=True)
 class AutoSqliteTable[T](SqlTable[T]):
-    fields: SqlFieldManager
+    fields: SqlFieldSet
     templates: SqlTemplate
     formatter: Formatter[Mapping[str, Any], T]
+
+    def dump(self, item: T) -> FluentDict[Any]:
+        return FluentDict(self.formatter.dump(item))
+
+    def dump_id(self, item_id: str) -> FluentDict[Any]:
+        return FluentDict({self.fields.id_field.name: item_id})
 
     def count_all(self) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.count_all(),
-            payload=self.fields.with_fixed({}),
+            payload=self.fields.as_payload(),
         )
 
     def insert(self, item: T) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.insert(),
-            payload=self.fields.with_fixed(self.formatter.dump(item)),
+            payload=self.dump(item).merge(self.fields.as_payload()),
         )
 
     def select(self, item_id: str) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.select(),
-            payload=self.fields.with_fixed({self.fields.id_name: item_id}),
+            payload=self.dump_id(item_id).merge(self.fields.as_payload()),
         )
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
-        raw = self.formatter.dump(item)
+        raw = self.dump(item)
 
         return DatabaseCommand(
             value=self.templates.select_duplicate(),
-            payload=self.fields.with_fixed(
-                {key: raw[key] for key in raw if key in self.fields.composite}
-            ),
+            payload=FluentDict(
+                {key: raw[key] for key in raw if key in self.fields.composites()}
+            ).merge(self.fields.as_payload()),
         )
 
     def select_all(self) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.select_all(),
-            payload=self.fields.with_fixed({}),
+            payload=self.fields.as_payload(),
         )
 
     def update(self, item: T) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.update(),
-            payload=self.fields.with_fixed(self.formatter.dump(item)),
+            payload=self.dump(item).merge(self.fields.as_payload()),
         )
 
     def delete(self, item_id: str) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.delete(),
-            payload=self.fields.with_fixed({self.fields.id_name: item_id}),
+            payload=self.dump_id(item_id).merge(self.fields.as_payload()),
         )
 
     def delete_all(self) -> DatabaseCommand:
         return DatabaseCommand(
             value=self.templates.delete_all(),
-            payload=self.fields.with_fixed({}),
+            payload=self.fields.as_payload(),
         )
 
     def load(self, data: Mapping[str, Any]) -> T:
         return self.formatter.load(data)
 
     def exists(self, duplicate: T) -> ExistsError:
-        raw = self.formatter.dump(duplicate)
+        raw = self.dump(duplicate)
         return ExistsError(duplicate).with_duplicate(
             lambda _: ",".join(
-                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composite]
+                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composites()]
             )
         )
 
@@ -196,7 +204,7 @@ class SqlTemplate:
         return self.combine(
             "INSERT",
             f"INTO {self.target}",
-            f"(",
+            "(",
             f"    {insert_columns}",
             ")",
             "VALUES",

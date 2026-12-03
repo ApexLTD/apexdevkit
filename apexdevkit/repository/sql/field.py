@@ -154,3 +154,8 @@ class SqlFieldSet:
                         payload[item.name + "_filter_" + str(index)] = value
 
         return payload
+
+    def composites(self) -> Iterable[str]:
+        names = [key.name for key in self.items if key.is_composite]
+
+        return [self.id_field.name] if len(names) == 0 else names
