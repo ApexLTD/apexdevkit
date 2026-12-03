@@ -213,26 +213,18 @@ class SqlTemplate:
         )
 
     def select(self) -> str:
-        columns = ", ".join([field.name for field in self.fields])
-
         return self.combine(
-            "SELECT",
-            f"    {columns}",
-            f"FROM {self.target.name}",
+            *self.target.select(self.fields.columns.vertical()),
             f"{self.fields.where().with_id()};",
         )
 
     def select_duplicate(self) -> str:
-        columns = ", ".join([field.name for field in self.fields])
-
         duplicates = " AND ".join(
             [f"{field} = :{field}" for field in self.fields.composite]
         )
 
         return self.combine(
-            "SELECT",
-            f"    {columns}",
-            f"FROM {self.target.name}",
+            *self.target.select(self.fields.columns.vertical()),
             f"WHERE {duplicates};",
         )
 
