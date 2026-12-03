@@ -206,9 +206,9 @@ class SqlTemplate:
 
         placeholders = SqlColumnSet(
             operands=[
-                SqliteValuePlaceholder().compile(key.name)
-                for key in self.fields
-                if key.include_in_insert
+                SqliteValuePlaceholder().compile(f.name)
+                for f in self.fields
+                if f.include_in_insert
             ]
         )
 
