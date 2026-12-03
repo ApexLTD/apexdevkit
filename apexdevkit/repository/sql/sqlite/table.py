@@ -7,7 +7,7 @@ from pypebbles import FluentDict
 
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
+from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
 from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     SqliteKeyPlaceholder,
@@ -32,26 +32,6 @@ class SqliteTableBuilder[T]:
 
     def with_name(self, value: str) -> Self:
         return replace(self, table=value)
-
-    def with_fields(self, value: Iterable[SqlField]) -> Self:
-        key_list = list(value)
-        if len([key for key in key_list if key.is_id]) != 1:
-            raise ValueError("Pass only one identifier key.")
-        if len([key for key in key_list if key.is_parent]) > 1:
-            raise ValueError("Pass only one parent key.")
-        if (
-            len(
-                [
-                    key
-                    for key in key_list
-                    if not key.is_filter and isinstance(key.fixed_value, NotNone)
-                ]
-            )
-            > 0
-        ):
-            raise ValueError("Only filter fields can be 'not null'.")
-
-        return replace(self, fields=key_list)
 
     def and_a(self, sql_field: SqlField) -> Self:
         return self.with_a(sql_field=sql_field)
