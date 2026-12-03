@@ -211,9 +211,7 @@ class SqliteTemplate(SqlTemplate):
         )
 
     def select_duplicate(self) -> str:
-        duplicates = " AND ".join(
-            [SqlitePlaceholder().named(f).compile(f) for f in self.fields.composite]
-        )
+        duplicates = " AND ".join(self.fields.composite)
 
         return self.combine(
             *self.target.select(self.fields.columns.vertical()),

@@ -30,7 +30,7 @@ def test_composite_returns_id_when_composite_fields_are_missing() -> None:
         .build()
     )
 
-    assert manager.composite == ["id"]
+    assert manager.composite == ["id = :id"]
 
 
 def test_composite_returns_composite_field_names() -> None:
@@ -45,7 +45,7 @@ def test_composite_returns_composite_field_names() -> None:
         .build()
     )
 
-    assert manager.composite == ["tenant_id", "code"]
+    assert manager.composite == ["tenant_id = :tenant_id", "code = :code"]
 
 
 def test_order_returns_empty_string_without_ordered_fields() -> None:

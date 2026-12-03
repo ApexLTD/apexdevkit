@@ -60,9 +60,10 @@ class SqlFieldManager:
 
     @property
     def composite(self) -> list[str]:
-        names = [key.name for key in self.fields if key.is_composite]
-
-        return [self.id_name] if len(names) == 0 else names
+        return [
+            self.placeholder.named(name).compile(name)
+            for name in self.fields.composites()
+        ]
 
     def order(self) -> Compiled:
         return Clause.named("ORDER BY").compile(self.for_ordering().horizontal())
