@@ -3,7 +3,8 @@ SELECT
     [clr],
     [pid],
     [kingdom],
-    [manager]
+    [manager],
+    [created_at]
 FROM [test].[apples]
 WHERE [apid] = %(apid)s
 REVERT

@@ -65,7 +65,7 @@ class SqlField:
     def derive_on_insert(self) -> Self:
         return replace(self, include_in_insert=False)
 
-    def not_editable(self) -> Self:
+    def read_only(self) -> Self:
         return replace(self, include_in_update=False)
 
     def parent(self, value: Any | None) -> Self:

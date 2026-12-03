@@ -43,6 +43,7 @@ TABLE_WITHOUT_PARENT = (
     .and_a(sql_field=SqlField("pid"))
     .and_a(sql_field=SqlField("kingdom").fixed(value="fruits"))
     .and_a(sql_field=SqlField("manager").fixed(value=None).filter(values=[5, 4]))
+    .and_a(sql_field=SqlField("created_at").derive_on_insert().read_only())
     .with_custom_filters(["pid > 5"])
     .build(with_a=_FORMATTER)
 )
