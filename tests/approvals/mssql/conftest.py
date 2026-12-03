@@ -4,8 +4,8 @@ import pytest
 
 from apexdevkit.formatter import AliasFormatter, AliasMapping, DataclassFormatter
 from apexdevkit.repository import Entity
-from apexdevkit.repository.sql import MsSqlTableBuilder, SqlField
-from apexdevkit.repository.sql.mssql import SqlTable, TableWithUser
+from apexdevkit.repository.sql import MsSqlTableBuilder, SqlField, SqlTable
+from apexdevkit.repository.sql.mssql import TableWithUser
 
 
 @dataclass(frozen=True, kw_only=True)

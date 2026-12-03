@@ -1,10 +1,9 @@
 from .repository import MsSqlRepository, UnknownError
-from .table import MsSqlTableBuilder, SqlTable, TableWithUser
+from .table import MsSqlTableBuilder, TableWithUser
 
 __all__ = [
     "MsSqlRepository",
     "MsSqlTableBuilder",
-    "SqlTable",
     "TableWithUser",
     "UnknownError",
 ]

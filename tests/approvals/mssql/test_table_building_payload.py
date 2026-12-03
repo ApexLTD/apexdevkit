@@ -1,6 +1,6 @@
 from pytest_apex import ApprovalCase
 
-from apexdevkit.repository.sql.mssql import SqlTable
+from apexdevkit.repository.sql import SqlTable
 
 from .conftest import Apple
 
