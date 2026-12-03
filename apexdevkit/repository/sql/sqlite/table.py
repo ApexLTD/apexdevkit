@@ -101,14 +101,81 @@ class AutoSqliteTable[T](SqlTable[T]):
     formatter: Formatter[Mapping[str, Any], T]
     fields: SqlFieldManager
 
+    @property
+    def templates(self) -> SqlTemplate:
+        return SqlTemplate(
+            target=self.target,
+            fields=self.fields,
+        )
+
     def count_all(self) -> DatabaseCommand:
-        return DatabaseCommand(f"""
+        return DatabaseCommand(
+            value=self.templates.count_all(),
+            payload=self.fields.with_fixed({}),
+        )
+
+    def insert(self, item: T) -> DatabaseCommand:
+        return DatabaseCommand(self.templates.insert()).with_data(
+            self.fields.with_fixed(self.formatter.dump(item))
+        )
+
+    def select(self, item_id: str) -> DatabaseCommand:
+        return DatabaseCommand(self.templates.select()).with_data(
+            self.fields.with_fixed({self.fields.id_name: item_id})
+        )
+
+    def select_duplicate(self, item: T) -> DatabaseCommand:
+        raw = self.formatter.dump(item)
+
+        return DatabaseCommand(self.templates.select_duplicate()).with_data(
+            {key: raw[key] for key in raw if key in self.fields.composite}
+        )
+
+    def select_all(self) -> DatabaseCommand:
+        return DatabaseCommand(self.templates.select_all()).with_data(
+            self.fields.with_fixed({})
+        )
+
+    def update(self, item: T) -> DatabaseCommand:
+        return DatabaseCommand(self.templates.update()).with_data(
+            self.fields.with_fixed(self.formatter.dump(item))
+        )
+
+    def delete(self, item_id: str) -> DatabaseCommand:
+        return DatabaseCommand(self.templates.delete()).with_data(
+            self.fields.with_fixed({self.fields.id_name: item_id})
+        )
+
+    def delete_all(self) -> DatabaseCommand:
+        return DatabaseCommand(self.templates.delete_all()).with_data(
+            self.fields.with_fixed({})
+        )
+
+    def load(self, data: Mapping[str, Any]) -> T:
+        return self.formatter.load(data)
+
+    def exists(self, duplicate: T) -> ExistsError:
+        raw = self.formatter.dump(duplicate)
+        return ExistsError(duplicate).with_duplicate(
+            lambda _: ",".join(
+                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composite]
+            )
+        )
+
+
+@dataclass(frozen=True)
+class SqlTemplate:
+    target: str
+    fields: SqlFieldManager
+
+    def count_all(self) -> str:
+        return f"""
             SELECT count(*) as n_items
             FROM {self.target}
             {self.fields.where().without_id()};
-        """).with_data(self.fields.with_fixed({}))
+        """
 
-    def insert(self, item: T) -> DatabaseCommand:
+    def insert(self) -> str:
         insert_columns = ", ".join(
             [field.name for field in self.fields if field.include_in_insert]
         )
@@ -117,7 +184,7 @@ class AutoSqliteTable[T](SqlTable[T]):
             [f":{key.name}" for key in self.fields if key.include_in_insert]
         )
 
-        return DatabaseCommand(f"""
+        return f"""
             INSERT
             INTO {self.target} (
                 {insert_columns}
@@ -125,45 +192,44 @@ class AutoSqliteTable[T](SqlTable[T]):
                 {placeholders}
             )
             RETURNING {return_columns};
-        """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
+        """
 
-    def select(self, item_id: str) -> DatabaseCommand:
+    def select(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
 
-        return DatabaseCommand(f"""
+        return f"""
             SELECT
                 {columns}
             FROM {self.target}
             {self.fields.where().with_id()};
-        """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
+        """
 
-    def select_duplicate(self, item: T) -> DatabaseCommand:
-        raw = self.formatter.dump(item)
+    def select_duplicate(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
 
         duplicates = " AND ".join(
             [f"{field} = :{field}" for field in self.fields.composite]
         )
 
-        return DatabaseCommand(f"""
+        return f"""
             SELECT
                 {columns}
             FROM {self.target}
             WHERE {duplicates};
-        """).with_data({key: raw[key] for key in raw if key in self.fields.composite})
+        """
 
-    def select_all(self) -> DatabaseCommand:
+    def select_all(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
 
-        return DatabaseCommand(f"""
+        return f"""
             SELECT
                 {columns}
             FROM {self.target}
             {self.fields.where().without_id()}
             {self.fields.order()}
-        """).with_data(self.fields.with_fixed({}))
+        """
 
-    def update(self, item: T) -> DatabaseCommand:
+    def update(self) -> str:
         updates = ", ".join(
             [
                 f"{field.name} = :{field.name}"
@@ -172,34 +238,23 @@ class AutoSqliteTable[T](SqlTable[T]):
             ]
         )
 
-        return DatabaseCommand(f"""
+        return f"""
             UPDATE {self.target}
             SET
                 {updates}
             {self.fields.where().with_id()};
-        """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
+        """
 
-    def delete(self, item_id: str) -> DatabaseCommand:
-        return DatabaseCommand(f"""
+    def delete(self) -> str:
+        return f"""
             DELETE
             FROM {self.target}
             {self.fields.where().with_id()};
-        """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
+        """
 
-    def delete_all(self) -> DatabaseCommand:
-        return DatabaseCommand(f"""
+    def delete_all(self) -> str:
+        return f"""
             DELETE
             FROM {self.target}
             {self.fields.where().without_id()};
-        """).with_data(self.fields.with_fixed({}))
-
-    def load(self, data: Mapping[str, Any]) -> T:
-        return self.formatter.load(data)
-
-    def exists(self, item: T) -> ExistsError:
-        raw = self.formatter.dump(item)
-        return ExistsError(item).with_duplicate(
-            lambda _: ",".join(
-                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composite]
-            )
-        )
+        """
