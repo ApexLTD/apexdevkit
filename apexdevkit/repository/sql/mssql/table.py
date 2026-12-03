@@ -14,6 +14,7 @@ from apexdevkit.repository.sql.placeholders import (
     MsSqlKeyPlaceholder,
     MsSqlValuePlaceholder,
 )
+from apexdevkit.repository.sql.template import SqlTemplate
 from apexdevkit.repository.sql.statements import SqlFieldManager
 from apexdevkit.repository.sql.target import SqlTarget
 
@@ -205,14 +206,7 @@ class AutoMsSqlTable[T](SqlTable[T]):
 
 
 @dataclass(frozen=True, kw_only=True)
-class MsSqlTemplates:
-    target: SqlTarget
-    fields: SqlFieldManager
-
-    @staticmethod
-    def combine(*sql: Any) -> str:
-        return "\n".join([str(line) for line in sql])
-
+class MsSqlTemplates(SqlTemplate):
     def count_all(self) -> str:
         return self.combine(
             *self.target.count(),

@@ -15,6 +15,7 @@ from apexdevkit.repository.sql.placeholders import (
 )
 from apexdevkit.repository.sql.statements import SqlFieldManager
 from apexdevkit.repository.sql.target import SqlTarget
+from apexdevkit.repository.sql.template import SqlTemplate
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -181,15 +182,8 @@ class AutoSqliteTable[T](SqlTable[T]):
         )
 
 
-@dataclass(frozen=True)
-class SqliteTemplate:
-    target: SqlTarget
-    fields: SqlFieldManager
-
-    @staticmethod
-    def combine(*sql: Any) -> str:
-        return "\n".join([str(line) for line in sql])
-
+@dataclass(frozen=True, kw_only=True)
+class SqliteTemplate(SqlTemplate):
     def count_all(self) -> str:
         return self.combine(
             *self.target.count(),
