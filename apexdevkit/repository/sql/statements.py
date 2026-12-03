@@ -3,8 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
-from pypebbles import FluentDict
-
 from .field import SqlFieldSet
 from .filters import (
     ComboFilter,
@@ -18,7 +16,7 @@ from .operations import SqlAnd, SqlColumnSet
 from .placeholders import SqlPlaceHolder
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator
 
     from .field import SqlField
 
@@ -70,9 +68,6 @@ class SqlFieldManager:
             filters=self.filters,
             placeholder=self.placeholder,
         )
-
-    def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
-        return FluentDict(raw).merge(self.fields.as_payload())
 
     @dataclass(frozen=True)
     class Builder:

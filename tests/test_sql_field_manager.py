@@ -203,27 +203,6 @@ def test_where_statement_includes_null_and_not_null_filters() -> None:
     )
 
 
-def test_with_fixed_adds_parent_fixed_and_filter_values() -> None:
-    manager = (
-        SqlFieldManager.Builder()
-        .with_fields(
-            SqlFieldSet()
-            .add(SqlField("id").as_id())
-            .add(SqlField("parent_id").parent(value=10))
-            .add(SqlField("kind").fixed(value="default"))
-            .add(SqlField("status").filter(values=["active", None, NotNone()]))
-        )
-        .build()
-    )
-
-    assert manager.with_fixed({"name": "Example"}) == {
-        "name": "Example",
-        "parent_id": 10,
-        "kind": "default",
-        "status_filter_0": "active",
-    }
-
-
 def test_builder_creates_mssql_manager_with_mssql_formatters() -> None:
     manager = (
         SqlFieldManager.Builder()
