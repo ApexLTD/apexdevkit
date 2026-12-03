@@ -248,17 +248,9 @@ class SqlTemplate:
         )
 
     def update(self) -> str:
-        updates = ", ".join(
-            [
-                f"{field.name} = :{field.name}"
-                for field in self.fields
-                if not field.is_id and not field.is_parent and field.include_in_update
-            ]
-        )
-
         return self.combine(
             *self.target.update(),
-            f"    {updates}",
+            self.fields.for_update().vertical(),
             f"{self.fields.where().with_id()};",
         )
 
