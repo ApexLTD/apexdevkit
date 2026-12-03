@@ -74,7 +74,7 @@ class SqlFieldManager:
     def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         return FluentDict(raw).merge(self.fields.as_payload())
 
-    @dataclass
+    @dataclass(frozen=True)
     class Builder:
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
@@ -95,14 +95,10 @@ class SqlFieldManager:
             if not fields.contains_id():
                 raise ValueError("Id field is not provided!")
 
-            self.fields = fields
-
-            return self
+            return replace(self, fields=fields)
 
         def with_custom_filters(self, fields: list[str]) -> Self:
-            self.custom_filters = fields
-
-            return self
+            return replace(self, custom_filters=fields)
 
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
