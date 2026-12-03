@@ -34,7 +34,7 @@ class MsSqlTableBuilder[T]:
     custom_filters: list[str] = field(default_factory=list)
 
     @property
-    def target(self) -> str:
+    def target(self) -> SqlTarget:
         if not self.schema or not self.table:
             raise ValueError("Cannot build sql table.")
 
