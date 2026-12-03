@@ -191,6 +191,3 @@ class Compiled:
 
     def __str__(self) -> str:
         return str(self.value)
-
-    def compile(self) -> str:
-        return str(self.value)
