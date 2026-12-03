@@ -157,7 +157,7 @@ class AutoSqliteTable[T](SqlTable[T]):
         return DatabaseCommand(f"""
             SELECT
                 {columns}
-            FROM {self.table_name.capitalize()}
+            FROM {self.table_name.upper()}
             {self.fields.where().without_id()}
             {self.fields.order()}
         """).with_data(self.fields.with_fixed({}))

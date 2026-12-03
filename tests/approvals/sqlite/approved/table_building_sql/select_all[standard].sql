@@ -1,4 +1,4 @@
 SELECT
     id, name, count, parent, fixed
-FROM Test
+FROM TEST
 WHERE parent = :parent
