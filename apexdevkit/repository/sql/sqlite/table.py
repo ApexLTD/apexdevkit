@@ -60,7 +60,8 @@ class SqliteTableBuilder[T]:
             templates=SqliteTemplate(
                 target=self.target,
                 fields=(
-                    SqlFieldManager.Builder(SqlitePlaceholder())
+                    SqlFieldManager.Builder()
+                    .with_placeholder(SqlitePlaceholder())
                     .with_fields(SqlFieldSet(self.fields))
                     .with_custom_filters(list(self.custom_filters))
                     .build()

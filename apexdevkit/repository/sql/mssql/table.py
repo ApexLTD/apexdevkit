@@ -106,7 +106,8 @@ class MsSqlTableBuilder[T]:
                 templates=MsSqlTemplates(
                     target=self.target,
                     fields=(
-                        SqlFieldManager.Builder(MsSqlPlaceholder())
+                        SqlFieldManager.Builder()
+                        .with_placeholder(MsSqlPlaceholder())
                         .with_fields(self.fields)
                         .with_custom_filters(list(self.custom_filters))
                         .build()

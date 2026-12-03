@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
@@ -76,18 +76,20 @@ class SqlFieldManager:
 
     @dataclass
     class Builder:
-        placeholder: SqlPlaceHolder
-
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
+        placeholder: SqlPlaceHolder = field(default_factory=SqlPlaceHolder.bare)
 
         @classmethod
         def for_sqlite(cls) -> Self:
-            return cls(SqlitePlaceholder())
+            return cls(placeholder=SqlitePlaceholder())
 
         @classmethod
         def for_mssql(cls) -> Self:
-            return cls(MsSqlPlaceholder())
+            return cls(placeholder=MsSqlPlaceholder())
+
+        def with_placeholder(self, placeholder: SqlPlaceHolder) -> Self:
+            return replace(self, placeholder=placeholder)
 
         def with_fields(self, fields: SqlFieldSet) -> Self:
             if not fields.contains_id():
