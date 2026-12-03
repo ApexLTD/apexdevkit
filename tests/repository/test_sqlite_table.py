@@ -62,7 +62,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
 def test_should_not_build_without_target() -> None:
     builder = SqliteTableBuilder[SqliteTableItem]()
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Cannot build sql table."):
         builder.build(with_a=DataclassFormatter(SqliteTableItem))
 
 

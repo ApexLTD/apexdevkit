@@ -41,31 +41,31 @@ def table() -> SqlTable[AppleItem]:
     return TableWithUser[AppleItem](name="Blake", inner=FakeTable())
 
 
-def test_count_all(table: SqlTable[AppleItem]):
+def test_count_all(table: SqlTable[AppleItem]) -> None:
     assert table.count_all().sql == WRAPPER
 
 
-def test_insert(table: SqlTable[AppleItem]):
+def test_insert(table: SqlTable[AppleItem]) -> None:
     assert table.insert(AppleItem(id="1", color="red")).sql == WRAPPER
 
 
-def test_select(table: SqlTable[AppleItem]):
+def test_select(table: SqlTable[AppleItem]) -> None:
     assert table.select("1").sql == WRAPPER
 
 
-def test_select_duplicate(table: SqlTable[AppleItem]):
+def test_select_duplicate(table: SqlTable[AppleItem]) -> None:
     assert table.select_duplicate(AppleItem(id="1", color="red")).sql == WRAPPER
 
 
-def test_select_all(table: SqlTable[AppleItem]):
+def test_select_all(table: SqlTable[AppleItem]) -> None:
     assert table.select_all().sql == WRAPPER
 
 
-def test_update(table: SqlTable[AppleItem]):
+def test_update(table: SqlTable[AppleItem]) -> None:
     assert table.update(AppleItem(id="1", color="red")).sql == WRAPPER
 
 
-def test_delete(table: SqlTable[AppleItem]):
+def test_delete(table: SqlTable[AppleItem]) -> None:
     assert table.delete("1").sql == WRAPPER
 
 
