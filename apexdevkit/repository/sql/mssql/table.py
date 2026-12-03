@@ -207,12 +207,6 @@ class AutoMsSqlTable[T](SqlTable[T]):
 
 @dataclass(frozen=True, kw_only=True)
 class MsSqlTemplates(SqlTemplate):
-    def count_all(self) -> str:
-        return self.combine(
-            *self.target.count(),
-            self.fields.where().without_id(),
-        )
-
     def insert(self) -> str:
         columns = SqlColumnSet(
             operands=[
@@ -257,12 +251,6 @@ class MsSqlTemplates(SqlTemplate):
             f"VALUES (\n{placeholders.vertical()}\n);",
             f"SELECT\n{output.vertical()}",
             where_statement,
-        )
-
-    def select(self) -> str:
-        return self.combine(
-            *self.target.select(self.fields.columns.vertical()),
-            self.fields.where().with_id(),
         )
 
     def select_all(self) -> str:

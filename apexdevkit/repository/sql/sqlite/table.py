@@ -184,12 +184,6 @@ class AutoSqliteTable[T](SqlTable[T]):
 
 @dataclass(frozen=True, kw_only=True)
 class SqliteTemplate(SqlTemplate):
-    def count_all(self) -> str:
-        return self.combine(
-            *self.target.count(),
-            self.fields.where().without_id(),
-        )
-
     def insert(self) -> str:
         columns = SqlColumnSet(
             operands=[
@@ -213,12 +207,6 @@ class SqliteTemplate(SqlTemplate):
             f"VALUES (\n{placeholders.vertical()}\n)",
             "RETURNING",
             self.fields.columns.vertical(),
-        )
-
-    def select(self) -> str:
-        return self.combine(
-            *self.target.select(self.fields.columns.vertical()),
-            f"{self.fields.where().with_id()};",
         )
 
     def select_duplicate(self) -> str:

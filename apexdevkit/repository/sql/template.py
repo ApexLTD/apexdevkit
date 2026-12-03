@@ -13,3 +13,15 @@ class SqlTemplate:
     @staticmethod
     def combine(*sql: Any) -> str:
         return "\n".join([str(line) for line in sql])
+
+    def count_all(self) -> str:
+        return self.combine(
+            *self.target.count(),
+            self.fields.where().without_id(),
+        )
+
+    def select(self) -> str:
+        return self.combine(
+            *self.target.select(self.fields.columns.vertical()),
+            self.fields.where().with_id(),
+        )
