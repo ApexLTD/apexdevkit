@@ -6,7 +6,7 @@ from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
 
 def test_id_returns_id_field_name() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("name")).add(SqlField("id").as_id()))
         .build()
     )
@@ -17,7 +17,7 @@ def test_id_returns_id_field_name() -> None:
 def test_id_raises_value_error_when_id_field_is_missing() -> None:
     with pytest.raises(ValueError, match=r"Id field is not provided."):
         (
-            SqlFieldManager.Builder.for_sqlite()
+            SqlFieldManager.Builder()
             .with_fields(SqlFieldSet().add(SqlField("name")))
             .build()
         )
@@ -25,17 +25,17 @@ def test_id_raises_value_error_when_id_field_is_missing() -> None:
 
 def test_composite_returns_id_when_composite_fields_are_missing() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id()).add(SqlField("name")))
         .build()
     )
 
-    assert str(manager.where().duplicate()) == "WHERE id = :id"
+    assert str(manager.where().duplicate()) == "WHERE id = id"
 
 
 def test_composite_returns_composite_field_names() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -47,13 +47,13 @@ def test_composite_returns_composite_field_names() -> None:
 
     assert (
         str(manager.where().duplicate())
-        == "WHERE (tenant_id = :tenant_id AND code = :code)"
+        == "WHERE (tenant_id = tenant_id AND code = code)"
     )
 
 
 def test_order_returns_empty_string_without_ordered_fields() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id()))
         .build()
     )
@@ -63,7 +63,7 @@ def test_order_returns_empty_string_without_ordered_fields() -> None:
 
 def test_order_returns_order_by_clause_for_ordered_fields() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -78,7 +78,7 @@ def test_order_returns_order_by_clause_for_ordered_fields() -> None:
 
 def test_iter_yields_fields() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id()).add(SqlField("name")))
         .build()
     )
@@ -88,7 +88,7 @@ def test_iter_yields_fields() -> None:
 
 def test_where_statement_returns_empty_string_without_filters() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id()))
         .build()
     )
@@ -98,7 +98,7 @@ def test_where_statement_returns_empty_string_without_filters() -> None:
 
 def test_where_statement_includes_parent_filter_with_value() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -107,12 +107,12 @@ def test_where_statement_includes_parent_filter_with_value() -> None:
         .build()
     )
 
-    assert str(manager.where().without_id()) == "WHERE parent_id = :parent_id"
+    assert str(manager.where().without_id()) == "WHERE parent_id = parent_id"
 
 
 def test_where_statement_includes_parent_filter_with_null_value() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -126,17 +126,17 @@ def test_where_statement_includes_parent_filter_with_null_value() -> None:
 
 def test_where_statement_includes_id_filter_when_requested() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id()))
         .build()
     )
 
-    assert str(manager.where().with_id()) == "WHERE id = :id"
+    assert str(manager.where().with_id()) == "WHERE id = id"
 
 
 def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -145,7 +145,7 @@ def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
         .build()
     )
 
-    assert str(manager.where().with_id()) == "WHERE (id = :id OR external_id = :id)"
+    assert str(manager.where().with_id()) == "WHERE (id = id OR external_id = id)"
 
 
 def test_where_statement_uses_scope_identity_for_read_id_when_not_inserted() -> None:
@@ -160,7 +160,7 @@ def test_where_statement_uses_scope_identity_for_read_id_when_not_inserted() -> 
 
 def test_where_statement_includes_custom_filters() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id()))
         .with_custom_filters(["is_deleted = 0"])
         .build()
@@ -171,7 +171,7 @@ def test_where_statement_includes_custom_filters() -> None:
 
 def test_where_statement_includes_general_filter_values() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -182,13 +182,13 @@ def test_where_statement_includes_general_filter_values() -> None:
 
     assert (
         str(manager.where().without_id())
-        == "WHERE (status = :status_filter_0 OR status = :status_filter_1)"
+        == "WHERE (status = status_filter_0 OR status = status_filter_1)"
     )
 
 
 def test_where_statement_includes_null_and_not_null_filters() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -205,7 +205,7 @@ def test_where_statement_includes_null_and_not_null_filters() -> None:
 
 def test_with_fixed_adds_parent_fixed_and_filter_values() -> None:
     manager = (
-        SqlFieldManager.Builder.for_sqlite()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
