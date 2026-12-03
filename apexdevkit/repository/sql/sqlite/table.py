@@ -118,7 +118,8 @@ class AutoSqliteTable[T](SqlTable[T]):
         )
 
         return DatabaseCommand(f"""
-            INSERT INTO {self.target} (
+            INSERT
+            INTO {self.target} (
                 {insert_columns}
             ) VALUES (
                 {placeholders}

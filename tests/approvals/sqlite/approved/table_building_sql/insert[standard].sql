@@ -1,4 +1,5 @@
-INSERT INTO TEST (
+INSERT
+INTO TEST (
     id, name, count, parent, fixed
 ) VALUES (
     :id, :name, :count, :parent, :fixed
