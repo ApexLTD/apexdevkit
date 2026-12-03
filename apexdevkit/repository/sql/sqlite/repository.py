@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from sqlite3 import IntegrityError
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from apexdevkit.error import DoesNotExistError
 from apexdevkit.repository import Database, Repository
@@ -10,7 +10,7 @@ from apexdevkit.repository.core import ContainsMixin, ItemT
 from apexdevkit.repository.sql.connector import SqliteFileConnector
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator
 
     from apexdevkit.repository.sql import SqlTable
 
@@ -56,8 +56,3 @@ class SqliteRepository(ContainsMixin, Repository[ItemT]):
 
     def delete_all(self) -> None:
         self.db.execute(self.table.delete_all()).fetch_none()
-
-
-@dataclass
-class UnknownError(Exception):
-    raw: Mapping[str, Any]
