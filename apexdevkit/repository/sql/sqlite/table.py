@@ -111,40 +111,49 @@ class AutoSqliteTable[T](SqlTable[T]):
         )
 
     def insert(self, item: T) -> DatabaseCommand:
-        return DatabaseCommand(self.templates.insert()).with_data(
-            self.fields.with_fixed(self.formatter.dump(item))
+        return DatabaseCommand(
+            value=self.templates.insert(),
+            payload=self.fields.with_fixed(self.formatter.dump(item)),
         )
 
     def select(self, item_id: str) -> DatabaseCommand:
-        return DatabaseCommand(self.templates.select()).with_data(
-            self.fields.with_fixed({self.fields.id_name: item_id})
+        return DatabaseCommand(
+            value=self.templates.select(),
+            payload=self.fields.with_fixed({self.fields.id_name: item_id}),
         )
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
         raw = self.formatter.dump(item)
 
-        return DatabaseCommand(self.templates.select_duplicate()).with_data(
-            {key: raw[key] for key in raw if key in self.fields.composite}
+        return DatabaseCommand(
+            value=self.templates.select_duplicate(),
+            payload=self.fields.with_fixed(
+                {key: raw[key] for key in raw if key in self.fields.composite}
+            ),
         )
 
     def select_all(self) -> DatabaseCommand:
-        return DatabaseCommand(self.templates.select_all()).with_data(
-            self.fields.with_fixed({})
+        return DatabaseCommand(
+            value=self.templates.select_all(),
+            payload=self.fields.with_fixed({}),
         )
 
     def update(self, item: T) -> DatabaseCommand:
-        return DatabaseCommand(self.templates.update()).with_data(
-            self.fields.with_fixed(self.formatter.dump(item))
+        return DatabaseCommand(
+            value=self.templates.update(),
+            payload=self.fields.with_fixed(self.formatter.dump(item)),
         )
 
     def delete(self, item_id: str) -> DatabaseCommand:
-        return DatabaseCommand(self.templates.delete()).with_data(
-            self.fields.with_fixed({self.fields.id_name: item_id})
+        return DatabaseCommand(
+            value=self.templates.delete(),
+            payload=self.fields.with_fixed({self.fields.id_name: item_id}),
         )
 
     def delete_all(self) -> DatabaseCommand:
-        return DatabaseCommand(self.templates.delete_all()).with_data(
-            self.fields.with_fixed({})
+        return DatabaseCommand(
+            value=self.templates.delete_all(),
+            payload=self.fields.with_fixed({}),
         )
 
     def load(self, data: Mapping[str, Any]) -> T:
