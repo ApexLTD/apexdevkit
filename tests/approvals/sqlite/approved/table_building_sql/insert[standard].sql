@@ -14,4 +14,9 @@ VALUES (
     :parent,
     :fixed
 )
-RETURNING id, name, count, parent, fixed;
+RETURNING
+    id,
+    name,
+    count,
+    parent,
+    fixed

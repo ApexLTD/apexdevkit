@@ -211,13 +211,13 @@ class SqlTemplate:
                 if key.include_in_insert
             ]
         )
-        output = self.fields.columns.horizontal()
 
         return self.combine(
             *self.target.insert(),
             f"\n(\n{columns.vertical()}\n)",
             f"VALUES (\n{placeholders.vertical()}\n)",
-            f"RETURNING {output};",
+            f"RETURNING",
+            self.fields.columns.vertical(),
         )
 
     def select(self) -> str:
