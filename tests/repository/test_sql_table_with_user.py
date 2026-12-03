@@ -12,21 +12,31 @@ class FakeTable(SqlTable[AppleItem]):
         return DatabaseCommand(value="Some Sql")
 
     def insert(self, item: AppleItem) -> DatabaseCommand:
+        _ = item
+
         return DatabaseCommand(value="Some Sql")
 
     def select(self, item_id: str) -> DatabaseCommand:
+        _ = item_id
+
         return DatabaseCommand(value="Some Sql")
 
     def select_duplicate(self, item: AppleItem) -> DatabaseCommand:
+        _ = item
+
         return DatabaseCommand(value="Some Sql")
 
     def select_all(self) -> DatabaseCommand:
         return DatabaseCommand(value="Some Sql")
 
     def update(self, item: AppleItem) -> DatabaseCommand:
+        _ = item
+
         return DatabaseCommand(value="Some Sql")
 
     def delete(self, item_id: str) -> DatabaseCommand:
+        _ = item_id
+
         return DatabaseCommand(value="Some Sql")
 
     def delete_all(self) -> DatabaseCommand:
