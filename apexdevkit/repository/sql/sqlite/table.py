@@ -237,14 +237,10 @@ class SqlTemplate:
         )
 
     def select_all(self) -> str:
-        columns = ", ".join([field.name for field in self.fields])
-
         return self.combine(
-            "SELECT",
-            f"    {columns}",
-            f"FROM {self.target.name}",
-            f"{self.fields.where().without_id()}",
-            f"{self.fields.order()}",
+            *self.target.select(self.fields.columns.vertical()),
+            self.fields.where().without_id(),
+            self.fields.order(),
         )
 
     def update(self) -> str:
