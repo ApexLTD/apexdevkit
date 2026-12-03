@@ -9,6 +9,7 @@ from pypebbles import FluentDict
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
+from apexdevkit.repository.sql.target import SqlTarget
 from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     MsSqlKeyPlaceholder,
@@ -295,35 +296,6 @@ class SqlTemplates:
             *self.target.delete(),
             self.fields.where().without_id(),
         )
-
-
-@dataclass(frozen=True)
-class SqlTarget:
-    name: str
-
-    def __str__(self) -> str:
-        return self.name
-
-    def count(self) -> Iterable[str]:
-        yield "SELECT count(*) AS n_items"
-        yield f"FROM {self.name}"
-
-    def insert(self) -> Iterable[str]:
-        yield "INSERT"
-        yield f"INTO {self.name}"
-
-    def select(self, columns: Any) -> Iterable[str]:
-        yield "SELECT"
-        yield str(columns)
-        yield f"FROM {self.name}"
-
-    def update(self) -> Iterable[str]:
-        yield f"UPDATE {self.name}"
-        yield "SET"
-
-    def delete(self) -> Iterable[str]:
-        yield "DELETE"
-        yield f"FROM {self.name}"
 
 
 @dataclass(frozen=True, kw_only=True)
