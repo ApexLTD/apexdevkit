@@ -73,7 +73,12 @@ class MsSqlTableBuilder[T]:
         if not self.schema or not self.table:
             raise ValueError("Cannot build sql table.")
 
-        return SqlTarget(f"[{self.schema}].[{self.table}]")
+        return SqlTarget(
+            ".".join(
+                MsSqlKeyPlaceholder().compile(item)
+                for item in [self.schema, self.table]
+            )
+        )
 
     def with_schema(self, value: str) -> Self:
         return replace(self, schema=value)
