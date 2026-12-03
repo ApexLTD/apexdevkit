@@ -208,9 +208,3 @@ class SqliteTemplate(SqlTemplate):
             "RETURNING",
             self.fields.columns.vertical(),
         )
-
-    def select_duplicate(self) -> str:
-        return self.combine(
-            *self.target.select(self.fields.columns.vertical()),
-            self.fields.where().duplicate(),
-        )
