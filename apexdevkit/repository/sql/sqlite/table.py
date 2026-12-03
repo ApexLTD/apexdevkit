@@ -211,7 +211,7 @@ class SqlTemplate:
                 if key.include_in_insert
             ]
         )
-        return_columns = ", ".join([field.name for field in self.fields])
+        output = ", ".join([field.name for field in self.fields])
 
         return self.combine(
             *self.target.insert(),
@@ -222,7 +222,7 @@ class SqlTemplate:
             "(",
             f"    {placeholders}",
             ")",
-            f"RETURNING {return_columns};",
+            f"RETURNING {output};",
         )
 
     def select(self) -> str:
