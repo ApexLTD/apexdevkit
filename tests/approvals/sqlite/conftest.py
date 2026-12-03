@@ -28,6 +28,7 @@ TABLE = (
     .and_a(SqlField("count"))
     .and_a(SqlField("parent").parent(value=0))
     .and_a(SqlField("fixed").fixed(value=1))
+    .with_custom_filters(["count > 7"])
     .build(with_a=DataclassFormatter(Apple))
 )
 

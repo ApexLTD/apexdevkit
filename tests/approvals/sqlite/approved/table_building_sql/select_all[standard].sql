@@ -5,4 +5,4 @@ SELECT
     parent,
     fixed
 FROM TEST
-WHERE parent = :parent
+WHERE (parent = :parent AND count > 7)
