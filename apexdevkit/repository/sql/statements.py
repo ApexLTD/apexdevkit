@@ -14,7 +14,7 @@ from .filters import (
     ParentFilter,
     StandardFilter,
 )
-from .operations import SqlColumnSet
+from .operations import SqlAnd, SqlColumnSet
 from .placeholders import MsSqlPlaceholder, SqlitePlaceholder, SqlPlaceHolder
 
 if TYPE_CHECKING:
@@ -57,13 +57,6 @@ class SqlFieldManager:
             result.add(self.placeholder.key.compile(f.name))
 
         return result
-
-    @property
-    def composite(self) -> list[str]:
-        return [
-            self.placeholder.named(name).compile(name)
-            for name in self.fields.composites()
-        ]
 
     def order(self) -> Compiled:
         return Clause.named("ORDER BY").compile(self.for_ordering().horizontal())
@@ -166,6 +159,14 @@ class WhereStatement:
                     id_field=self.fields.id_field,
                     placeholder=self.placeholder,
                 )
+            )
+        )
+
+    def duplicate(self) -> Compiled:
+        return self.clause.compile(
+            SqlAnd().add_many(
+                self.placeholder.named(name).compile(name)
+                for name in self.fields.composites()
             )
         )
 

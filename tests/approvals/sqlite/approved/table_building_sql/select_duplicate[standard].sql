@@ -5,4 +5,4 @@ SELECT
     parent,
     fixed
 FROM TEST
-WHERE id = :id;
+WHERE id = :id

@@ -12,7 +12,6 @@ from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     SqliteKeyPlaceholder,
     SqliteValuePlaceholder,
-    SqlitePlaceholder,
 )
 from apexdevkit.repository.sql.statements import SqlFieldManager
 from apexdevkit.repository.sql.target import SqlTarget
@@ -211,9 +210,7 @@ class SqliteTemplate(SqlTemplate):
         )
 
     def select_duplicate(self) -> str:
-        duplicates = " AND ".join(self.fields.composite)
-
         return self.combine(
             *self.target.select(self.fields.columns.vertical()),
-            f"WHERE {duplicates};",
+            self.fields.where().duplicate(),
         )
