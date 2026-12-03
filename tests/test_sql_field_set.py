@@ -33,14 +33,14 @@ def test_id_field_returns_identifier_field() -> None:
 def test_id_field_raises_when_identifier_is_missing() -> None:
     field_set = field.SqlFieldSet([field.SqlField("name")])
 
-    with pytest.raises(RuntimeError, match="FieldSet does not contain Id field."):
+    with pytest.raises(RuntimeError, match=r"FieldSet does not contain Id field."):
         _ = field_set.id_field
 
 
 def test_add_raises_when_identifier_already_exists() -> None:
     field_set = field.SqlFieldSet([field.SqlField("id").as_id()])
 
-    with pytest.raises(ValueError, match="Pass only one identifier key."):
+    with pytest.raises(ValueError, match=r"Pass only one identifier key."):
         field_set.add(field.SqlField("other_id").as_id())
 
 
@@ -62,7 +62,7 @@ def test_parent_returns_none_when_parent_is_missing() -> None:
 def test_add_raises_when_parent_already_exists() -> None:
     field_set = field.SqlFieldSet([field.SqlField("parent_id").parent("parent-1")])
 
-    with pytest.raises(ValueError, match="Pass only one parent key."):
+    with pytest.raises(ValueError, match=r"Pass only one parent key."):
         field_set.add(field.SqlField("other_parent_id").parent("parent-2"))
 
 
@@ -70,7 +70,7 @@ def test_add_raises_when_not_none_fixed_value_is_not_filter() -> None:
     field_set = field.SqlFieldSet()
     sql_field = field.SqlField("name").fixed(field.NotNone())
 
-    with pytest.raises(ValueError, match="Only filter fields can be 'not null'."):
+    with pytest.raises(ValueError, match=r"Only filter fields can be 'not null'."):
         field_set.add(sql_field)
 
 
