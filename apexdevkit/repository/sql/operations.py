@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Self, Callable, Any
+from typing import TYPE_CHECKING, Any, Self
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -72,7 +72,7 @@ class SqlColumnSet(SqlOperation):
         return replace(self, formatter=lambda o: "\t" + ",\n\t".join(o))
 
     def horizontal(self) -> Self:
-        return replace(self, formatter=lambda o: ", ".join(o))
+        return replace(self, formatter=", ".join)
 
     def compile(self) -> str:
         return self.formatter(self.operands)

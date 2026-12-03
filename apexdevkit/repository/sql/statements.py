@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from .field import SqlField
 
 
-@dataclass
+@dataclass(frozen=True)
 class SqlFieldManager:
     fields: SqlFieldSet
     filters: ComboFilter
