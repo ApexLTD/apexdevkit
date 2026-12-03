@@ -59,6 +59,13 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
     )
 
 
+def test_should_not_build_without_target() -> None:
+    builder = SqliteTableBuilder[SqliteTableItem]()
+
+    with pytest.raises(ValueError):
+        builder.build(with_a=DataclassFormatter(SqliteTableItem))
+
+
 def test_should_list_nothing_when_empty(
     repository: SqliteRepository[SqliteTableItem],
 ) -> None:
