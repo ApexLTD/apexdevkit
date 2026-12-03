@@ -1,3 +1,3 @@
-SELECT count(*) as n_items
+SELECT count(*) AS n_items
 FROM TEST
-WHERE parent = :parent;
+WHERE parent = :parent

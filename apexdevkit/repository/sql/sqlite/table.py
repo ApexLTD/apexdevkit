@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, replace, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
@@ -9,6 +9,7 @@ from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
 from apexdevkit.repository.sql.statements import SqlFieldManager
+from apexdevkit.repository.sql.target import SqlTarget
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -180,15 +181,18 @@ class SqlTemplate:
     target: str
     fields: SqlFieldManager
 
+    @property
+    def _target(self):
+        return SqlTarget(self.target)
+
     @staticmethod
     def combine(*sql: Any) -> str:
         return "\n".join([str(line) for line in sql])
 
     def count_all(self) -> str:
         return self.combine(
-            "SELECT count(*) as n_items",
-            f"FROM {self.target}",
-            f"{self.fields.where().without_id()};",
+            *self._target.count(),
+            self.fields.where().without_id(),
         )
 
     def insert(self) -> str:
