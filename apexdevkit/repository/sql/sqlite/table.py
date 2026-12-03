@@ -55,14 +55,14 @@ class SqliteTableBuilder[T]:
 
     def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
         return AutoSqliteTable(
-            fields=SqlFieldSet(self.fields),
+            fields=self.fields,
             formatter=with_a,
             templates=SqliteTemplate(
                 target=self.target,
                 fields=(
                     SqlFieldManager.Builder()
                     .with_placeholder(SqlitePlaceholder())
-                    .with_fields(SqlFieldSet(self.fields))
+                    .with_fields(self.fields)
                     .with_custom_filters(list(self.custom_filters))
                     .build()
                 ),
