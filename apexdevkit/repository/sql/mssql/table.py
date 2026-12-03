@@ -99,21 +99,19 @@ class MsSqlTableBuilder[T]:
         return replace(self, custom_filters=list(filters))
 
     def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
-        return TableWithRevert(
-            inner=AutoMsSqlTable[T](
-                fields=self.fields,
-                formatter=with_a,
-                templates=MsSqlTemplates(
-                    target=self.target,
-                    fields=(
-                        SqlFieldManager.Builder()
-                        .with_placeholder(MsSqlPlaceholder())
-                        .with_fields(self.fields)
-                        .with_custom_filters(list(self.custom_filters))
-                        .build()
-                    ),
+        return AutoMsSqlTable[T](
+            fields=self.fields,
+            formatter=with_a,
+            templates=MsSqlTemplates(
+                target=self.target,
+                fields=(
+                    SqlFieldManager.Builder()
+                    .with_placeholder(MsSqlPlaceholder())
+                    .with_fields(self.fields)
+                    .with_custom_filters(list(self.custom_filters))
+                    .build()
                 ),
-            )
+            ),
         )
 
 
@@ -281,16 +279,8 @@ class TableWithUser[T](SqlTableWrapper[T]):
                 [
                     f"EXECUTE AS USER = '{self.name}'",
                     command.sql,
+                    "REVERT",
                 ]
             ),
-            payload=command.payload,
-        )
-
-
-@dataclass(frozen=True, kw_only=True)
-class TableWithRevert[T](SqlTableWrapper[T]):
-    def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
-        return DatabaseCommand(
-            f"{command.sql}\nREVERT",
             payload=command.payload,
         )

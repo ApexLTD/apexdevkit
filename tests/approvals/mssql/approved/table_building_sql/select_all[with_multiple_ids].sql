@@ -4,4 +4,3 @@ SELECT
     [clr]
 FROM [test].[apples]
 ORDER BY apid
-REVERT
