@@ -16,4 +16,3 @@ SELECT
     [clr] AS clr
 FROM [test].[apples]
 WHERE [apid] = %(apid)s
-REVERT

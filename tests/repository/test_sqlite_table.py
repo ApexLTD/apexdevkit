@@ -49,19 +49,21 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
         table=(
             SqliteTableBuilder[SqliteTableItem]()
             .with_name(TABLE)
-            .with_formatter(DataclassFormatter(SqliteTableItem))
-            .with_fields(
-                [
-                    SqlField("id").as_id().composite(),
-                    SqlField("name").selectable(),
-                    SqlField("count"),
-                    SqlField("parent").parent(value=0),
-                    SqlField("fixed").fixed(value=1),
-                ]
-            )
-            .build()
+            .and_a(SqlField("id").as_id().composite())
+            .and_a(SqlField("name").selectable())
+            .and_a(SqlField("count"))
+            .and_a(SqlField("parent").parent(value=0))
+            .and_a(SqlField("fixed").fixed(value=1))
+            .build(with_a=DataclassFormatter(SqliteTableItem))
         ),
     )
+
+
+def test_should_not_build_without_target() -> None:
+    builder = SqliteTableBuilder[SqliteTableItem]()
+
+    with pytest.raises(ValueError, match=r"Cannot build sql table."):
+        builder.build(with_a=DataclassFormatter(SqliteTableItem))
 
 
 def test_should_list_nothing_when_empty(

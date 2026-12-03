@@ -41,9 +41,9 @@ def repository(sqlite_db: Database) -> SqliteRepository[AppleItem]:
         table=(
             SqliteTableBuilder[AppleItem]()
             .with_name(TABLE)
-            .with_formatter(DataclassFormatter(AppleItem))
-            .with_fields([SqlField("id").as_id(), SqlField("color")])
-            .build()
+            .with_a(SqlField("id").as_id())
+            .and_a(SqlField("color"))
+            .build(with_a=DataclassFormatter(AppleItem))
         ),
     )
 
@@ -78,6 +78,7 @@ def test_should_persist(repository: Repository[AppleItem]) -> None:
 
     assert len(repository) == 1
     assert repository.read(item.id) == item
+    assert list(repository) == [item]
 
 
 def test_should_persist_update(repository: Repository[AppleItem]) -> None:

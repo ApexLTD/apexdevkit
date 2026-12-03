@@ -4,8 +4,7 @@ import pytest
 
 from apexdevkit.formatter import AliasFormatter, AliasMapping, DataclassFormatter
 from apexdevkit.repository import Entity
-from apexdevkit.repository.sql import MsSqlTableBuilder, SqlField
-from apexdevkit.repository.sql.mssql import SqlTable, TableWithUser
+from apexdevkit.repository.sql import MsSqlTableBuilder, SqlField, SqlTable
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,6 +42,7 @@ TABLE_WITHOUT_PARENT = (
     .and_a(sql_field=SqlField("pid"))
     .and_a(sql_field=SqlField("kingdom").fixed(value="fruits"))
     .and_a(sql_field=SqlField("manager").fixed(value=None).filter(values=[5, 4]))
+    .and_a(sql_field=SqlField("created_at").derive_on_insert().read_only())
     .with_custom_filters(["pid > 5"])
     .build(with_a=_FORMATTER)
 )
@@ -76,7 +76,6 @@ TABLE_WITH_MULTIPLE_IDS = (
 
 @pytest.fixture(
     params=[
-        "with_username",
         "no_username",
         "with_parent",
         "no_parent",
@@ -87,8 +86,6 @@ def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
     match request.param:
         case "no_username":
             return TABLE_WITHOUT_USERNAME
-        case "with_username":
-            return TableWithUser[Apple](name="test", inner=TABLE_WITHOUT_USERNAME)
         case "with_parent":
             return TABLE_WITH_PARENT
         case "no_parent":

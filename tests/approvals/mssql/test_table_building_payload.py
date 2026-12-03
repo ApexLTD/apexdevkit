@@ -1,6 +1,6 @@
 from pytest_apex import ApprovalCase
 
-from apexdevkit.repository.sql.mssql import SqlTable
+from apexdevkit.repository.sql import SqlTable
 
 from .conftest import Apple
 
@@ -53,3 +53,11 @@ def test_should_delete_all(
     table: SqlTable[Apple],
 ) -> None:
     approve.json().mapping(table.delete_all().payload)  # type: ignore[arg-type]
+
+
+def test_should_select_duplicate(
+    approve: ApprovalCase,
+    table: SqlTable[Apple],
+    apple: Apple,
+) -> None:
+    approve.json().mapping(table.select_duplicate(apple).payload)  # type: ignore[arg-type]

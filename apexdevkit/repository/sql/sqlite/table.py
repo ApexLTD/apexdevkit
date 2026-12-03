@@ -1,12 +1,23 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
+
+from pypebbles import FluentDict
 
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import NotNone, SqlField, SqlFieldSet
+from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
+from apexdevkit.repository.sql.operations import SqlColumnSet
+from apexdevkit.repository.sql.placeholders import (
+    SqliteKeyPlaceholder,
+    SqlitePlaceholder,
+    SqliteValuePlaceholder,
+)
 from apexdevkit.repository.sql.statements import SqlFieldManager
+from apexdevkit.repository.sql.table import SqlTable
+from apexdevkit.repository.sql.target import SqlTarget
+from apexdevkit.repository.sql.template import SqlTemplate
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -14,195 +25,150 @@ if TYPE_CHECKING:
     from apexdevkit.formatter import Formatter
 
 
-class SqlTable[T]:  # pragma: no cover
-    def count_all(self) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def insert(self, item: T) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def select(self, item_id: str) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def select_duplicate(self, item: T) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def select_all(self) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def update(self, item: T) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def delete(self, item_id: str) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def delete_all(self) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def load(self, data: Mapping[str, Any]) -> T:
-        raise NotImplementedError
-
-    def exists(self, duplicate: T) -> ExistsError:
-        return ExistsError(duplicate).with_duplicate(lambda _: "Unknown")
-
-
 @dataclass(frozen=True)
 class SqliteTableBuilder[T]:
-    table_name: str | None = None
-    formatter: Formatter[Mapping[str, Any], T] | None = None
-    fields: list[SqlField] | None = None
-    custom_filters: list[str] | None = None
+    table: str = ""
+
+    fields: SqlFieldSet = field(default_factory=SqlFieldSet)
+    custom_filters: list[str] = field(default_factory=list)
+
+    @property
+    def target(self) -> SqlTarget:
+        if not self.table:
+            raise ValueError("Cannot build sql table.")
+
+        return SqlTarget(self.table.upper())
 
     def with_name(self, value: str) -> Self:
-        return replace(self, table_name=value)
+        return replace(self, table=value)
 
-    def with_formatter(self, value: Formatter[Mapping[str, Any], T]) -> Self:
-        return replace(self, formatter=value)
+    def and_a(self, sql_field: SqlField) -> Self:
+        return self.with_a(sql_field=sql_field)
 
-    def with_fields(self, value: Iterable[SqlField]) -> Self:
-        key_list = list(value)
-        if len([key for key in key_list if key.is_id]) != 1:
-            raise ValueError("Pass only one identifier key.")
-        if len([key for key in key_list if key.is_parent]) > 1:
-            raise ValueError("Pass only one parent key.")
-        if (
-            len(
-                [
-                    key
-                    for key in key_list
-                    if not key.is_filter and isinstance(key.fixed_value, NotNone)
-                ]
-            )
-            > 0
-        ):
-            raise ValueError("Only filter fields can be 'not null'.")
+    def with_a(self, sql_field: SqlField) -> Self:
+        self.fields.add(sql_field)
 
-        return replace(self, fields=key_list)
+        return self
 
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))
 
-    def build(self) -> SqlTable[T]:
-        if not self.table_name or not self.formatter or not self.fields:
-            raise ValueError("Parameter missing.")
-
-        field_manager = SqlFieldManager.Builder.for_sqlite().with_fields(
-            SqlFieldSet(self.fields)
-        )
-        if self.custom_filters and len(self.custom_filters) > 0:
-            field_manager = field_manager.with_custom_filters(self.custom_filters)
-
+    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
         return AutoSqliteTable(
-            self.table_name,
-            self.formatter,
-            field_manager.build(),
+            fields=self.fields,
+            formatter=with_a,
+            templates=SqliteTemplate(
+                target=self.target,
+                fields=(
+                    SqlFieldManager.Builder()
+                    .with_placeholder(SqlitePlaceholder())
+                    .with_fields(self.fields)
+                    .with_custom_filters(list(self.custom_filters))
+                    .build()
+                ),
+            ),
         )
 
 
 @dataclass(frozen=True)
 class AutoSqliteTable[T](SqlTable[T]):
-    table_name: str
+    fields: SqlFieldSet
+    templates: SqliteTemplate
     formatter: Formatter[Mapping[str, Any], T]
-    fields: SqlFieldManager
+
+    def dump(self, item: T) -> FluentDict[Any]:
+        return FluentDict(self.formatter.dump(item))
+
+    def dump_id(self, item_id: str) -> FluentDict[Any]:
+        return FluentDict({self.fields.id_field.name: item_id})
 
     def count_all(self) -> DatabaseCommand:
-        return DatabaseCommand(f"""
-            SELECT count(*) as n_items
-            FROM {self.table_name.upper()}
-            {self.fields.where().without_id()};
-        """).with_data(self.fields.with_fixed({}))
+        return DatabaseCommand(
+            value=self.templates.count_all(),
+            payload=self.fields.as_payload(),
+        )
 
     def insert(self, item: T) -> DatabaseCommand:
-        insert_columns = ", ".join(
-            [field.name for field in self.fields if field.include_in_insert]
+        return DatabaseCommand(
+            value=self.templates.insert(),
+            payload=self.dump(item).merge(self.fields.as_payload()),
         )
-        return_columns = ", ".join([field.name for field in self.fields])
-        placeholders = ", ".join(
-            [f":{key.name}" for key in self.fields if key.include_in_insert]
-        )
-
-        return DatabaseCommand(f"""
-            INSERT INTO {self.table_name.upper()} (
-                {insert_columns}
-            ) VALUES (
-                {placeholders}
-            )
-            RETURNING {return_columns};
-        """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
 
     def select(self, item_id: str) -> DatabaseCommand:
-        columns = ", ".join([field.name for field in self.fields])
-
-        return DatabaseCommand(f"""
-            SELECT
-                {columns}
-            FROM {self.table_name.upper()}
-            {self.fields.where().with_id()};
-        """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
+        return DatabaseCommand(
+            value=self.templates.select(),
+            payload=self.dump_id(item_id).merge(self.fields.as_payload()),
+        )
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
-        raw = self.formatter.dump(item)
-        columns = ", ".join([field.name for field in self.fields])
+        raw = self.dump(item)
 
-        duplicates = " AND ".join(
-            [f"{field} = :{field}" for field in self.fields.composite]
+        return DatabaseCommand(
+            value=self.templates.select_duplicate(),
+            payload=FluentDict(
+                {key: raw[key] for key in raw if key in self.fields.composites()}
+            ).merge(self.fields.as_payload()),
         )
-
-        return DatabaseCommand(f"""
-            SELECT
-                {columns}
-            FROM {self.table_name.upper()}
-            WHERE {duplicates};
-        """).with_data({key: raw[key] for key in raw if key in self.fields.composite})
 
     def select_all(self) -> DatabaseCommand:
-        columns = ", ".join([field.name for field in self.fields])
-
-        return DatabaseCommand(f"""
-            SELECT
-                {columns}
-            FROM {self.table_name.capitalize()}
-            {self.fields.where().without_id()}
-            {self.fields.order()}
-        """).with_data(self.fields.with_fixed({}))
-
-    def update(self, item: T) -> DatabaseCommand:
-        updates = ", ".join(
-            [
-                f"{field.name} = :{field.name}"
-                for field in self.fields
-                if not field.is_id and not field.is_parent and field.include_in_update
-            ]
+        return DatabaseCommand(
+            value=self.templates.select_all(),
+            payload=self.fields.as_payload(),
         )
 
-        return DatabaseCommand(f"""
-            UPDATE {self.table_name.upper()}
-            SET
-                {updates}
-            {self.fields.where().with_id()};
-        """).with_data(self.fields.with_fixed(self.formatter.dump(item)))
+    def update(self, item: T) -> DatabaseCommand:
+        return DatabaseCommand(
+            value=self.templates.update(),
+            payload=self.dump(item).merge(self.fields.as_payload()),
+        )
 
     def delete(self, item_id: str) -> DatabaseCommand:
-        return DatabaseCommand(f"""
-            DELETE
-            FROM {self.table_name.upper()}
-            {self.fields.where().with_id()};
-        """).with_data(self.fields.with_fixed({self.fields.id_name: item_id}))
+        return DatabaseCommand(
+            value=self.templates.delete(),
+            payload=self.dump_id(item_id).merge(self.fields.as_payload()),
+        )
 
     def delete_all(self) -> DatabaseCommand:
-        return DatabaseCommand(f"""
-            DELETE
-            FROM {self.table_name.upper()}
-            {self.fields.where().without_id()};
-        """).with_data(self.fields.with_fixed({}))
+        return DatabaseCommand(
+            value=self.templates.delete_all(),
+            payload=self.fields.as_payload(),
+        )
 
     def load(self, data: Mapping[str, Any]) -> T:
         return self.formatter.load(data)
 
-    def exists(self, item: T) -> ExistsError:
-        raw = self.formatter.dump(item)
-        return ExistsError(item).with_duplicate(
+    def exists(self, duplicate: T) -> ExistsError:
+        raw = self.dump(duplicate)
+        return ExistsError(duplicate).with_duplicate(
             lambda _: ",".join(
-                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composite]
+                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composites()]
             )
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SqliteTemplate(SqlTemplate):
+    def insert(self) -> str:
+        columns = SqlColumnSet(
+            operands=[
+                SqliteKeyPlaceholder().compile(f.name)
+                for f in self.fields
+                if f.include_in_insert
+            ]
+        )
+
+        placeholders = SqlColumnSet(
+            operands=[
+                SqliteValuePlaceholder().compile(f.name)
+                for f in self.fields
+                if f.include_in_insert
+            ]
+        )
+
+        return self.combine(
+            *self.target.insert(),
+            f"\n(\n{columns.vertical()}\n)",
+            f"VALUES (\n{placeholders.vertical()}\n)",
+            "RETURNING",
+            self.fields.columns.vertical(),
         )

@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
-
-from pypebbles import FluentDict
 
 from .field import SqlFieldSet
 from .filters import (
@@ -14,11 +12,11 @@ from .filters import (
     ParentFilter,
     StandardFilter,
 )
-from .operations import SqlColumnSet
-from .placeholders import MsSqlPlaceholder, SqlitePlaceholder, SqlPlaceHolder
+from .operations import SqlAnd, SqlColumnSet
+from .placeholders import SqlPlaceHolder
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator
 
     from .field import SqlField
 
@@ -58,12 +56,6 @@ class SqlFieldManager:
 
         return result
 
-    @property
-    def composite(self) -> list[str]:
-        names = [key.name for key in self.fields if key.is_composite]
-
-        return [self.id_name] if len(names) == 0 else names
-
     def order(self) -> Compiled:
         return Clause.named("ORDER BY").compile(self.for_ordering().horizontal())
 
@@ -77,36 +69,23 @@ class SqlFieldManager:
             placeholder=self.placeholder,
         )
 
-    def with_fixed(self, raw: Mapping[str, Any]) -> dict[str, Any]:
-        return FluentDict(raw).merge(self.fields.as_payload())
-
-    @dataclass
+    @dataclass(frozen=True)
     class Builder:
-        placeholder: SqlPlaceHolder
-
         fields: SqlFieldSet = field(default_factory=SqlFieldSet)
         custom_filters: list[str] = field(default_factory=list)
+        placeholder: SqlPlaceHolder = field(default_factory=SqlPlaceHolder.bare)
 
-        @classmethod
-        def for_sqlite(cls) -> Self:
-            return cls(SqlitePlaceholder())
-
-        @classmethod
-        def for_mssql(cls) -> Self:
-            return cls(MsSqlPlaceholder())
+        def with_placeholder(self, placeholder: SqlPlaceHolder) -> Self:
+            return replace(self, placeholder=placeholder)
 
         def with_fields(self, fields: SqlFieldSet) -> Self:
             if not fields.contains_id():
                 raise ValueError("Id field is not provided!")
 
-            self.fields = fields
-
-            return self
+            return replace(self, fields=fields)
 
         def with_custom_filters(self, fields: list[str]) -> Self:
-            self.custom_filters = fields
-
-            return self
+            return replace(self, custom_filters=fields)
 
         def build(self) -> SqlFieldManager:
             return SqlFieldManager(
@@ -168,6 +147,14 @@ class WhereStatement:
             )
         )
 
+    def duplicate(self) -> Compiled:
+        return self.clause.compile(
+            SqlAnd().add_many(
+                self.placeholder.named(name).compile(name)
+                for name in self.fields.composites()
+            )
+        )
+
 
 @dataclass(frozen=True)
 class Clause:
@@ -188,7 +175,4 @@ class Compiled:
     value: Any
 
     def __str__(self) -> str:
-        return str(self.value)
-
-    def compile(self) -> str:
         return str(self.value)

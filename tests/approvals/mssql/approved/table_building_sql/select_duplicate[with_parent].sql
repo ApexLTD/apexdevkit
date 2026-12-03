@@ -1,7 +1,6 @@
-EXECUTE AS USER = 'test'
 SELECT
     [apid],
-    [clr]
+    [clr],
+    [pid]
 FROM [test].[apples]
 WHERE [apid] = %(apid)s
-REVERT

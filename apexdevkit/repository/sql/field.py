@@ -47,10 +47,6 @@ class SqlField:
     def filters(self) -> Iterable[tuple[int, Any | NotNone | None]]:
         yield from enumerate(self.filter_values)
 
-    @classmethod
-    def named(cls, name: str) -> Self:
-        return cls(name=name)
-
     def as_id(self) -> Self:
         return replace(self, is_id=True)
 
@@ -69,7 +65,7 @@ class SqlField:
     def derive_on_insert(self) -> Self:
         return replace(self, include_in_insert=False)
 
-    def not_editable(self) -> Self:
+    def read_only(self) -> Self:
         return replace(self, include_in_update=False)
 
     def parent(self, value: Any | None) -> Self:
@@ -154,3 +150,8 @@ class SqlFieldSet:
                         payload[item.name + "_filter_" + str(index)] = value
 
         return payload
+
+    def composites(self) -> Iterable[str]:
+        names = [key.name for key in self.items if key.is_composite]
+
+        return [self.id_field.name] if len(names) == 0 else names

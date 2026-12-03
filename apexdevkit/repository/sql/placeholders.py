@@ -11,6 +11,10 @@ class SqlPlaceHolder:
     key: PlaceHolder
     value: PlaceHolder
 
+    @classmethod
+    def bare(cls) -> Self:
+        return cls(NoPlaceHolder(), NoPlaceHolder())
+
     def preserve_key(self) -> Self:
         return replace(self, key=NoPlaceHolder())
 
