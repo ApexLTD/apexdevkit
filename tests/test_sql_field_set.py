@@ -120,11 +120,11 @@ def test_as_payload_includes_parent_fixed_and_filter_values() -> None:
 
     actual = field_set.as_payload()
 
-    assert {
+    assert actual == {
         "parent_id": "parent-1",
         "status": "active",
         "type_filter_0": "primary",
-    } == actual
+    }
 
 
 def test_composites_returns_composite_field_names() -> None:
@@ -136,7 +136,7 @@ def test_composites_returns_composite_field_names() -> None:
 
     actual = field_set.composites()
 
-    assert ["account_id", "region_id"] == actual
+    assert actual == ["account_id", "region_id"]
 
 
 def test_composites_returns_id_field_name_when_composites_are_missing() -> None:
@@ -144,4 +144,4 @@ def test_composites_returns_id_field_name_when_composites_are_missing() -> None:
 
     actual = field_set.composites()
 
-    assert ["id"] == actual
+    assert actual == ["id"]
