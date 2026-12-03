@@ -25,3 +25,29 @@ class SqlTemplate:
             *self.target.select(self.fields.columns.vertical()),
             self.fields.where().with_id(),
         )
+
+    def select_all(self) -> str:
+        return self.combine(
+            *self.target.select(self.fields.columns.vertical()),
+            self.fields.where().without_id(),
+            self.fields.order(),
+        )
+
+    def update(self) -> str:
+        return self.combine(
+            *self.target.update(),
+            self.fields.for_update().vertical(),
+            self.fields.where().with_id(),
+        )
+
+    def delete(self) -> str:
+        return self.combine(
+            *self.target.delete(),
+            self.fields.where().with_id(),
+        )
+
+    def delete_all(self) -> str:
+        return self.combine(
+            *self.target.delete(),
+            self.fields.where().without_id(),
+        )
