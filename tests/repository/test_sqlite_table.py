@@ -49,7 +49,6 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
         table=(
             SqliteTableBuilder[SqliteTableItem]()
             .with_name(TABLE)
-            .with_formatter(DataclassFormatter(SqliteTableItem))
             .with_fields(
                 [
                     SqlField("id").as_id().composite(),
@@ -59,7 +58,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
                     SqlField("fixed").fixed(value=1),
                 ]
             )
-            .build()
+            .build(with_a=DataclassFormatter(SqliteTableItem))
         ),
     )
 

@@ -49,15 +49,11 @@ class SqlTable[T]:  # pragma: no cover
 @dataclass(frozen=True)
 class SqliteTableBuilder[T]:
     table_name: str | None = None
-    formatter: Formatter[Mapping[str, Any], T] | None = None
     fields: list[SqlField] | None = None
     custom_filters: list[str] | None = None
 
     def with_name(self, value: str) -> Self:
         return replace(self, table_name=value)
-
-    def with_formatter(self, value: Formatter[Mapping[str, Any], T]) -> Self:
-        return replace(self, formatter=value)
 
     def with_fields(self, value: Iterable[SqlField]) -> Self:
         key_list = list(value)
@@ -82,8 +78,8 @@ class SqliteTableBuilder[T]:
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))
 
-    def build(self) -> SqlTable[T]:
-        if not self.table_name or not self.formatter or not self.fields:
+    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
+        if not self.table_name or not self.fields:
             raise ValueError("Parameter missing.")
 
         field_manager = SqlFieldManager.Builder.for_sqlite().with_fields(
@@ -94,7 +90,7 @@ class SqliteTableBuilder[T]:
 
         return AutoSqliteTable(
             self.table_name,
-            self.formatter,
+            with_a,
             field_manager.build(),
         )
 
