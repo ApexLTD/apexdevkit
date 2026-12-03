@@ -207,7 +207,7 @@ class SqlTemplate:
         columns = ", ".join([field.name for field in self.fields])
 
         return self.combine(
-            f"SELECT",
+            "SELECT",
             f"    {columns}",
             f"FROM {self.target}",
             f"{self.fields.where().with_id()};",
@@ -221,25 +221,21 @@ class SqlTemplate:
         )
 
         return self.combine(
-            f"""
-            SELECT
-                {columns}
-            FROM {self.target}
-            WHERE {duplicates};
-            """,
+            "SELECT",
+            f"    {columns}",
+            f"FROM {self.target}",
+            f"WHERE {duplicates};",
         )
 
     def select_all(self) -> str:
         columns = ", ".join([field.name for field in self.fields])
 
         return self.combine(
-            f"""
-            SELECT
-                {columns}
-            FROM {self.target}
-            {self.fields.where().without_id()}
-            {self.fields.order()}
-            """,
+            "SELECT",
+            f"    {columns}",
+            f"FROM {self.target}",
+            f"{self.fields.where().without_id()}",
+            f"{self.fields.order()}",
         )
 
     def update(self) -> str:
@@ -252,28 +248,22 @@ class SqlTemplate:
         )
 
         return self.combine(
-            f"""
-            UPDATE {self.target}
-            SET
-                {updates}
-            {self.fields.where().with_id()};
-            """,
+            f"UPDATE {self.target}",
+            "SET",
+            f"    {updates}",
+            f"{self.fields.where().with_id()};",
         )
 
     def delete(self) -> str:
         return self.combine(
-            f"""
-            DELETE
-            FROM {self.target}
-            {self.fields.where().with_id()};
-            """,
+            "DELETE",
+            f"FROM {self.target}",
+            f"{self.fields.where().with_id()};",
         )
 
     def delete_all(self) -> str:
         return self.combine(
-            f"""
-            DELETE
-            FROM {self.target}
-            {self.fields.where().without_id()};
-            """,
+            "DELETE",
+            f"FROM {self.target}",
+            f"{self.fields.where().without_id()};",
         )
