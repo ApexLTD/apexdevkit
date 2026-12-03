@@ -89,9 +89,9 @@ class SqliteTableBuilder[T]:
             field_manager = field_manager.with_custom_filters(self.custom_filters)
 
         return AutoSqliteTable(
-            self.table_name,
-            with_a,
-            field_manager.build(),
+            table_name=self.table_name,
+            formatter=with_a,
+            fields=field_manager.build(),
         )
 
 
