@@ -12,7 +12,7 @@ from apexdevkit.repository.sql.connector import SqliteFileConnector
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
 
-    from apexdevkit.repository.sql.sqlite.table import SqlTable
+    from apexdevkit.repository.sql import SqlTable
 
 
 @dataclass(frozen=True, kw_only=True)

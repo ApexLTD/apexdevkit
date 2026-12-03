@@ -14,6 +14,7 @@ from apexdevkit.repository.sql.placeholders import (
     SqliteValuePlaceholder,
 )
 from apexdevkit.repository.sql.statements import SqlFieldManager
+from apexdevkit.repository.sql.table import SqlTable
 from apexdevkit.repository.sql.target import SqlTarget
 from apexdevkit.repository.sql.template import SqlTemplate
 
@@ -21,38 +22,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
     from apexdevkit.formatter import Formatter
-
-
-class SqlTable[T]:  # pragma: no cover
-    def count_all(self) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def insert(self, item: T) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def select(self, item_id: str) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def select_duplicate(self, item: T) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def select_all(self) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def update(self, item: T) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def delete(self, item_id: str) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def delete_all(self) -> DatabaseCommand:
-        raise NotImplementedError
-
-    def load(self, data: Mapping[str, Any]) -> T:
-        raise NotImplementedError
-
-    def exists(self, duplicate: T) -> ExistsError:
-        return ExistsError(duplicate).with_duplicate(lambda _: "Unknown")
 
 
 @dataclass(frozen=True)

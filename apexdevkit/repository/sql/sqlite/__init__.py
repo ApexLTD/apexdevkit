@@ -1,8 +1,7 @@
 from .repository import SqliteRepository
-from .table import SqliteTableBuilder, SqlTable
+from .table import SqliteTableBuilder
 
 __all__ = [
-    "SqlTable",
     "SqliteRepository",
     "SqliteTableBuilder",
 ]
