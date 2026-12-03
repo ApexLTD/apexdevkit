@@ -26,9 +26,16 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class SqliteTableBuilder[T]:
-    table: str | None = None
+    table: str = ""
     fields: SqlFieldSet = field(default_factory=SqlFieldSet)
     custom_filters: list[str] = field(default_factory=list)
+
+    @property
+    def target(self) -> SqlTarget:
+        if not self.table:
+            raise ValueError("Cannot build sql table.")
+
+        return SqlTarget(self.table.upper())
 
     def with_name(self, value: str) -> Self:
         return replace(self, table=value)
@@ -52,7 +59,7 @@ class SqliteTableBuilder[T]:
             fields=SqlFieldSet(self.fields),
             formatter=with_a,
             templates=SqliteTemplate(
-                target=SqlTarget(self.table.upper()),
+                target=self.target,
                 fields=(
                     SqlFieldManager.Builder.for_sqlite()
                     .with_fields(SqlFieldSet(self.fields))
