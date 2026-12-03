@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, replace, field
 from typing import TYPE_CHECKING, Any, Self
 
 from pypebbles import FluentDict
@@ -52,7 +52,7 @@ class SqlTable[T]:  # pragma: no cover
 class SqliteTableBuilder[T]:
     table_name: str | None = None
     fields: list[SqlField] | None = None
-    custom_filters: list[str] | None = None
+    custom_filters: list[str] = field(default_factory=list)
 
     def with_name(self, value: str) -> Self:
         return replace(self, table_name=value)
@@ -84,18 +84,17 @@ class SqliteTableBuilder[T]:
         if not self.table_name or not self.fields:
             raise ValueError("Parameter missing.")
 
-        field_manager = SqlFieldManager.Builder.for_sqlite().with_fields(
-            SqlFieldSet(self.fields)
-        )
-        if self.custom_filters and len(self.custom_filters) > 0:
-            field_manager = field_manager.with_custom_filters(self.custom_filters)
-
         return AutoSqliteTable(
             fields=SqlFieldSet(self.fields),
             formatter=with_a,
             templates=SqlTemplate(
                 target=self.table_name.upper(),
-                fields=field_manager.build(),
+                fields=(
+                    SqlFieldManager.Builder.for_sqlite()
+                    .with_fields(SqlFieldSet(self.fields))
+                    .with_custom_filters(list(self.custom_filters))
+                    .build()
+                ),
             ),
         )
 
