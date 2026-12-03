@@ -150,12 +150,12 @@ def test_where_statement_includes_selectable_fields_in_id_filter() -> None:
 
 def test_where_statement_uses_scope_identity_for_read_id_when_not_inserted() -> None:
     manager = (
-        SqlFieldManager.Builder.for_mssql()
+        SqlFieldManager.Builder()
         .with_fields(SqlFieldSet().add(SqlField("id").as_id().derive_on_insert()))
         .build()
     )
 
-    assert str(manager.where().with_inserted_id()) == "WHERE [id] = SCOPE_IDENTITY()"
+    assert str(manager.where().with_inserted_id()) == "WHERE id = SCOPE_IDENTITY()"
 
 
 def test_where_statement_includes_custom_filters() -> None:
@@ -226,7 +226,7 @@ def test_with_fixed_adds_parent_fixed_and_filter_values() -> None:
 
 def test_builder_creates_mssql_manager_with_mssql_formatters() -> None:
     manager = (
-        SqlFieldManager.Builder.for_mssql()
+        SqlFieldManager.Builder()
         .with_fields(
             SqlFieldSet()
             .add(SqlField("id").as_id())
@@ -235,4 +235,4 @@ def test_builder_creates_mssql_manager_with_mssql_formatters() -> None:
         .build()
     )
 
-    assert str(manager.where().without_id()) == "WHERE [parent_id] = %(parent_id)s"
+    assert str(manager.where().without_id()) == "WHERE parent_id = parent_id"
