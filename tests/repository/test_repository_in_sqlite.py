@@ -78,6 +78,7 @@ def test_should_persist(repository: Repository[AppleItem]) -> None:
 
     assert len(repository) == 1
     assert repository.read(item.id) == item
+    assert list(repository) == [item]
 
 
 def test_should_persist_update(repository: Repository[AppleItem]) -> None:
