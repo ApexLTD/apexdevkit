@@ -11,6 +11,7 @@ from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
 from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     SqliteKeyPlaceholder,
+    SqlitePlaceholder,
     SqliteValuePlaceholder,
 )
 from apexdevkit.repository.sql.statements import SqlFieldManager
@@ -59,7 +60,7 @@ class SqliteTableBuilder[T]:
             templates=SqliteTemplate(
                 target=self.target,
                 fields=(
-                    SqlFieldManager.Builder.for_sqlite()
+                    SqlFieldManager.Builder(SqlitePlaceholder())
                     .with_fields(SqlFieldSet(self.fields))
                     .with_custom_filters(list(self.custom_filters))
                     .build()

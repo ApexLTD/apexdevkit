@@ -12,6 +12,7 @@ from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
 from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.placeholders import (
     MsSqlKeyPlaceholder,
+    MsSqlPlaceholder,
     MsSqlValuePlaceholder,
 )
 from apexdevkit.repository.sql.statements import SqlFieldManager
@@ -105,7 +106,7 @@ class MsSqlTableBuilder[T]:
                 templates=MsSqlTemplates(
                     target=self.target,
                     fields=(
-                        SqlFieldManager.Builder.for_mssql()
+                        SqlFieldManager.Builder(MsSqlPlaceholder())
                         .with_fields(self.fields)
                         .with_custom_filters(list(self.custom_filters))
                         .build()
