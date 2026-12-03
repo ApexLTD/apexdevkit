@@ -211,7 +211,7 @@ class SqlTemplate:
                 if key.include_in_insert
             ]
         )
-        output = ", ".join([field.name for field in self.fields])
+        output = self.fields.columns.horizontal()
 
         return self.combine(
             *self.target.insert(),
