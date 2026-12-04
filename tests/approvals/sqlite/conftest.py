@@ -5,7 +5,7 @@ import pytest
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Entity
 from apexdevkit.repository.sql import SqlField, SqlTable
-from apexdevkit.repository.sqlite import SqliteTableBuilder
+from apexdevkit.repository.sqlite import AutoSqliteTable
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -22,7 +22,7 @@ def apple() -> Apple:
 
 
 TABLE = (
-    SqliteTableBuilder[Apple]()
+    AutoSqliteTable.Builder[Apple]()
     .with_name("test")
     .and_a(SqlField("id").as_id().composite())
     .and_a(SqlField("name").selectable())

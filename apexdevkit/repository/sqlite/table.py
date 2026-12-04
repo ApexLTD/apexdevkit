@@ -77,6 +77,9 @@ class AutoSqliteTable[T](SqlTable[T]):
     templates: SqliteTemplate
     formatter: Formatter[Mapping[str, Any], T]
 
+    class Builder[BT](SqliteTableBuilder[BT]):
+        pass
+
     def dump(self, item: T) -> FluentDict[Any]:
         return FluentDict(self.formatter.dump(item))
 

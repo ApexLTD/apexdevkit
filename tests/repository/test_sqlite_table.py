@@ -7,7 +7,7 @@ from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Database, DatabaseCommand
 from apexdevkit.repository.sql import SqlField
-from apexdevkit.repository.sqlite import SqliteRepository, SqliteTableBuilder
+from apexdevkit.repository.sqlite import AutoSqliteTable, SqliteRepository
 from tests.repository.data import SqliteTableItem
 
 TABLE = f"{Path(__file__).stem}_ITEM"
@@ -47,7 +47,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
     return SqliteRepository(
         db=sqlite_db,
         table=(
-            SqliteTableBuilder[SqliteTableItem]()
+            AutoSqliteTable.Builder[SqliteTableItem]()
             .with_name(TABLE)
             .and_a(SqlField("id").as_id().composite())
             .and_a(SqlField("name").selectable())
@@ -60,7 +60,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
 
 
 def test_should_not_build_without_target() -> None:
-    builder = SqliteTableBuilder[SqliteTableItem]()
+    builder = AutoSqliteTable.Builder[SqliteTableItem]()
 
     with pytest.raises(ValueError, match=r"Cannot build sql table."):
         builder.build(with_a=DataclassFormatter(SqliteTableItem))
