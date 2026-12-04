@@ -4,7 +4,7 @@ import pytest
 
 from apexdevkit.formatter import AliasFormatter, AliasMapping, DataclassFormatter
 from apexdevkit.repository import Entity
-from apexdevkit.repository.mssql import MsSqlTableBuilder
+from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField, SqlTable
 
 
@@ -35,7 +35,7 @@ _FORMATTER = AliasFormatter(
     ),
 )
 TABLE_WITHOUT_PARENT = (
-    MsSqlTableBuilder()
+    AutoMsSqlTable.Builder()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id().order_by(descending=True))
@@ -48,7 +48,7 @@ TABLE_WITHOUT_PARENT = (
     .build(with_a=_FORMATTER)
 )
 TABLE_WITH_PARENT = (
-    MsSqlTableBuilder()
+    AutoMsSqlTable.Builder()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id().order_by())
@@ -57,7 +57,7 @@ TABLE_WITH_PARENT = (
     .build(with_a=_FORMATTER)
 )
 TABLE_WITHOUT_USERNAME = (
-    MsSqlTableBuilder()
+    AutoMsSqlTable.Builder()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id())
@@ -65,7 +65,7 @@ TABLE_WITHOUT_USERNAME = (
     .build(with_a=_FORMATTER)
 )
 TABLE_WITH_MULTIPLE_IDS = (
-    MsSqlTableBuilder()
+    AutoMsSqlTable.Builder()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id().order_by())

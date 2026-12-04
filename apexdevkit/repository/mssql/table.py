@@ -25,60 +25,6 @@ if TYPE_CHECKING:
     from apexdevkit.formatter import Formatter
 
 
-@dataclass(frozen=True)
-class MsSqlTableBuilder:
-    schema: str = ""
-    table: str = ""
-
-    fields: SqlFieldSet = field(default_factory=SqlFieldSet)
-    custom_filters: list[str] = field(default_factory=list)
-
-    @property
-    def target(self) -> SqlTarget:
-        if not self.schema or not self.table:
-            raise ValueError("Cannot build sql table.")
-
-        return SqlTarget(
-            ".".join(
-                MsSqlKeyPlaceholder().compile(item)
-                for item in [self.schema, self.table]
-            )
-        )
-
-    def with_schema(self, value: str) -> Self:
-        return replace(self, schema=value)
-
-    def with_table(self, value: str) -> Self:
-        return replace(self, table=value)
-
-    def and_a(self, sql_field: SqlField) -> Self:
-        return self.with_a(sql_field=sql_field)
-
-    def with_a(self, sql_field: SqlField) -> Self:
-        self.fields.add(sql_field)
-
-        return self
-
-    def with_custom_filters(self, filters: Iterable[str]) -> Self:
-        return replace(self, custom_filters=list(filters))
-
-    def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> SqlTable[BT]:
-        return AutoMsSqlTable[BT](
-            fields=self.fields,
-            formatter=with_a,
-            templates=MsSqlTemplates(
-                target=self.target,
-                fields=(
-                    SqlFieldManager.Builder()
-                    .with_placeholder(MsSqlPlaceholder())
-                    .with_fields(self.fields)
-                    .with_custom_filters(list(self.custom_filters))
-                    .build()
-                ),
-            ),
-        )
-
-
 @dataclass(frozen=True, kw_only=True)
 class AutoMsSqlTable[T](SqlTable[T]):
     fields: SqlFieldSet
@@ -147,6 +93,59 @@ class AutoMsSqlTable[T](SqlTable[T]):
         return ExistsError(duplicate).with_duplicate(
             lambda _: f"{self.fields.id_field.name}<{raw[self.fields.id_field.name]}>"
         )
+
+    @dataclass(frozen=True)
+    class Builder:
+        schema: str = ""
+        table: str = ""
+
+        fields: SqlFieldSet = field(default_factory=SqlFieldSet)
+        custom_filters: list[str] = field(default_factory=list)
+
+        @property
+        def target(self) -> SqlTarget:
+            if not self.schema or not self.table:
+                raise ValueError("Cannot build sql table.")
+
+            return SqlTarget(
+                ".".join(
+                    MsSqlKeyPlaceholder().compile(item)
+                    for item in [self.schema, self.table]
+                )
+            )
+
+        def with_schema(self, value: str) -> Self:
+            return replace(self, schema=value)
+
+        def with_table(self, value: str) -> Self:
+            return replace(self, table=value)
+
+        def and_a(self, sql_field: SqlField) -> Self:
+            return self.with_a(sql_field=sql_field)
+
+        def with_a(self, sql_field: SqlField) -> Self:
+            self.fields.add(sql_field)
+
+            return self
+
+        def with_custom_filters(self, filters: Iterable[str]) -> Self:
+            return replace(self, custom_filters=list(filters))
+
+        def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> SqlTable[BT]:
+            return AutoMsSqlTable[BT](
+                fields=self.fields,
+                formatter=with_a,
+                templates=MsSqlTemplates(
+                    target=self.target,
+                    fields=(
+                        SqlFieldManager.Builder()
+                        .with_placeholder(MsSqlPlaceholder())
+                        .with_fields(self.fields)
+                        .with_custom_filters(list(self.custom_filters))
+                        .build()
+                    ),
+                ),
+            )
 
 
 @dataclass(frozen=True, kw_only=True)

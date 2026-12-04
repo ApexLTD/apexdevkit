@@ -6,12 +6,13 @@ from pymssql.exceptions import DatabaseError
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Database, MsSqlRepository
-from apexdevkit.repository.mssql import MsSqlTableBuilder, UnknownError
+from apexdevkit.repository.mssql import AutoMsSqlTable, UnknownError
 from apexdevkit.repository.sql import SqlField
-from tests.repository.data import AppleItem
+
+from .data import AppleItem
 
 TABLE = (
-    MsSqlTableBuilder()
+    AutoMsSqlTable.Builder()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("id").as_id())
