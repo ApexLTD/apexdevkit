@@ -17,7 +17,7 @@ opentelemetry-api = "1.45.2"  # FastAPI fails with later versions for now
 pydantic = "*"
 pymssql = "2.*"
 pypebbles = "0.5.*"
-sentry-sdk = { extras = [ "fastapi" ], version = "*" }
+sentry-sdk = { extras = [ "fastapi" ], version = "3.*" }
 uvicorn = "*"
 
 [tool.poetry.group.dev.dependencies]
