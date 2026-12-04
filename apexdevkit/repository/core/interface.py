@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
-from typing import Protocol, TypeVar
+from typing import Protocol
 from uuid import uuid4
 
 
@@ -14,10 +14,6 @@ def _uuid() -> str:
 class Entity:
     id: str = field(default_factory=_uuid)
     idempotency_id: str | None = field(default=None)
-
-
-ItemT = TypeVar("ItemT", bound=Entity)
-KeyFn = Callable[[ItemT], str]
 
 
 class Repository[T: Entity](Collection[T], Protocol):  # pragma: no cover
