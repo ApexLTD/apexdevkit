@@ -89,9 +89,13 @@ class AutoMsSqlTable[T](SqlTable[T]):
         return self.formatter.load(data)
 
     def exists(self, duplicate: T) -> ExistsError:
-        raw = self.formatter.dump(duplicate)
         return ExistsError(duplicate).with_duplicate(
-            lambda _: f"{self.fields.id_field.name}<{raw[self.fields.id_field.name]}>"
+            lambda _: ",".join(
+                f"{key}<{value}>"
+                for key, value in self.dump(duplicate)
+                .select(*self.fields.composites())
+                .items()
+            )
         )
 
     @dataclass(frozen=True)

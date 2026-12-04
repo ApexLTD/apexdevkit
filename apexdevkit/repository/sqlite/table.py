@@ -88,10 +88,12 @@ class AutoSqliteTable[T](SqlTable[T]):
         return self.formatter.load(data)
 
     def exists(self, duplicate: T) -> ExistsError:
-        raw = self.dump(duplicate)
         return ExistsError(duplicate).with_duplicate(
             lambda _: ",".join(
-                [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composites()]
+                f"{key}<{value}>"
+                for key, value in self.dump(duplicate)
+                .select(*self.fields.composites())
+                .items()
             )
         )
 
