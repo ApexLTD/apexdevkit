@@ -22,47 +22,45 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class AutoSqliteTable[T](AutoSqlTable[T]):
-    @dataclass(frozen=True)
-    class Builder:
-        table: str = ""
+class AutoSqliteTable:
+    table: str = ""
 
-        fields: SqlFieldSet = field(default_factory=SqlFieldSet)
-        custom_filters: list[str] = field(default_factory=list)
+    fields: SqlFieldSet = field(default_factory=SqlFieldSet)
+    custom_filters: list[str] = field(default_factory=list)
 
-        @property
-        def target(self) -> SqlTarget:
-            if not self.table:
-                raise ValueError("Cannot build sql table.")
+    @property
+    def target(self) -> SqlTarget:
+        if not self.table:
+            raise ValueError("Cannot build sql table.")
 
-            return SqlTarget(self.table.upper())
+        return SqlTarget(self.table.upper())
 
-        def with_name(self, value: str) -> Self:
-            return replace(self, table=value)
+    def with_name(self, value: str) -> Self:
+        return replace(self, table=value)
 
-        def and_a(self, sql_field: SqlField) -> Self:
-            return self.with_a(sql_field=sql_field)
+    def and_a(self, sql_field: SqlField) -> Self:
+        return self.with_a(sql_field=sql_field)
 
-        def with_a(self, sql_field: SqlField) -> Self:
-            self.fields.add(sql_field)
+    def with_a(self, sql_field: SqlField) -> Self:
+        self.fields.add(sql_field)
 
-            return self
+        return self
 
-        def with_custom_filters(self, filters: Iterable[str]) -> Self:
-            return replace(self, custom_filters=list(filters))
+    def with_custom_filters(self, filters: Iterable[str]) -> Self:
+        return replace(self, custom_filters=list(filters))
 
-        def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> SqlTable[BT]:
-            return AutoSqliteTable(
-                fields=self.fields,
-                formatter=with_a,
-                templates=SqliteTemplate(
-                    target=self.target,
-                    fields=(
-                        SqlFieldManager.Builder()
-                        .with_placeholder(SqlitePlaceholder())
-                        .with_fields(self.fields)
-                        .with_custom_filters(list(self.custom_filters))
-                        .build()
-                    ),
+    def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> SqlTable[BT]:
+        return AutoSqlTable[BT](
+            fields=self.fields,
+            formatter=with_a,
+            templates=SqliteTemplate(
+                target=self.target,
+                fields=(
+                    SqlFieldManager.Builder()
+                    .with_placeholder(SqlitePlaceholder())
+                    .with_fields(self.fields)
+                    .with_custom_filters(list(self.custom_filters))
+                    .build()
                 ),
-            )
+            ),
+        )

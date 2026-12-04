@@ -47,7 +47,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
     return SqliteRepository(
         db=sqlite_db,
         table=(
-            AutoSqliteTable.Builder()
+            AutoSqliteTable()
             .with_name(TABLE)
             .and_a(SqlField("id").as_id().composite())
             .and_a(SqlField("name").selectable())
@@ -60,7 +60,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
 
 
 def test_should_not_build_without_target() -> None:
-    builder = AutoSqliteTable.Builder()
+    builder = AutoSqliteTable()
 
     with pytest.raises(ValueError, match=r"Cannot build sql table."):
         builder.build(with_a=DataclassFormatter(SqliteTableItem))
