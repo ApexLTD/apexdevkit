@@ -5,19 +5,19 @@ from typing import Any
 from pymssql import DatabaseError, OperationalError
 
 from apexdevkit.error import DoesNotExistError
-from apexdevkit.repository import Database, Repository
-from apexdevkit.repository.core import ContainsMixin, ItemT
+from apexdevkit.repository import Database, Entity, Repository
+from apexdevkit.repository.core import ContainsMixin
 from apexdevkit.repository.sql.connector import MsSqlConnector
 from apexdevkit.repository.sql.table import SqlTable
 
 
 @dataclass(frozen=True, kw_only=True)
-class MsSqlRepository(ContainsMixin, Repository[ItemT]):
-    table: SqlTable[ItemT]
+class MsSqlRepository[T: Entity](ContainsMixin, Repository[T]):
+    table: SqlTable[T]
 
     db: Database = field(default_factory=lambda: Database(connector=MsSqlConnector()))
 
-    def __iter__(self) -> Iterator[ItemT]:
+    def __iter__(self) -> Iterator[T]:
         for raw in self.db.execute(self.table.select_all()).fetch_all():
             yield self.table.load(raw)
 
@@ -35,7 +35,7 @@ class MsSqlRepository(ContainsMixin, Repository[ItemT]):
     def delete_all(self) -> None:
         self.db.execute(self.table.delete_all()).fetch_none()
 
-    def create(self, item: ItemT) -> ItemT:
+    def create(self, item: T) -> T:
         try:
             return self.table.load(self.db.execute(self.table.insert(item)).fetch_one())
         except DatabaseError as e:
@@ -44,7 +44,7 @@ class MsSqlRepository(ContainsMixin, Repository[ItemT]):
 
             raise UnknownError(MssqlException(e).message) from e
 
-    def read(self, item_id: str) -> ItemT:
+    def read(self, item_id: str) -> T:
         try:
             raw = self.db.execute(self.table.select(item_id)).fetch_one()
         except OperationalError as e:
@@ -57,7 +57,7 @@ class MsSqlRepository(ContainsMixin, Repository[ItemT]):
 
         return self.table.load(raw)
 
-    def update(self, item: ItemT) -> None:
+    def update(self, item: T) -> None:
         self.db.execute(self.table.update(item)).fetch_none()
 
 
