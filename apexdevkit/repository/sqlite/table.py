@@ -7,14 +7,15 @@ from pypebbles import FluentDict
 
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
-from apexdevkit.repository.sql.statements import SqlFieldManager
-from apexdevkit.repository.sql.table import SqlTable
-from apexdevkit.repository.sql.target import SqlTarget
-
-from .placeholders import (
-    SqlitePlaceholder,
+from apexdevkit.repository.sql import (
+    SqlField,
+    SqlFieldManager,
+    SqlFieldSet,
+    SqlTable,
+    SqlTarget,
 )
+
+from .placeholders import SqlitePlaceholder
 from .template import SqliteTemplate
 
 if TYPE_CHECKING:

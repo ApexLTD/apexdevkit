@@ -2,12 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from apexdevkit.repository.sql.operations import SqlColumnSet
-from apexdevkit.repository.sql.template import SqlTemplate
-from apexdevkit.repository.sqlite.placeholders import (
-    SqliteKeyPlaceholder,
-    SqliteValuePlaceholder,
-)
+from apexdevkit.repository.sql import SqlColumnSet, SqlTemplate
+
+from .placeholders import SqliteKeyPlaceholder, SqliteValuePlaceholder
 
 
 @dataclass(frozen=True, kw_only=True)
