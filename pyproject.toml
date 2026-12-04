@@ -12,13 +12,13 @@ dynamic = [
 ]
 
 [tool.poetry.dependencies]
-fastapi = "0.165.0"
+fastapi = "*"
 opentelemetry-api = "1.45.2"    # Later versions does not work with FastAPI
-pydantic = "2.14.4"
+pydantic = "*"
 pymssql = "2.*"
-pypebbles = "0.5.2"
+pypebbles = "0.5.*"
 sentry-sdk = { extras = [ "fastapi" ], version = "*" }
-uvicorn = "0.54.0"
+uvicorn = "*"
 
 [tool.poetry.group.dev.dependencies]
 apexcodexpy = "0.8.*"
