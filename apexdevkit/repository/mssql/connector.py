@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 import pymssql
 from pypebbles.runtime import Environment
 
-from apexdevkit.repository.core.database import ConnectionContextManager
+from apexdevkit.repository.core import ConnectionContextManager
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager

@@ -7,7 +7,7 @@ from pymssql import DatabaseError, OperationalError
 from apexdevkit.error import DoesNotExistError
 from apexdevkit.repository import Database, Entity, Repository
 from apexdevkit.repository.core import ContainsMixin
-from apexdevkit.repository.sql.table import SqlTable
+from apexdevkit.repository.sql import SqlTable
 
 from .connector import MsSqlConnector
 

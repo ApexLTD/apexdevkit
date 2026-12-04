@@ -7,12 +7,16 @@ from pypebbles import FluentDict
 
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
-from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
-from apexdevkit.repository.sql.operations import SqlColumnSet
-from apexdevkit.repository.sql.statements import SqlFieldManager
-from apexdevkit.repository.sql.table import SqlTable, SqlTableWrapper
-from apexdevkit.repository.sql.target import SqlTarget
-from apexdevkit.repository.sql.template import SqlTemplate
+from apexdevkit.repository.sql import (
+    SqlColumnSet,
+    SqlField,
+    SqlFieldManager,
+    SqlFieldSet,
+    SqlTable,
+    SqlTableWrapper,
+    SqlTarget,
+    SqlTemplate,
+)
 
 from .placeholders import (
     MsSqlKeyPlaceholder,
