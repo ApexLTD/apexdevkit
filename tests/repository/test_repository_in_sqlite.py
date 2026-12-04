@@ -12,7 +12,7 @@ from apexdevkit.repository import (
     SqliteRepository,
 )
 from apexdevkit.repository.sql import SqlField
-from apexdevkit.repository.sql.sqlite import SqliteTableBuilder
+from apexdevkit.repository.sqlite import SqliteTableBuilder
 from tests.repository.data import AppleItem
 
 TABLE = f"{Path(__file__).stem}_ITEM"

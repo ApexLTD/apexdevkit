@@ -16,7 +16,8 @@ from .in_memory import (
     InMemoryRepository,
     KeyValueStore,
 )
-from .sql import MsSqlRepository, SqliteRepository
+from .sql import MsSqlRepository
+from .sqlite import SqliteRepository
 
 __all__ = [
     "BruteForceBatch",

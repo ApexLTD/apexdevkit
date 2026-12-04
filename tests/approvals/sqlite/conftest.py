@@ -4,7 +4,8 @@ import pytest
 
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Entity
-from apexdevkit.repository.sql import SqlField, SqliteTableBuilder, SqlTable
+from apexdevkit.repository.sql import SqlField, SqlTable
+from apexdevkit.repository.sqlite import SqliteTableBuilder
 
 
 @dataclass(frozen=True, kw_only=True)
