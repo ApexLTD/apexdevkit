@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 from apexdevkit.error import DoesNotExistError
 from apexdevkit.repository import Database, Entity, Repository
 from apexdevkit.repository.core import ContainsMixin
-from apexdevkit.repository.sql.connector import SqliteFileConnector
+
+from .connector import SqliteFileConnector
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
