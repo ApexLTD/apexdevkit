@@ -61,13 +61,9 @@ class AutoSqliteTable[T](SqlTable[T]):
         )
 
     def select_duplicate(self, item: T) -> DatabaseCommand:
-        raw = self.dump(item)
-
         return DatabaseCommand(
             value=self.templates.select_duplicate(),
-            payload=FluentDict(
-                {key: raw[key] for key in raw if key in self.fields.composites()}
-            ).merge(self.fields.as_payload()),
+            payload=self.dump(item).merge(self.fields.as_payload()),
         )
 
     def update(self, item: T) -> DatabaseCommand:
