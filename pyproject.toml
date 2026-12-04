@@ -107,6 +107,7 @@ exclude_also = [
     "@(abc\\.)?abstractmethod",
     "class .*\\bProtocol\\)",
     "if TYPE_CHECKING:",
+    "raise NotImplementedError",
 ]
 skip_covered = true
 skip_empty = true
