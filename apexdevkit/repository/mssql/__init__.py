@@ -1,11 +1,11 @@
 from .connector import MsSqlConnector
 from .repository import MsSqlRepository, UnknownError
-from .table import MsSqlTableBuilder, TableWithUser
+from .table import AutoMsSqlTable, TableWithUser
 
 __all__ = [
+    "AutoMsSqlTable",
     "MsSqlConnector",
     "MsSqlRepository",
-    "MsSqlTableBuilder",
     "TableWithUser",
     "UnknownError",
 ]

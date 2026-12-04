@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import pytest
 
 from apexdevkit.error import DoesNotExistError, ExistsError
@@ -23,6 +25,29 @@ def test_should_persist() -> None:
     repository.create(company)
 
     assert repository.read(company.id) == company
+
+
+def test_should_not_contain_unknown() -> None:
+    company = CompanyInMemoryItem.fake()
+
+    repository = InMemoryRepository[CompanyInMemoryItem]()
+
+    assert company not in repository
+
+
+def test_should_not_contain_non_entity() -> None:
+    repository = InMemoryRepository[CompanyInMemoryItem]()
+
+    assert uuid4() not in repository
+
+
+def test_should_contain_existing() -> None:
+    company = CompanyInMemoryItem.fake()
+    repository = InMemoryRepository[CompanyInMemoryItem]()
+
+    repository.create(company)
+
+    assert company in repository
 
 
 def test_should_read_by_custom_field() -> None:

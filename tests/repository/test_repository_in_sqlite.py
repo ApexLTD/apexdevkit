@@ -12,8 +12,9 @@ from apexdevkit.repository import (
     SqliteRepository,
 )
 from apexdevkit.repository.sql import SqlField
-from apexdevkit.repository.sql.sqlite import SqliteTableBuilder
-from tests.repository.data import AppleItem
+from apexdevkit.repository.sqlite import AutoSqliteTable
+
+from .data import AppleItem
 
 TABLE = f"{Path(__file__).stem}_ITEM"
 
@@ -39,7 +40,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[AppleItem]:
     return SqliteRepository(
         db=sqlite_db,
         table=(
-            SqliteTableBuilder[AppleItem]()
+            AutoSqliteTable()
             .with_name(TABLE)
             .with_a(SqlField("id").as_id())
             .and_a(SqlField("color"))

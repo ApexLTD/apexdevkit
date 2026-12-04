@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from apexdevkit.repository import Database
-from apexdevkit.repository.sql.sqlite import SqliteFileConnector
+from apexdevkit.repository.sqlite import SqliteFileConnector
 
 
 @pytest.fixture

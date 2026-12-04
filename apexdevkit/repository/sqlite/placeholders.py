@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from apexdevkit.repository.sql.placeholders import PlaceHolder, SqlPlaceHolder
+from apexdevkit.repository.sql import PlaceHolder, SqlPlaceHolder
 
 
 @dataclass(frozen=True)

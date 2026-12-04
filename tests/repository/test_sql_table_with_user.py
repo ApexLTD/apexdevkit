@@ -1,8 +1,8 @@
 import pytest
 
 from apexdevkit.repository.core import DatabaseCommand
+from apexdevkit.repository.mssql import TableWithUser
 from apexdevkit.repository.sql import SqlTable
-from apexdevkit.repository.sql.mssql import TableWithUser
 
 from .data import AppleItem
 
