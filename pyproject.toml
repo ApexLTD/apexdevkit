@@ -13,7 +13,7 @@ dynamic = [
 
 [tool.poetry.dependencies]
 fastapi = "*"
-opentelemetry-api = "1.45.2"  # FastAPI fails with later versions for now
+opentelemetry-api = "1.45.3"  # FastAPI fails with later versions for now
 pydantic = "*"
 pymssql = "2.*"
 pypebbles = "0.5.*"
