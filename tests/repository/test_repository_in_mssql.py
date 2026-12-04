@@ -6,8 +6,8 @@ from pymssql.exceptions import DatabaseError
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Database, MsSqlRepository
+from apexdevkit.repository.mssql import MsSqlTableBuilder, UnknownError
 from apexdevkit.repository.sql import SqlField
-from apexdevkit.repository.sql.mssql import MsSqlTableBuilder, UnknownError
 from tests.repository.data import AppleItem
 
 TABLE = (

@@ -3,8 +3,8 @@ from typing import Any
 import pytest
 
 from apexdevkit.formatter import NoFormatter
+from apexdevkit.repository.mssql.table import MsSqlTableBuilder
 from apexdevkit.repository.sql.field import NotNone, SqlField
-from apexdevkit.repository.sql.mssql.table import MsSqlTableBuilder
 
 
 def test_with_fields_accepts_single_identifier_field() -> None:
