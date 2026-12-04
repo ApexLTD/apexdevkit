@@ -12,12 +12,12 @@ dynamic = [
 ]
 
 [tool.poetry.dependencies]
-fastapi = "*"
-pydantic = "*"
+fastapi = "0.165.0"
+pydantic = "2.14.4"
 pymssql = "2.*"
-pypebbles = "0.5.*"
+pypebbles = "0.5.2"
 sentry-sdk = { extras = [ "fastapi" ], version = "*" }
-uvicorn = "*"
+uvicorn = "0.54.0"
 
 [tool.poetry.group.dev.dependencies]
 apexcodexpy = "0.8.*"

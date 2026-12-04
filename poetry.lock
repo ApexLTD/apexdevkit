@@ -2133,4 +2133,4 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4"
-content-hash = "8e6483879cb3d05bb66101a43b863e94a6dedc44b9b1cdc30ed976e931fe1eed"
+content-hash = "3517c6683b7ff37be837497d31f9840ffd8052146e4f3318cf2f9c7251cff18b"
