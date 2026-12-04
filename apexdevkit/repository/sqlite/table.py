@@ -8,17 +8,14 @@ from pypebbles import FluentDict
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql.field import SqlField, SqlFieldSet
-from apexdevkit.repository.sql.operations import SqlColumnSet
 from apexdevkit.repository.sql.statements import SqlFieldManager
 from apexdevkit.repository.sql.table import SqlTable
 from apexdevkit.repository.sql.target import SqlTarget
-from apexdevkit.repository.sql.template import SqlTemplate
 
 from .placeholders import (
-    SqliteKeyPlaceholder,
     SqlitePlaceholder,
-    SqliteValuePlaceholder,
 )
+from .template import SqliteTemplate
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -147,32 +144,4 @@ class AutoSqliteTable[T](SqlTable[T]):
             lambda _: ",".join(
                 [f"{key}<{raw[key]}>" for key in raw if key in self.fields.composites()]
             )
-        )
-
-
-@dataclass(frozen=True, kw_only=True)
-class SqliteTemplate(SqlTemplate):
-    def insert(self) -> str:
-        columns = SqlColumnSet(
-            operands=[
-                SqliteKeyPlaceholder().compile(f.name)
-                for f in self.fields
-                if f.include_in_insert
-            ]
-        )
-
-        placeholders = SqlColumnSet(
-            operands=[
-                SqliteValuePlaceholder().compile(f.name)
-                for f in self.fields
-                if f.include_in_insert
-            ]
-        )
-
-        return self.combine(
-            *self.target.insert(),
-            f"\n(\n{columns.vertical()}\n)",
-            f"VALUES (\n{placeholders.vertical()}\n)",
-            "RETURNING",
-            self.fields.columns.vertical(),
         )
