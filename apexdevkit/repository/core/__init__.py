@@ -7,7 +7,7 @@ from .database import (
     DatabaseCommand,
 )
 from .decorator import BruteForceBatch, NoRepository, RepositoryDecorator
-from .interface import Entity, ItemT, KeyFn, Repository
+from .interface import Entity, Repository
 from .mixin import ContainsMixin
 
 __all__ = [
@@ -20,8 +20,6 @@ __all__ = [
     "Database",
     "DatabaseCommand",
     "Entity",
-    "ItemT",
-    "KeyFn",
     "NoRepository",
     "Repository",
     "RepositoryDecorator",

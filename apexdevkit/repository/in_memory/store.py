@@ -9,41 +9,41 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
 
-class KeyValueStore[ItemT](Protocol):  # pragma: no cover
+class KeyValueStore[T](Protocol):
     def count(self) -> int:
         pass
 
-    def set(self, key: str, value: ItemT) -> None:
+    def set(self, key: str, value: T) -> None:
         pass
 
-    def get(self, key: str) -> ItemT:
+    def get(self, key: str) -> T:
         pass
 
     def drop(self, key: str) -> None:
         pass
 
-    def values(self) -> Iterable[ItemT]:
+    def values(self) -> Iterable[T]:
         pass
 
 
 @dataclass(frozen=True)
-class InMemoryByteStore[ItemT]:
-    formatter: Formatter[bytes, ItemT] = field(default_factory=PickleFormatter)
+class InMemoryByteStore[T]:
+    formatter: Formatter[bytes, T] = field(default_factory=PickleFormatter)
 
     items: dict[str, bytes] = field(default_factory=dict)
 
     def count(self) -> int:
         return len(self.items)
 
-    def set(self, key: str, value: ItemT) -> None:
+    def set(self, key: str, value: T) -> None:
         self.items[key] = self.formatter.dump(value)
 
-    def get(self, key: str) -> ItemT:
+    def get(self, key: str) -> T:
         return self.formatter.load(self.items[key])
 
     def drop(self, key: str) -> None:
         del self.items[key]
 
-    def values(self) -> Iterable[ItemT]:
+    def values(self) -> Iterable[T]:
         for raw in self.items.values():
             yield self.formatter.load(raw)

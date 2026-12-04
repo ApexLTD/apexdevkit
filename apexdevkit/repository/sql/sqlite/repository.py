@@ -2,26 +2,27 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from sqlite3 import IntegrityError
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from apexdevkit.error import DoesNotExistError
-from apexdevkit.repository import Database, Repository
-from apexdevkit.repository.core import ContainsMixin, ItemT
-from apexdevkit.repository.sql.connector import SqliteFileConnector
+from apexdevkit.repository import Database, Entity, Repository
+from apexdevkit.repository.core import ContainsMixin
+
+from .connector import SqliteFileConnector
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator
 
     from apexdevkit.repository.sql import SqlTable
 
 
 @dataclass(frozen=True, kw_only=True)
-class SqliteRepository(ContainsMixin, Repository[ItemT]):
-    table: SqlTable[ItemT]
+class SqliteRepository[T: Entity](ContainsMixin, Repository[T]):
+    table: SqlTable[T]
 
     db: Database = field(default_factory=lambda: Database(SqliteFileConnector()))
 
-    def __iter__(self) -> Iterator[ItemT]:
+    def __iter__(self) -> Iterator[T]:
         for raw in self.db.execute(self.table.select_all()).fetch_all():
             yield self.table.load(raw)
 
@@ -30,7 +31,7 @@ class SqliteRepository(ContainsMixin, Repository[ItemT]):
 
         return int(raw["n_items"])
 
-    def create(self, item: ItemT) -> ItemT:
+    def create(self, item: T) -> T:
         try:
             return self.table.load(self.db.execute(self.table.insert(item)).fetch_one())
         except IntegrityError:  # pragma: no cover
@@ -40,7 +41,7 @@ class SqliteRepository(ContainsMixin, Repository[ItemT]):
             self.table.exists(item).fire()
             return item
 
-    def read(self, item_id: str) -> ItemT:
+    def read(self, item_id: str) -> T:
         raw = self.db.execute(self.table.select(str(item_id))).fetch_one()
 
         if not raw:
@@ -48,7 +49,7 @@ class SqliteRepository(ContainsMixin, Repository[ItemT]):
 
         return self.table.load(raw)
 
-    def update(self, item: ItemT) -> None:
+    def update(self, item: T) -> None:
         self.db.execute(self.table.update(item)).fetch_none()
 
     def delete(self, item_id: str) -> None:
@@ -56,8 +57,3 @@ class SqliteRepository(ContainsMixin, Repository[ItemT]):
 
     def delete_all(self) -> None:
         self.db.execute(self.table.delete_all()).fetch_none()
-
-
-@dataclass
-class UnknownError(Exception):
-    raw: Mapping[str, Any]

@@ -1,12 +1,10 @@
 import inspect
 from collections.abc import Callable
-from typing import Any, TypeVar, cast
+from typing import Any, cast
 from warnings import warn
 
-F = TypeVar("F", bound=Callable[..., Any])
 
-
-def deprecated(warning: str) -> Callable[[F], F]:
+def deprecated[F: Callable[..., Any]](warning: str) -> Callable[[F], F]:
     """Marks a function, method, or class as deprecated.
 
     Do not use this annotation inside dataclass annotation.
