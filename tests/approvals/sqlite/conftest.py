@@ -22,7 +22,7 @@ def apple() -> Apple:
 
 
 TABLE = (
-    AutoSqliteTable.Builder[Apple]()
+    AutoSqliteTable.Builder()
     .with_name("test")
     .and_a(SqlField("id").as_id().composite())
     .and_a(SqlField("name").selectable())

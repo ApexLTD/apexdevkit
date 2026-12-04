@@ -40,7 +40,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[AppleItem]:
     return SqliteRepository(
         db=sqlite_db,
         table=(
-            AutoSqliteTable.Builder[AppleItem]()
+            AutoSqliteTable.Builder()
             .with_name(TABLE)
             .with_a(SqlField("id").as_id())
             .and_a(SqlField("color"))

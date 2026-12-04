@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class SqliteTableBuilder[T]:
+class SqliteTableBuilder:
     table: str = ""
 
     fields: SqlFieldSet = field(default_factory=SqlFieldSet)
@@ -54,7 +54,7 @@ class SqliteTableBuilder[T]:
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))
 
-    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
+    def build[T](self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
         return AutoSqliteTable(
             fields=self.fields,
             formatter=with_a,
@@ -77,7 +77,7 @@ class AutoSqliteTable[T](SqlTable[T]):
     templates: SqliteTemplate
     formatter: Formatter[Mapping[str, Any], T]
 
-    class Builder[BT](SqliteTableBuilder[BT]):
+    class Builder(SqliteTableBuilder):
         pass
 
     def dump(self, item: T) -> FluentDict[Any]:
