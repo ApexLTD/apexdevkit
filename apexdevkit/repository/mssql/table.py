@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class MsSqlTableBuilder[T]:
+class MsSqlTableBuilder:
     schema: str = ""
     table: str = ""
 
@@ -62,8 +62,8 @@ class MsSqlTableBuilder[T]:
     def with_custom_filters(self, filters: Iterable[str]) -> Self:
         return replace(self, custom_filters=list(filters))
 
-    def build(self, with_a: Formatter[Mapping[str, Any], T]) -> SqlTable[T]:
-        return AutoMsSqlTable[T](
+    def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> SqlTable[BT]:
+        return AutoMsSqlTable[BT](
             fields=self.fields,
             formatter=with_a,
             templates=MsSqlTemplates(

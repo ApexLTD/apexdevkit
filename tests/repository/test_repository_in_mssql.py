@@ -11,7 +11,7 @@ from apexdevkit.repository.sql import SqlField
 from tests.repository.data import AppleItem
 
 TABLE = (
-    MsSqlTableBuilder[AppleItem]()
+    MsSqlTableBuilder()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("id").as_id())
