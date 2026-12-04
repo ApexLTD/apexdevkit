@@ -8,21 +8,16 @@ from pypebbles import FluentDict
 from apexdevkit.error import ExistsError
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.sql import (
-    SqlColumnSet,
     SqlField,
     SqlFieldManager,
     SqlFieldSet,
     SqlTable,
     SqlTableWrapper,
     SqlTarget,
-    SqlTemplate,
 )
 
-from .placeholders import (
-    MsSqlKeyPlaceholder,
-    MsSqlPlaceholder,
-    MsSqlValuePlaceholder,
-)
+from .placeholders import MsSqlKeyPlaceholder, MsSqlPlaceholder
+from .template import MsSqlTemplates
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -151,55 +146,6 @@ class AutoMsSqlTable[T](SqlTable[T]):
         raw = self.formatter.dump(duplicate)
         return ExistsError(duplicate).with_duplicate(
             lambda _: f"{self.fields.id_field.name}<{raw[self.fields.id_field.name]}>"
-        )
-
-
-@dataclass(frozen=True, kw_only=True)
-class MsSqlTemplates(SqlTemplate):
-    def insert(self) -> str:
-        columns = SqlColumnSet(
-            operands=[
-                MsSqlKeyPlaceholder().compile(f.name)
-                for f in self.fields
-                if f.include_in_insert
-            ]
-        )
-
-        placeholders = SqlColumnSet(
-            operands=[
-                MsSqlValuePlaceholder().compile(f.name)
-                for f in self.fields
-                if f.include_in_insert
-            ]
-        )
-
-        try:
-            _ = self.fields.id_name
-            output = SqlColumnSet(
-                operands=[
-                    MsSqlKeyPlaceholder().with_alias().compile(f.name)
-                    for f in self.fields
-                ]
-            )
-            where_statement = self.combine(
-                f"FROM {self.target}",
-                self.fields.where().with_inserted_id(),
-            )
-        except ValueError:
-            output = SqlColumnSet(
-                operands=[
-                    MsSqlValuePlaceholder().with_alias().compile(f.name)
-                    for f in self.fields
-                ]
-            )
-            where_statement = ""
-
-        return self.combine(
-            *self.target.insert(),
-            f"\n(\n{columns.vertical()}\n)",
-            f"VALUES (\n{placeholders.vertical()}\n);",
-            f"SELECT\n{output.vertical()}",
-            where_statement,
         )
 
 
