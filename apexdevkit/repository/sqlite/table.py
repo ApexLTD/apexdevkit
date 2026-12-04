@@ -54,6 +54,12 @@ class AutoSqliteTable[T](SqlTable[T]):
             payload=self.dump_id(item_id).merge(self.fields.as_payload()),
         )
 
+    def select_all(self) -> DatabaseCommand:
+        return DatabaseCommand(
+            value=self.templates.select_all(),
+            payload=self.fields.as_payload(),
+        )
+
     def select_duplicate(self, item: T) -> DatabaseCommand:
         raw = self.dump(item)
 
@@ -62,12 +68,6 @@ class AutoSqliteTable[T](SqlTable[T]):
             payload=FluentDict(
                 {key: raw[key] for key in raw if key in self.fields.composites()}
             ).merge(self.fields.as_payload()),
-        )
-
-    def select_all(self) -> DatabaseCommand:
-        return DatabaseCommand(
-            value=self.templates.select_all(),
-            payload=self.fields.as_payload(),
         )
 
     def update(self, item: T) -> DatabaseCommand:
