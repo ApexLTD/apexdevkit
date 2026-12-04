@@ -12,7 +12,7 @@ from apexdevkit.repository.sql import SqlField
 from .data import AppleItem
 
 TABLE = (
-    AutoMsSqlTable.Builder()
+    AutoMsSqlTable()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("id").as_id())

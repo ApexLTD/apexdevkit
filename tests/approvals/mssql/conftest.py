@@ -35,7 +35,7 @@ _FORMATTER = AliasFormatter(
     ),
 )
 TABLE_WITHOUT_PARENT = (
-    AutoMsSqlTable.Builder()
+    AutoMsSqlTable()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id().order_by(descending=True))
@@ -48,7 +48,7 @@ TABLE_WITHOUT_PARENT = (
     .build(with_a=_FORMATTER)
 )
 TABLE_WITH_PARENT = (
-    AutoMsSqlTable.Builder()
+    AutoMsSqlTable()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id().order_by())
@@ -57,7 +57,7 @@ TABLE_WITH_PARENT = (
     .build(with_a=_FORMATTER)
 )
 TABLE_WITHOUT_USERNAME = (
-    AutoMsSqlTable.Builder()
+    AutoMsSqlTable()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id())
@@ -65,7 +65,7 @@ TABLE_WITHOUT_USERNAME = (
     .build(with_a=_FORMATTER)
 )
 TABLE_WITH_MULTIPLE_IDS = (
-    AutoMsSqlTable.Builder()
+    AutoMsSqlTable()
     .with_schema("test")
     .with_table("apples")
     .with_a(sql_field=SqlField("apid").as_id().order_by())

@@ -9,7 +9,6 @@ from apexdevkit.repository.sql import (
     SqlField,
     SqlFieldManager,
     SqlFieldSet,
-    SqlTable,
     SqlTableWrapper,
     SqlTarget,
 )
@@ -24,59 +23,57 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, kw_only=True)
-class AutoMsSqlTable[T](AutoSqlTable[T]):
-    @dataclass(frozen=True)
-    class Builder:
-        schema: str = ""
-        table: str = ""
+class AutoMsSqlTable:
+    schema: str = ""
+    table: str = ""
 
-        fields: SqlFieldSet = field(default_factory=SqlFieldSet)
-        custom_filters: list[str] = field(default_factory=list)
+    fields: SqlFieldSet = field(default_factory=SqlFieldSet)
+    custom_filters: list[str] = field(default_factory=list)
 
-        @property
-        def target(self) -> SqlTarget:
-            if not self.schema or not self.table:
-                raise ValueError("Cannot build sql table.")
+    @property
+    def target(self) -> SqlTarget:
+        if not self.schema or not self.table:
+            raise ValueError("Cannot build sql table.")
 
-            return SqlTarget(
-                ".".join(
-                    MsSqlKeyPlaceholder().compile(item)
-                    for item in [self.schema, self.table]
-                )
+        return SqlTarget(
+            ".".join(
+                MsSqlKeyPlaceholder().compile(item)
+                for item in [self.schema, self.table]
             )
+        )
 
-        def with_schema(self, value: str) -> Self:
-            return replace(self, schema=value)
+    def with_schema(self, value: str) -> Self:
+        return replace(self, schema=value)
 
-        def with_table(self, value: str) -> Self:
-            return replace(self, table=value)
+    def with_table(self, value: str) -> Self:
+        return replace(self, table=value)
 
-        def and_a(self, sql_field: SqlField) -> Self:
-            return self.with_a(sql_field=sql_field)
+    def and_a(self, sql_field: SqlField) -> Self:
+        return self.with_a(sql_field=sql_field)
 
-        def with_a(self, sql_field: SqlField) -> Self:
-            self.fields.add(sql_field)
+    def with_a(self, sql_field: SqlField) -> Self:
+        self.fields.add(sql_field)
 
-            return self
+        return self
 
-        def with_custom_filters(self, filters: Iterable[str]) -> Self:
-            return replace(self, custom_filters=list(filters))
+    def with_custom_filters(self, filters: Iterable[str]) -> Self:
+        return replace(self, custom_filters=list(filters))
 
-        def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> SqlTable[BT]:
-            return AutoMsSqlTable[BT](
-                fields=self.fields,
-                formatter=with_a,
-                templates=MsSqlTemplates(
-                    target=self.target,
-                    fields=(
-                        SqlFieldManager.Builder()
-                        .with_placeholder(MsSqlPlaceholder())
-                        .with_fields(self.fields)
-                        .with_custom_filters(list(self.custom_filters))
-                        .build()
-                    ),
+    def build[BT](self, with_a: Formatter[Mapping[str, Any], BT]) -> AutoSqlTable[BT]:
+        return AutoSqlTable[BT](
+            fields=self.fields,
+            formatter=with_a,
+            templates=MsSqlTemplates(
+                target=self.target,
+                fields=(
+                    SqlFieldManager.Builder()
+                    .with_placeholder(MsSqlPlaceholder())
+                    .with_fields(self.fields)
+                    .with_custom_filters(list(self.custom_filters))
+                    .build()
                 ),
-            )
+            ),
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
