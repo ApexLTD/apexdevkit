@@ -82,12 +82,12 @@ class Sentry:
 
     trace_sample_rate: str = Environment().inject(
         variable="SENTRY_TRACE_SAMPLE_RATE",
-        default="0.2",
+        default="0.1",
     )
 
     profile_sample_rate: str = Environment().inject(
         variable="SENTRY_PROFILE_SAMPLE_RATE",
-        default="0.2",
+        default="0.1",
     )
 
     def setup(self) -> None:
@@ -103,10 +103,7 @@ class Sentry:
         sentry_sdk.init(
             release=self.release,
             traces_sample_rate=float(self.trace_sample_rate),
-            profiles_sample_rate=float(self.profile_sample_rate),
-            _experiments={
-                "enable_logs": True,
-            },
+            profile_session_sample_rate=float(self.profile_sample_rate),
             before_send=before_send,
         )
 
