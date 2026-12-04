@@ -57,3 +57,6 @@ class SqlTemplate:
             *self.target.delete(),
             self.fields.where().without_id(),
         )
+
+    def insert(self) -> str:
+        raise NotImplementedError

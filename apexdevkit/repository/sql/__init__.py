@@ -1,3 +1,4 @@
+from .auto import AutoSqlTable
 from .field import NotNone, SqlField, SqlFieldSet
 from .operations import SqlColumnSet
 from .placeholders import AliasPlaceholder, PlaceHolder, SqlPlaceHolder
@@ -8,6 +9,7 @@ from .template import SqlTemplate
 
 __all__ = [
     "AliasPlaceholder",
+    "AutoSqlTable",
     "NotNone",
     "PlaceHolder",
     "SqlColumnSet",
