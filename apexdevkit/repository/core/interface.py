@@ -16,7 +16,7 @@ class Entity:
     idempotency_id: str | None = field(default=None)
 
 
-class Repository[T: Entity](Collection[T], Protocol):  # pragma: no cover
+class Repository[T: Entity](Collection[T], Protocol):
     def create(self, item: T) -> T:
         pass
 
@@ -30,7 +30,7 @@ class Repository[T: Entity](Collection[T], Protocol):  # pragma: no cover
         pass
 
 
-class BatchRepository[T: Entity](Repository[T], Protocol):  # pragma: no cover
+class BatchRepository[T: Entity](Repository[T], Protocol):
     def load(self, source: Iterable[T]) -> Iterable[T]:
         pass
 
