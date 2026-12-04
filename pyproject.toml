@@ -13,12 +13,12 @@ dynamic = [
 
 [tool.poetry.dependencies]
 fastapi = "0.165.0"
+opentelemetry-api = "1.45.2"    # Later versions does not work with FastAPI
 pydantic = "2.14.4"
 pymssql = "2.*"
 pypebbles = "0.5.2"
 sentry-sdk = { extras = [ "fastapi" ], version = "*" }
 uvicorn = "0.54.0"
-opentelemetry-api = "1.45.2"
 
 [tool.poetry.group.dev.dependencies]
 apexcodexpy = "0.8.*"
@@ -79,6 +79,9 @@ ignore = [
 extend_exclude = [
     "migrations",
 ]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = [ "opentelemetry-api" ]
 
 [tool.mypy]
 exclude = [
