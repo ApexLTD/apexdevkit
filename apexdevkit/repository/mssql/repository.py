@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-from typing import Any
 
 from pymssql import DatabaseError, OperationalError
 
@@ -17,10 +16,7 @@ class MsSqlRepository[T: Entity](SqlRepository[T]):
     def __len__(self) -> int:
         raw = self.db.execute(self.table.count_all()).fetch_one()
 
-        try:
-            return int(raw["n_items"])
-        except KeyError as e:
-            raise UnknownError(raw) from e
+        return int(raw["n_items"])
 
     def delete(self, item_id: str) -> None:
         self.db.execute(self.table.delete(item_id)).fetch_none()
@@ -35,7 +31,7 @@ class MsSqlRepository[T: Entity](SqlRepository[T]):
             if MssqlException(e).is_duplication():
                 raise self.table.exists(item) from e
 
-            raise UnknownError(MssqlException(e).message) from e
+            raise
 
     def read(self, item_id: str) -> T:
         try:
@@ -65,8 +61,3 @@ class MssqlException:
 
     def is_duplication(self) -> bool:
         return self.code in [2627, 70003]
-
-
-@dataclass
-class UnknownError(Exception):
-    raw: Any

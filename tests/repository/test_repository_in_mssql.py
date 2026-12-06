@@ -6,7 +6,7 @@ from pymssql.exceptions import DatabaseError
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Database, MsSqlRepository
-from apexdevkit.repository.mssql import AutoMsSqlTable, UnknownError
+from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField
 
 from .data import AppleItem
@@ -55,16 +55,6 @@ def test_should_count_all() -> None:
     db.execute.assert_called_once_with(TABLE.count_all())
     executor.fetch_one.assert_called_once()
     assert result == 1
-
-
-def test_should_not_count_all() -> None:
-    db = MagicMock(spec=Database)
-    executor = MagicMock()
-    db.execute.return_value = executor
-
-    executor.fetch_one.return_value = {}
-    with pytest.raises(UnknownError):
-        len(MsSqlRepository[AppleItem](db=db, table=TABLE))
 
 
 def test_should_delete(apple: AppleItem) -> None:
@@ -124,7 +114,7 @@ def test_should_not_create(apple: AppleItem) -> None:
 
     db.execute.side_effect = DatabaseError(0, b"error")
 
-    with pytest.raises(UnknownError):
+    with pytest.raises(DatabaseError):
         MsSqlRepository[AppleItem](db=db, table=TABLE).create(apple)
 
 
