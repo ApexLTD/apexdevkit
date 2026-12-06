@@ -1,26 +1,18 @@
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
 from pymssql import DatabaseError, OperationalError
 
 from apexdevkit.error import DoesNotExistError
-from apexdevkit.repository import Database, Entity, Repository
-from apexdevkit.repository.core import ContainsMixin
-from apexdevkit.repository.sql import SqlTable
+from apexdevkit.repository import Database, Entity
+from apexdevkit.repository.sql import SqlRepository
 
 from .connector import MsSqlConnector
 
 
 @dataclass(frozen=True, kw_only=True)
-class MsSqlRepository[T: Entity](ContainsMixin, Repository[T]):
-    table: SqlTable[T]
-
+class MsSqlRepository[T: Entity](SqlRepository[T]):
     db: Database = field(default_factory=lambda: Database(connector=MsSqlConnector()))
-
-    def __iter__(self) -> Iterator[T]:
-        for raw in self.db.execute(self.table.select_all()).fetch_all():
-            yield self.table.load(raw)
 
     def __len__(self) -> int:
         raw = self.db.execute(self.table.count_all()).fetch_one()
