@@ -683,14 +683,14 @@ tzdata = ["tzdata"]
 
 [[package]]
 name = "fastapi"
-version = "0.165.1"
+version = "0.165.2"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "fastapi-0.165.1-py3-none-any.whl", hash = "sha256:67064692e45839910709f7d39e1ebaafcc7af022e3b2e1d3a80eea6baceb3c8b"},
-    {file = "fastapi-0.165.1.tar.gz", hash = "sha256:d8c10e536963d61a40379cc9e7e3dc677b4be27061aa4c8b5332dea7ec30c4a8"},
+    {file = "fastapi-0.165.2-py3-none-any.whl", hash = "sha256:152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1"},
+    {file = "fastapi-0.165.2.tar.gz", hash = "sha256:ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16"},
 ]
 
 [package.dependencies]
@@ -1094,14 +1094,14 @@ files = [
 
 [[package]]
 name = "opentelemetry-api"
-version = "1.45.2"
+version = "1.46.1"
 description = "OpenTelemetry Python API"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "opentelemetry_api-1.45.2-py3-none-any.whl", hash = "sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34"},
-    {file = "opentelemetry_api-1.45.2.tar.gz", hash = "sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4"},
+    {file = "opentelemetry_api-1.46.1-py3-none-any.whl", hash = "sha256:d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5"},
+    {file = "opentelemetry_api-1.46.1.tar.gz", hash = "sha256:070965952c8c5c5fe4784b19c1a413aaa9d4f9e0651bc3cbac4aa8a74888acd9"},
 ]
 
 [package.dependencies]
@@ -1390,85 +1390,85 @@ crypto = ["cryptography (>=3.4.0)"]
 
 [[package]]
 name = "pymssql"
-version = "2.4.6"
+version = "2.4.7"
 description = "DB-API interface to Microsoft SQL Server for Python. (new Cython-based version)"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "pymssql-2.4.6-cp310-cp310-macosx_15_0_arm64.whl", hash = "sha256:974cd21b03c394531beffc3be5f88af4cd5497d4302d6e84295b07c4339192f7"},
-    {file = "pymssql-2.4.6-cp310-cp310-macosx_15_0_x86_64.whl", hash = "sha256:b8f8c4663534b7c3a99777d381c32c222ce988decb6fc150f72ccf4e9596196f"},
-    {file = "pymssql-2.4.6-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d6bc1101e8a22e4dfd22804ab7c8a8be94fa32edf7f5e3ff1a8e363241d4032a"},
-    {file = "pymssql-2.4.6-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3a19b7b033ce603d1d8d6987b7271532e201cc9b422234477feacb10a1d18cce"},
-    {file = "pymssql-2.4.6-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:b553e39b7965c60f36c42e5da7914fc25f5f635ce73cb838e99adc33502310ad"},
-    {file = "pymssql-2.4.6-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:1c697791206b56c87f3d8662c571554484191620e4c046904720816b8902c18e"},
-    {file = "pymssql-2.4.6-cp310-cp310-win_amd64.whl", hash = "sha256:65d0c22249b7a1aa2d227d2a93dcd0224ee6eeb195b54dac5e07249d50ce7092"},
-    {file = "pymssql-2.4.6-cp310-cp310-win_arm64.whl", hash = "sha256:a81b477bb849e056e6d6e72f83a2a2ed45816674343287691f2173929e9f269d"},
-    {file = "pymssql-2.4.6-cp311-cp311-macosx_15_0_arm64.whl", hash = "sha256:7e3c4c2b7052c65cfa619491ac870828e0efa6eead1a086cd36f043da25e3634"},
-    {file = "pymssql-2.4.6-cp311-cp311-macosx_15_0_x86_64.whl", hash = "sha256:a739b6087ccb10a3580f5eb464410437f9962acd635d0e45df65b80ef08ece9d"},
-    {file = "pymssql-2.4.6-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2ea0bdfa45b7acd57c15c4184435f7595810ec01190557277c210eb1c8dfd69a"},
-    {file = "pymssql-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3369b93e35d99cbdb428dd6a237b407abe825c889a7d983494e778c906d474b8"},
-    {file = "pymssql-2.4.6-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:9f7e052230137112b92b5b37282c5ad7caa9cef7af286c5db3876cb4539d4454"},
-    {file = "pymssql-2.4.6-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:a0109c9be7ef18adb27252b72227b420f3cef03db4d492417be156bfced38080"},
-    {file = "pymssql-2.4.6-cp311-cp311-win_amd64.whl", hash = "sha256:76fccef34fced00b5b9bbe5e30bc6735f13add5a490f10228c2da804a62b7455"},
-    {file = "pymssql-2.4.6-cp311-cp311-win_arm64.whl", hash = "sha256:b2463bd5840977eaa18a1fd4f353defbe7cb5b6026ac497aac30d5506565fa57"},
-    {file = "pymssql-2.4.6-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:c5d8ccef171b335e6ed3da4689f113a5cdbcce738ea5f1870cc7c71f763a0f8d"},
-    {file = "pymssql-2.4.6-cp312-cp312-macosx_15_0_x86_64.whl", hash = "sha256:ed10c66ed9c1ec2964480c0ab2daeb4f6b6a6ee261a0e42abe45a74465cdad67"},
-    {file = "pymssql-2.4.6-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d6ea24c9983543db3dd33c5806ce0425d741a3e2104090e8962c9901803ef653"},
-    {file = "pymssql-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:dd1e5a1af9508033ef14bb8d074cfbf6cf2a4e04aab09207e63c9d4b37e3c485"},
-    {file = "pymssql-2.4.6-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:e31e9a10196b39d9b0645009b122dc1e18458b84e93e3789febd9f3720e11054"},
-    {file = "pymssql-2.4.6-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:afee0c02cf275cda2b7498e1019a938a00e8765b08cec71634a1fd45757b900e"},
-    {file = "pymssql-2.4.6-cp312-cp312-win_amd64.whl", hash = "sha256:f1b1d1a67a447e995f9588018170fe3c940f74dd8703b829edaf7dc332debd32"},
-    {file = "pymssql-2.4.6-cp312-cp312-win_arm64.whl", hash = "sha256:786eedbef791a9faf445a83020826254f7d12fcf2cd453328399867de1fa162a"},
-    {file = "pymssql-2.4.6-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:ce1b67bce86d0572f7be8e5e63520384128b3372d33f68995415aa46f08b7ef0"},
-    {file = "pymssql-2.4.6-cp313-cp313-macosx_15_0_x86_64.whl", hash = "sha256:58bc76bfa786042ed82ccb66f9032cfc3c28ebb99ce5c366b93b232577c2adb2"},
-    {file = "pymssql-2.4.6-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:aef754ebb8c08ddfde02e67f5af04a186bccd10351ab772de8cefa75df68dcbb"},
-    {file = "pymssql-2.4.6-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4bfb91d65576ac7a7df91c62d976357827dadd9894fd4ba62d78f8cc040a5540"},
-    {file = "pymssql-2.4.6-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:e2f8782c4320ffc28bd3abdb14b9bf968eea26f3ebfba1397023d9f3dec20549"},
-    {file = "pymssql-2.4.6-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:44bd7fdacba391c9938588c24f9190c083a04ce47fa21cb32531dad6dc303a00"},
-    {file = "pymssql-2.4.6-cp313-cp313-win_amd64.whl", hash = "sha256:e4ff7d8c1adbbace3591c021149ddb8fcd82697eb2cf75dfab627b8df846b06a"},
-    {file = "pymssql-2.4.6-cp313-cp313-win_arm64.whl", hash = "sha256:a9d66b0c6a4c0210c3e1b6c2054be71e0b85f2dc673eda27602fe6856a401c20"},
-    {file = "pymssql-2.4.6-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:7b33b31e1f0e141d98c38e2a7c028ce8d8edaab23418bbd8558240426f73fa35"},
-    {file = "pymssql-2.4.6-cp314-cp314-macosx_15_0_x86_64.whl", hash = "sha256:258332d757744772a467ea982a2c9cb79c27ab7d93e346ffb39c34a9c5044aba"},
-    {file = "pymssql-2.4.6-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:277c5a1262949a51a66bdfa62da86b2b81d11186ae4e7ecf7b1c627931262a48"},
-    {file = "pymssql-2.4.6-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9a195e7b84ecb9436e5f49e4ad26dd0dd2ed4775512e649762c29fb05ea13da3"},
-    {file = "pymssql-2.4.6-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:65d3e2ca8b6aa56cb45b216e7db420d43b7b8a7fa155eeffe3eccfbd61d86777"},
-    {file = "pymssql-2.4.6-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:7177bc90667a9d89bafbd9ccc44b5db20baea47f4b0737556b501aa489787f74"},
-    {file = "pymssql-2.4.6-cp314-cp314-win_amd64.whl", hash = "sha256:4a3b54b881edc5f051f17fd897a1617ec2572f194ab224007a17495c8d03f1ae"},
-    {file = "pymssql-2.4.6-cp314-cp314-win_arm64.whl", hash = "sha256:662d2044af8649df6357723dcf5e85a16a662ccb2669427f4a5cee5b18366193"},
-    {file = "pymssql-2.4.6-cp314-cp314t-macosx_15_0_arm64.whl", hash = "sha256:555c2804c85a4f93b07ddd77a545d920f7a194eefebd8860acdd83f1f9a7818f"},
-    {file = "pymssql-2.4.6-cp314-cp314t-macosx_15_0_x86_64.whl", hash = "sha256:5773c7994b54ba0e55fdac1cd4f8ff779d9fcf0fc664a4a28b7adec6980af98a"},
-    {file = "pymssql-2.4.6-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:335c906adaf0ebc9dc0583cddf818304f5b9efc183f3b342845b86ca8428358a"},
-    {file = "pymssql-2.4.6-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d5a07b13f200d5d94a489bbca5ba0af27de48e529e0a08447d339300d9c3ecde"},
-    {file = "pymssql-2.4.6-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:e18373991d65852f49a61141ed9c37d955bf9c923e7ff672f32696760d3c07fe"},
-    {file = "pymssql-2.4.6-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:2b9c16b49e60c5f24814331943013df9b10fd0e377266399b03c8238ea418c38"},
-    {file = "pymssql-2.4.6-cp314-cp314t-win_amd64.whl", hash = "sha256:5efc2c9d6ffe6e922140db513bf0094b6b10d6a04e259fd3b9203c5a032048d7"},
-    {file = "pymssql-2.4.6-cp314-cp314t-win_arm64.whl", hash = "sha256:29f8a8a1f02928262549c6bc9f35c58bb42197829bdc0fd3a107cc9a9906f727"},
-    {file = "pymssql-2.4.6-cp315-cp315-macosx_15_0_arm64.whl", hash = "sha256:10888784ef1d8b8ceeef48db3fd7624c45b5daf0053c1a8c9efac29ea322b65c"},
-    {file = "pymssql-2.4.6-cp315-cp315-macosx_15_0_x86_64.whl", hash = "sha256:6bd1bd6b15ebac0b990fb54241cb98c0c438f7d4c8d455a5d023789a3e4c2a58"},
-    {file = "pymssql-2.4.6-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a6688e398ff56713e4fa7e662b1e2d4706fe27338622c963cfb779d84753b228"},
-    {file = "pymssql-2.4.6-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:808cc5094153f326c96d1bf392baeee82cc98a24a65a556799be40645d81d473"},
-    {file = "pymssql-2.4.6-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:216f754182a223b37c284925b56cc4dd4b14f9b9249bd67dad0ae476e5c80c0d"},
-    {file = "pymssql-2.4.6-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:9424d018537bda58f28d57ecee955b3becc7617bbcce94108c4578a44093c4a1"},
-    {file = "pymssql-2.4.6-cp315-cp315-win_amd64.whl", hash = "sha256:ebceea523fa483a2a13db888f282d609e557c6766c8ed90519d044a1bce6cd56"},
-    {file = "pymssql-2.4.6-cp315-cp315-win_arm64.whl", hash = "sha256:1bf080fa58d5bda9b963fdce8d62bd76f234e8d45f716895ea51f794bb161284"},
-    {file = "pymssql-2.4.6-cp315-cp315t-macosx_15_0_arm64.whl", hash = "sha256:e5b1126ee2fa39816aec275868c9ef2fa2dcde04156c0e77629c33c782f7a37a"},
-    {file = "pymssql-2.4.6-cp315-cp315t-macosx_15_0_x86_64.whl", hash = "sha256:adc59a5c3ba6520ee52c6290c7c91797423ddfdf46336c1a470b209c9f97fa2e"},
-    {file = "pymssql-2.4.6-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7473ff8756717ae869e49ec7aba2156ee480ed91369109f69b27e06da80c4ff0"},
-    {file = "pymssql-2.4.6-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:465e9e3227e5f96f47cf30fa974ecf3371178e07caa5ed8ae9cc3302c4dd93bc"},
-    {file = "pymssql-2.4.6-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:d04cf86a39f3c49904a156a01650a2a62348585fb88134980cbd2a458b263dc2"},
-    {file = "pymssql-2.4.6-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:d8d34d384cd5a5dbb78084ed6473f9a4b0f9eb99b4291cb53cf2eb830156fcc5"},
-    {file = "pymssql-2.4.6-cp315-cp315t-win_amd64.whl", hash = "sha256:9b9d195f4deb772bb012d35d6b79e365d7209d23e68801bb8b64449948ae3614"},
-    {file = "pymssql-2.4.6-cp315-cp315t-win_arm64.whl", hash = "sha256:6e8cf9bffefd3a211c7dd555bd1a33c24ac2050b80a83e6a4e845b2c838444e0"},
-    {file = "pymssql-2.4.6-cp39-cp39-macosx_15_0_arm64.whl", hash = "sha256:e8dd160144477b0b4ed8dffeb6c83174700c7cc7e130fa8202b85526e963db3a"},
-    {file = "pymssql-2.4.6-cp39-cp39-macosx_15_0_x86_64.whl", hash = "sha256:0ca5a8df875a5530ea986b0b576a858f4a35500b33f02a2aebaae63afae63398"},
-    {file = "pymssql-2.4.6-cp39-cp39-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d4267b223953633de99b8c5e8689f2b414fb0f6f23f06247a8b601daa7faf596"},
-    {file = "pymssql-2.4.6-cp39-cp39-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:94c021510eb294b901db11a90bbf8f3f28a123b0d94a5a81d6f8d49b55a1b0b0"},
-    {file = "pymssql-2.4.6-cp39-cp39-musllinux_1_2_aarch64.whl", hash = "sha256:78c2434b86c3f4fd8bed4cb189c144b514232098aeadc436d0aea68a651df0d6"},
-    {file = "pymssql-2.4.6-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:1ac73f12c621d0017d433e76db9416c030e3557e9fde59cbb60098b2575a7fbe"},
-    {file = "pymssql-2.4.6-cp39-cp39-win_amd64.whl", hash = "sha256:f4be9118c6070b759d9f03a88352d1b662d8adec012e4e81fe8a620157a6e313"},
-    {file = "pymssql-2.4.6-cp39-cp39-win_arm64.whl", hash = "sha256:524066fc81b509abf5bffd8f53c4943e1ac5e34cb471ec5a83d71e9f4d09cb84"},
-    {file = "pymssql-2.4.6.tar.gz", hash = "sha256:2399f7dabcbacd56f10337f353a885a0954be611f6ec8da0e9a5d0f6f0311e0f"},
+    {file = "pymssql-2.4.7-cp310-cp310-macosx_15_0_arm64.whl", hash = "sha256:f6ff5729e1e8b19c53c5b1c4c4123dd6b2a5a051bbf18e3cf5ac6ef10e3affc8"},
+    {file = "pymssql-2.4.7-cp310-cp310-macosx_15_0_x86_64.whl", hash = "sha256:58439800cf627dc0dec47f4dac678089b440d6153e8b46897a62e79094af9fc7"},
+    {file = "pymssql-2.4.7-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:fa8385c1fad70503cddb216831cacfb63576453830634d852a53c18e6755cabd"},
+    {file = "pymssql-2.4.7-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d459a19db3ec3d7b0449e2d078b2b18f5f33fda6ead7fc0e557937ed38842cff"},
+    {file = "pymssql-2.4.7-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:5f0a2e3b2908782ab12a46e68b530907bf6fdea73671e7582a3a8934e00a37e4"},
+    {file = "pymssql-2.4.7-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:1520c375e565e83882dc66e22832ffd1ee3d468c19d9f1522deb5cd4e506d249"},
+    {file = "pymssql-2.4.7-cp310-cp310-win_amd64.whl", hash = "sha256:0b24dcbb9bd70d50e4b857f5e0ef77ae869ca7d279d5a17a82d49095b5563e0a"},
+    {file = "pymssql-2.4.7-cp310-cp310-win_arm64.whl", hash = "sha256:b728fca5e71d398762ad55954e3681643c3ad1fc8f2290f1d5141608c84c2b98"},
+    {file = "pymssql-2.4.7-cp311-cp311-macosx_15_0_arm64.whl", hash = "sha256:6507292a05e1f74b92131a84390808521bfb5d97935536ff10b025b8f32ce72a"},
+    {file = "pymssql-2.4.7-cp311-cp311-macosx_15_0_x86_64.whl", hash = "sha256:5b455cb3950b6d47f44d4e6eae939279be31b854951e3a8cc8caeb006257179d"},
+    {file = "pymssql-2.4.7-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9de6b63bb2b649f1665211c285ef5929312479c383f357a1afc4861a428e4083"},
+    {file = "pymssql-2.4.7-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:82e428a8337e1bc8ad22117a64f6d17bb79a63aec7abf50db2511153657fb169"},
+    {file = "pymssql-2.4.7-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:708340ebc36f395c0e26cd6b15ce608b6ed39e750e75404179429c1b2789818b"},
+    {file = "pymssql-2.4.7-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:ce8f704b406e9f6f694db318f5c45ff2d78a1fcb45915577388687ab869b8382"},
+    {file = "pymssql-2.4.7-cp311-cp311-win_amd64.whl", hash = "sha256:ff97540942a3db2586477b61400ffd15de42fa0885dd1e8bdfe906e7d9cd62d0"},
+    {file = "pymssql-2.4.7-cp311-cp311-win_arm64.whl", hash = "sha256:91711483b00167a3d6655c341cbc4783459ffb699cdf3fc17a3f4cd077f65ac1"},
+    {file = "pymssql-2.4.7-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:8ee372b3a1deacbe3c0a9c7cc37d867baf6d7bea1cf303b38776861dd6980bc9"},
+    {file = "pymssql-2.4.7-cp312-cp312-macosx_15_0_x86_64.whl", hash = "sha256:e0afdcac7cd9f377b103763ad6b815c1fded234f65128b61e8ab81a7c539980a"},
+    {file = "pymssql-2.4.7-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a52c7671991a291393e3aef1fbca09f9d38c3c9f53b63d9cbde3b94c2778354e"},
+    {file = "pymssql-2.4.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ef84816c5ed81742954542d912e981130d44196078674f438dd5dcf6d9152db7"},
+    {file = "pymssql-2.4.7-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:b6b0a0207b6f22ef00e23c19669057a84b3d21e3a289501e4e92158ce4681b43"},
+    {file = "pymssql-2.4.7-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:6812968d7608dad70d2605bfe2d6c85611f2466b5f6c4d0604b5150d1275252a"},
+    {file = "pymssql-2.4.7-cp312-cp312-win_amd64.whl", hash = "sha256:5d3fccc70ab794d4900a23182dee2783e46bf2349f710c334ff5e09a51df1709"},
+    {file = "pymssql-2.4.7-cp312-cp312-win_arm64.whl", hash = "sha256:bf20cde8c7138830bb709c51a126d9a3def3eb678426e4bb68bedcc06f0e02be"},
+    {file = "pymssql-2.4.7-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:30abb1ed8047fd0258e49921e8a2251e813d6b1796bea266425560d3d3eb5c6b"},
+    {file = "pymssql-2.4.7-cp313-cp313-macosx_15_0_x86_64.whl", hash = "sha256:3d3fd1a894432bd702efe06494db7288f541905e2fc0474504f63caf57ccf751"},
+    {file = "pymssql-2.4.7-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:eef56832eea8b1addf9604e8a66630c2e0a965f6f0fee527a7a9d310c7b902f9"},
+    {file = "pymssql-2.4.7-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6f4dadf54836d6469e9364c6f6df8865b49eb29e4c463a94064c921d5d76b634"},
+    {file = "pymssql-2.4.7-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:25b6aa81d3e449cc8ed4aabc2599f6674a1099b6839c22e55608469c025a3227"},
+    {file = "pymssql-2.4.7-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:6a46696a3ca19503f002e60e722aa31f119fb3faf943897e599e027c33df8704"},
+    {file = "pymssql-2.4.7-cp313-cp313-win_amd64.whl", hash = "sha256:930b9d910455c193be06acd57ae6d21ef229eaa10a194e0dfb1d2637b376c973"},
+    {file = "pymssql-2.4.7-cp313-cp313-win_arm64.whl", hash = "sha256:cef3eb154e24a2074590fe510294f5ffee1a4a66d29625f518a72705d02ba81f"},
+    {file = "pymssql-2.4.7-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:16337626860dfc49231454aa37974bb5a84adb21040d1a959daba498cc9acda1"},
+    {file = "pymssql-2.4.7-cp314-cp314-macosx_15_0_x86_64.whl", hash = "sha256:cb9900a80c2293cff518fe12d8a05a94fd9f495c3e336ab76b2ae3b2fd6f218e"},
+    {file = "pymssql-2.4.7-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e367c0438c6d59efd7ea3d67a58e7dc5a56f853e1669d9a12bf0cd6d73a944c7"},
+    {file = "pymssql-2.4.7-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0d2e473b14927f179b176d94c71e441d04aadb9c9251adaa5c8c3aa587565069"},
+    {file = "pymssql-2.4.7-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:f75e68a9e89b35511c41788862d7c2e12b90282648ba8988b05ad6a624547b09"},
+    {file = "pymssql-2.4.7-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:5bbf5804ee7505d10b02c9422becd9411e8dc1302a7f085e6819561de612d879"},
+    {file = "pymssql-2.4.7-cp314-cp314-win_amd64.whl", hash = "sha256:8f8f61dc343f8d415d827da66cef09d8d5970b9d89594b92fd19b56888280e55"},
+    {file = "pymssql-2.4.7-cp314-cp314-win_arm64.whl", hash = "sha256:792abec76473f9798b0525a698cfaf41ab8a95d4eabc874b8ac6abf526238f5e"},
+    {file = "pymssql-2.4.7-cp314-cp314t-macosx_15_0_arm64.whl", hash = "sha256:12b05bc0d5c8f0748aa4a0cbf5ca370ab585a00a40fe10105939cf7e076b42af"},
+    {file = "pymssql-2.4.7-cp314-cp314t-macosx_15_0_x86_64.whl", hash = "sha256:52ea8243699174f21fd6d5a5f347f9ad4eac387c66681f767445f275a2423428"},
+    {file = "pymssql-2.4.7-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bc28a65e244e81cfddef0d4ddfa692e2053b301d0b16c852b69ba8119f52c7c7"},
+    {file = "pymssql-2.4.7-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:601fe609aad624aa638fdf83aed1bb2154361a93dc349a95b0d7a48a720ed7eb"},
+    {file = "pymssql-2.4.7-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:d7a03fefddd3fb9a6a301ca2d1b8a7b36d00516be9d3928a0cd84e63e0ac8c6d"},
+    {file = "pymssql-2.4.7-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:3e175891134f9956bb568e39b5723ec4ec7884921f6d3048c5272b51365da47d"},
+    {file = "pymssql-2.4.7-cp314-cp314t-win_amd64.whl", hash = "sha256:6a5b7fffc41fd94ca92fa510e79aa253e2bbdec8fd4f1d9dc1d3dec373e150c4"},
+    {file = "pymssql-2.4.7-cp314-cp314t-win_arm64.whl", hash = "sha256:bc2543c72d53f43b59326eacb5703ab9954898d9c63fc004691c6fe630d2ae43"},
+    {file = "pymssql-2.4.7-cp315-cp315-macosx_15_0_arm64.whl", hash = "sha256:dd2dc9ed7238894bea463e2d27fae12b455d90dbdcea7cbd02bb0717a541cee4"},
+    {file = "pymssql-2.4.7-cp315-cp315-macosx_15_0_x86_64.whl", hash = "sha256:a506948b018056828f37f5c2b74ae427d96d21fedccf203046dcc0062ef4d3ef"},
+    {file = "pymssql-2.4.7-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5b13cd1873a967596e663a95012377ef4b615b139cca66d95c16f7073484540b"},
+    {file = "pymssql-2.4.7-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:71df8a8bcba7497f59aa093b1ebd0a77ff7739bcadebbc84557300fce1f46f90"},
+    {file = "pymssql-2.4.7-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:39673286e45e2bb644c535c7a62872efdc0d37e85281b7e016f3f9445d5e356f"},
+    {file = "pymssql-2.4.7-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:9fe45ffb26ad2d61c520584397d1844acbff6ccac113149fa072b9062c74c099"},
+    {file = "pymssql-2.4.7-cp315-cp315-win_amd64.whl", hash = "sha256:8aca95923eab64bb56fb9dd2376dca840bd83300ecdb3ff6ff4a30418733017c"},
+    {file = "pymssql-2.4.7-cp315-cp315-win_arm64.whl", hash = "sha256:b6998f5709f7fdbddc5361349214e285049dc49ac6a44cb51430ba4b4e85086d"},
+    {file = "pymssql-2.4.7-cp315-cp315t-macosx_15_0_arm64.whl", hash = "sha256:f1b83b5ff7a607af8ef93f7b50c2b92639a04c4fab67b3fe88878ee96bd3689a"},
+    {file = "pymssql-2.4.7-cp315-cp315t-macosx_15_0_x86_64.whl", hash = "sha256:069bd50806f125e69068c80794dd4d4f20aca5d5168a2b5bf5947e9334f68e81"},
+    {file = "pymssql-2.4.7-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:730d6d5168cfb8d3d436a4c57acada9c9032ba3154735abab3989ad506f10011"},
+    {file = "pymssql-2.4.7-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ba35c06a3f02e20e79197a1da7bf60c9146f52329bbc40a83298d948050e5d2f"},
+    {file = "pymssql-2.4.7-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:fdd9674c5ab8ced09fbc261241df0413b01b6cc177422d0467e20696ffca50e7"},
+    {file = "pymssql-2.4.7-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:e19cc73b3bfef2cf790c7a11ba71c155fdd6e3a7c8f29a6faabe2d04ee7a76d6"},
+    {file = "pymssql-2.4.7-cp315-cp315t-win_amd64.whl", hash = "sha256:59583c8beeb178083135ef8bf9960ce0606929f7d6098e33938f5ef50ce6de0b"},
+    {file = "pymssql-2.4.7-cp315-cp315t-win_arm64.whl", hash = "sha256:e33b7a02bd91126e22ae9ab49e19c40901e0ae261b8819638a62a0d2cd4c6d9a"},
+    {file = "pymssql-2.4.7-cp39-cp39-macosx_15_0_arm64.whl", hash = "sha256:6fc930679244379d80fe39c08a0f04a84b92d0fa16119c20f696a01e8d499382"},
+    {file = "pymssql-2.4.7-cp39-cp39-macosx_15_0_x86_64.whl", hash = "sha256:ddd9bc02d2e58659f042e09f07f3962ed9d50f07ab6babcba2d76f94f726c02f"},
+    {file = "pymssql-2.4.7-cp39-cp39-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e512d41cac7f80d2653abb5c0fbde18a1c2b10f35eb9a1945be4dd6e3d5ce33c"},
+    {file = "pymssql-2.4.7-cp39-cp39-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:23374c671201226665a54b0a17bf300fe8f6131d8caf38f4beb850776dc80b4b"},
+    {file = "pymssql-2.4.7-cp39-cp39-musllinux_1_2_aarch64.whl", hash = "sha256:bb95a054b543822445190044fbf9295897a54ee6f1d7149426d5743f35246f1c"},
+    {file = "pymssql-2.4.7-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:13e77132cc3f5e443305258fdf69f200fa355bc9e119a8ca8c1583dba5400e3a"},
+    {file = "pymssql-2.4.7-cp39-cp39-win_amd64.whl", hash = "sha256:3cf9f6cd1fd2173f057e45adb32f519802069bcb6f6c3c9491a502535e5d0e7b"},
+    {file = "pymssql-2.4.7-cp39-cp39-win_arm64.whl", hash = "sha256:7a4c06f549cedfa9b31384204ee4148219b6266ad4b166af6aa43be71399fb88"},
+    {file = "pymssql-2.4.7.tar.gz", hash = "sha256:f585f2fd2ed7c0797711928ef8d051591b760e796fec9c62f7ea5ed58cfb4871"},
 ]
 
 [[package]]
@@ -2074,4 +2074,4 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4"
-content-hash = "2d695f4dfe0e1d83f8fa5b49f582994cba3a553b82ae0d724a2436d5a6fe4863"
+content-hash = "cc1f1d7f79b17c00c2e1324b08928bad0724a99f3fae014935d1a2485c991c2b"
