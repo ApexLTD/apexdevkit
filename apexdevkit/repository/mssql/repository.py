@@ -13,12 +13,6 @@ from .connector import MsSqlConnector
 class MsSqlRepository[T: Entity](SqlRepository[T]):
     db: Database = field(default_factory=lambda: Database(connector=MsSqlConnector()))
 
-    def delete(self, item_id: str) -> None:
-        self.db.execute(self.table.delete(item_id)).fetch_none()
-
-    def delete_all(self) -> None:
-        self.db.execute(self.table.delete_all()).fetch_none()
-
     def create(self, item: T) -> T:
         try:
             return self.table.load(self.db.execute(self.table.insert(item)).fetch_one())
@@ -40,9 +34,6 @@ class MsSqlRepository[T: Entity](SqlRepository[T]):
             raise DoesNotExistError(item_id)
 
         return self.table.load(raw)
-
-    def update(self, item: T) -> None:
-        self.db.execute(self.table.update(item)).fetch_none()
 
 
 @dataclass

@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from sqlite3 import IntegrityError
 
@@ -31,12 +29,3 @@ class SqliteRepository[T: Entity](SqlRepository[T]):
             raise DoesNotExistError(item_id)
 
         return self.table.load(raw)
-
-    def update(self, item: T) -> None:
-        self.db.execute(self.table.update(item)).fetch_none()
-
-    def delete(self, item_id: str) -> None:
-        self.db.execute(self.table.delete(str(item_id))).fetch_none()
-
-    def delete_all(self) -> None:
-        self.db.execute(self.table.delete_all()).fetch_none()
