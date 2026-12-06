@@ -13,11 +13,6 @@ from .connector import MsSqlConnector
 class MsSqlRepository[T: Entity](SqlRepository[T]):
     db: Database = field(default_factory=lambda: Database(connector=MsSqlConnector()))
 
-    def __len__(self) -> int:
-        raw = self.db.execute(self.table.count_all()).fetch_one()
-
-        return int(raw["n_items"])
-
     def delete(self, item_id: str) -> None:
         self.db.execute(self.table.delete(item_id)).fetch_none()
 

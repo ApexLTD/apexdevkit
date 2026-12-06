@@ -14,11 +14,6 @@ from .connector import SqliteFileConnector
 class SqliteRepository[T: Entity](SqlRepository[T]):
     db: Database = field(default_factory=lambda: Database(SqliteFileConnector()))
 
-    def __len__(self) -> int:
-        raw = self.db.execute(self.table.count_all()).fetch_one()
-
-        return int(raw["n_items"])
-
     def create(self, item: T) -> T:
         try:
             return self.table.load(self.db.execute(self.table.insert(item)).fetch_one())
