@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, Self
 from uuid import uuid4
 
@@ -19,41 +20,17 @@ class SqlTableTester[T](ABC):
         self.probes.verify(using=approve)
 
     @property
-    def probes(self) -> ApprovalSuite:
+    def probes(self) -> ApprovalSuite[DatabaseCommand]:
         return (
-            ApprovalSuite()
-            .add(
-                name="count_all",
-                value=self.table().count_all(),
-            )
-            .add(
-                name="insert",
-                value=self.table().insert(self.item()),
-            )
-            .add(
-                name="select",
-                value=self.table().select(self.item_id),
-            )
-            .add(
-                name="select_all",
-                value=self.table().select_all(),
-            )
-            .add(
-                name="update",
-                value=self.table().update(self.item()),
-            )
-            .add(
-                name="delete",
-                value=self.table().delete(self.item_id),
-            )
-            .add(
-                name="delete_all",
-                value=self.table().delete_all(),
-            )
-            .add(
-                name="select_duplicate",
-                value=self.table().select_duplicate(self.item()),
-            )
+            ApprovalSuite[DatabaseCommand]()
+            .count_all(self.table().count_all())
+            .insert(self.table().insert(self.item()))
+            .select(self.table().select(self.item_id))
+            .select_all(self.table().select_all())
+            .update(self.table().update(self.item()))
+            .delete(self.table().delete(self.item_id))
+            .delete_all(self.table().delete_all())
+            .select_duplicate(self.table().select_duplicate(self.item()))
         )
 
     @abstractmethod
@@ -79,20 +56,28 @@ class ApprovalSubCase[T]:
 class ApprovalSuite[T]:
     items: list[ApprovalSubCase[T]] = field(default_factory=list)
 
+    def __getattr__(self, name: str) -> Callable[..., Self]:
+        if name not in ["add", "verify"]:
+            return partial(self.add, name)
+
+        return super().__getattribute__(name)
+
     def add(self, name: str, value: T) -> Self:
         self.items.append(ApprovalSubCase(name=name, value=value))
 
         return self
 
-    def verify(self, using: ApprovalCase) -> None:
+    def verify(self, using: ApprovalCase) -> Self:
         for item in self.items:
             case = using.sub_case(item.name)
 
             match item.value:
-                case DatabaseCommand():
-                    case.sql().compact(item.value.sql)
-                    case.json().mapping(item.value.payload)
-                case Mapping():
-                    case.json().mapping(item.value)
-                case _:
-                    case.plain().compact(item.value)
+                case DatabaseCommand(_, Mapping() as payload) as target:
+                    case.sql().compact(target.sql)
+                    case.json().mapping(payload)
+                case Mapping() as target:
+                    case.json().mapping(target)
+                case _ as target:
+                    case.plain().compact(str(target))
+
+        return self
