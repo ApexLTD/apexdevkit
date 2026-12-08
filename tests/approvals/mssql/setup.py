@@ -11,7 +11,6 @@ from apexdevkit.formatter import (
     Formatter,
 )
 from apexdevkit.repository import Entity
-from apexdevkit.repository.sql import SqlTable
 
 from .suite import SqlTableTests
 
@@ -36,7 +35,7 @@ class MsSqlTableTests(SqlTableTests[Apple]):
         )
 
     @pytest.fixture
-    def item(self) -> SqlTable[Apple]:
+    def item(self) -> Apple:
         return Apple(
             id="1",
             idempotency_id="some random uuid",

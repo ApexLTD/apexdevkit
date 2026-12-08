@@ -1,10 +1,11 @@
 import pytest
 from pytest_apex import ApprovalCase
 
+from apexdevkit.repository import Entity
 from apexdevkit.repository.sql import SqlTable
 
 
-class SqlTableTests[T]:
+class SqlTableTests[T: Entity]:
     @pytest.fixture
     def table(self) -> SqlTable[T]:
         raise NotImplementedError
