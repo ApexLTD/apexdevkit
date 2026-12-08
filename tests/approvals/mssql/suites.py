@@ -8,6 +8,10 @@ from apexdevkit.repository.sql import SqlTable
 
 class SqlTableTests[T]:
     @pytest.fixture
+    def config(self, request: pytest.FixtureRequest) -> tuple[SqlTable[Any], Any]:
+        raise NotImplementedError
+
+    @pytest.fixture
     def table(self, config: tuple[SqlTable[Any], Any]) -> SqlTable[T]:
         return config[0]
 
