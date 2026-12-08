@@ -17,6 +17,10 @@ class Apple(Entity):
 
 @pytest.fixture
 def apple() -> Apple:
+    return item()
+
+
+def item() -> Apple:
     return Apple(
         id="1",
         idempotency_id="some random uuid",
@@ -91,10 +95,10 @@ class TableWith:
 
 @pytest.fixture(
     params=[
-        TableWith.no_username(),
-        TableWith.parent(),
-        TableWith.no_parent(),
-        TableWith.multiple_ids(),
+        (TableWith.no_username(), item()),
+        (TableWith.parent(), item()),
+        (TableWith.no_parent(), item()),
+        (TableWith.multiple_ids(), item()),
     ],
     ids=[
         "no_username",
@@ -103,5 +107,5 @@ class TableWith:
         "with_multiple_ids",
     ],
 )
-def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
+def config(request: pytest.FixtureRequest) -> SqlTable[Apple]:
     return request.param
