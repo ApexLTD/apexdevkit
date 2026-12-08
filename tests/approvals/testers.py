@@ -13,19 +13,15 @@ class SqlTableTester[T]:
     def item(self) -> T:
         raise NotImplementedError
 
-    def test_count_sql(
+    def test_should_count(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
-        approve.sql().compact(table.count_all().sql)
+        command = table.count_all()
 
-    def test_count_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.json().mapping(table.count_all().payload)  # type: ignore[arg-type]
+        approve.sub_case("sql").sql().compact(command.sql)
+        approve.sub_case("payload").json().mapping(command.payload)  # type: ignore[arg-type]
 
     def test_insert_sql(
         self,
