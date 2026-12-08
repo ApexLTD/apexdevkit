@@ -86,14 +86,14 @@ class TableBuildingSqlTests[T]:
     def item(self, config: tuple[SqlTable[Any], Any]) -> T:
         return config[1]
 
-    def test_should_count(
+    def test_count_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.sql().compact(table.count_all().sql)
 
-    def test_should_insert(
+    def test_insert_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -101,7 +101,7 @@ class TableBuildingSqlTests[T]:
     ) -> None:
         approve.sql().compact(table.insert(item).sql)
 
-    def test_should_select(
+    def test_select_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -109,14 +109,14 @@ class TableBuildingSqlTests[T]:
     ) -> None:
         approve.sql().compact(table.select(item.id).sql)
 
-    def test_should_select_all(
+    def test_select_all_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.sql().compact(table.select_all().sql)
 
-    def test_should_update(
+    def test_update_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -124,7 +124,7 @@ class TableBuildingSqlTests[T]:
     ) -> None:
         approve.sql().compact(table.update(item).sql)
 
-    def test_should_delete(
+    def test_delete_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -132,14 +132,14 @@ class TableBuildingSqlTests[T]:
     ) -> None:
         approve.sql().compact(table.delete(item.id).sql)
 
-    def test_should_delete_all(
+    def test_delete_all_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.sql().compact(table.delete_all().sql)
 
-    def test_should_select_duplicate(
+    def test_select_duplicate_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
