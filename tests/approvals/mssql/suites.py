@@ -6,7 +6,7 @@ from pytest_apex import ApprovalCase
 from apexdevkit.repository.sql import SqlTable
 
 
-class TableBuildingPayloadTests[T]:
+class TableBuildingTests[T]:
     @pytest.fixture
     def table(self, config: tuple[SqlTable[Any], Any]) -> SqlTable[T]:
         return config[0]
@@ -75,16 +75,6 @@ class TableBuildingPayloadTests[T]:
         item: T,
     ) -> None:
         approve.json().mapping(table.select_duplicate(item).payload)  # type: ignore[arg-type]
-
-
-class TableBuildingSqlTests[T]:
-    @pytest.fixture
-    def table(self, config: tuple[SqlTable[Any], Any]) -> SqlTable[T]:
-        return config[0]
-
-    @pytest.fixture
-    def item(self, config: tuple[SqlTable[Any], Any]) -> T:
-        return config[1]
 
     def test_count_sql(
         self,
