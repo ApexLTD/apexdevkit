@@ -1,0 +1,11 @@
+from dataclasses import dataclass
+
+from apexdevkit.repository import Entity
+
+
+@dataclass(frozen=True, kw_only=True)
+class Apple(Entity):
+    name: str
+    count: int
+
+    parent: int | None = None
