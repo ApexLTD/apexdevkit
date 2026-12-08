@@ -12,7 +12,7 @@ from apexdevkit.formatter import (
 )
 from apexdevkit.repository import Entity
 
-from .suite import SqlTableTests
+from .suite import SqlTableTester
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -22,7 +22,7 @@ class Apple(Entity):
     parent: str | None = None
 
 
-class MsSqlTableTests(SqlTableTests[Apple]):
+class MsSqlTableTester(SqlTableTester[Apple]):
     def formatter(self) -> Formatter[Mapping[str, Any], Apple]:
         return AliasFormatter(
             DataclassFormatter(Apple),

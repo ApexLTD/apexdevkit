@@ -3,10 +3,10 @@ import pytest
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField, SqlTable
 
-from .setup import Apple, MsSqlTableTests
+from .setup import Apple, MsSqlTableTester
 
 
-class Test(MsSqlTableTests):
+class Test(MsSqlTableTester):
     @pytest.fixture
     def table(self) -> SqlTable[Apple]:
         return (

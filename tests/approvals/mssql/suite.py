@@ -5,7 +5,7 @@ from apexdevkit.repository import Entity
 from apexdevkit.repository.sql import SqlTable
 
 
-class SqlTableTests[T: Entity]:
+class SqlTableTester[T: Entity]:
     @pytest.fixture
     def table(self) -> SqlTable[T]:
         raise NotImplementedError
