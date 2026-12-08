@@ -49,6 +49,18 @@ class ApprovalSubCase[T]:
     name: str
     value: T
 
+    def verify(self, using: ApprovalCase) -> Self:
+        case = using.sub_case(self.name)
+
+        match self.value:
+            case DatabaseCommand(_, Mapping() as payload) as target:
+                case.sql().compact(target.sql)
+                case.json().mapping(payload)
+            case Mapping() as target:
+                case.json().mapping(target)
+            case _ as target:
+                case.plain().compact(str(target))
+
 
 @dataclass(frozen=True)
 class ApprovalSuite[T]:
@@ -67,15 +79,6 @@ class ApprovalSuite[T]:
 
     def verify(self, using: ApprovalCase) -> Self:
         for item in self.items:
-            case = using.sub_case(item.name)
-
-            match item.value:
-                case DatabaseCommand(_, Mapping() as payload) as target:
-                    case.sql().compact(target.sql)
-                    case.json().mapping(payload)
-                case Mapping() as target:
-                    case.json().mapping(target)
-                case _ as target:
-                    case.plain().compact(str(target))
+            item.verify(using)
 
         return self
