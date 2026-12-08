@@ -4,8 +4,6 @@ from pytest_apex import ApprovalCase
 
 from apexdevkit.repository.sql import SqlTable
 
-from .conftest import Apple
-
 
 def test_should_count(
     approve: ApprovalCase,
@@ -18,27 +16,25 @@ def test_should_count(
 
 def test_should_insert(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
-    apple: Apple,
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
-    table, _ = config
+    table, item = config
 
-    approve.sql().compact(table.insert(apple).sql)
+    approve.sql().compact(table.insert(item).sql)
 
 
 def test_should_select(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
-    apple: Apple,
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
-    table, _ = config
+    table, item = config
 
-    approve.sql().compact(table.select(apple.id).sql)
+    approve.sql().compact(table.select(item.id).sql)
 
 
 def test_should_select_all(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
     table, _ = config
 
@@ -47,27 +43,25 @@ def test_should_select_all(
 
 def test_should_update(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
-    apple: Apple,
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
-    table, _ = config
+    table, item = config
 
-    approve.sql().compact(table.update(apple).sql)
+    approve.sql().compact(table.update(item).sql)
 
 
 def test_should_delete(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
-    apple: Apple,
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
-    table, _ = config
+    table, item = config
 
-    approve.sql().compact(table.delete(apple.id).sql)
+    approve.sql().compact(table.delete(item.id).sql)
 
 
 def test_should_delete_all(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
     table, _ = config
 
@@ -76,9 +70,8 @@ def test_should_delete_all(
 
 def test_should_select_duplicate(
     approve: ApprovalCase,
-    config: tuple[SqlTable[Apple], Any],
-    apple: Apple,
+    config: tuple[SqlTable[Any], Any],
 ) -> None:
-    table, _ = config
+    table, item = config
 
-    approve.sql().compact(table.select_duplicate(apple).sql)
+    approve.sql().compact(table.select_duplicate(item).sql)
