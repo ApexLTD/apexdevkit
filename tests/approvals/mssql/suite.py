@@ -1,11 +1,10 @@
 import pytest
 from pytest_apex import ApprovalCase
 
-from apexdevkit.repository import Entity
 from apexdevkit.repository.sql import SqlTable
 
 
-class SqlTableTester[T: Entity]:
+class SqlTableTester[T]:
     @pytest.fixture
     def table(self) -> SqlTable[T]:
         raise NotImplementedError
@@ -50,6 +49,7 @@ class SqlTableTester[T: Entity]:
         table: SqlTable[T],
         item: T,
     ) -> None:
+        assert hasattr(item, "id")
         approve.sql().compact(table.select(item.id).sql)
 
     def test_select_payload(
@@ -58,6 +58,7 @@ class SqlTableTester[T: Entity]:
         table: SqlTable[T],
         item: T,
     ) -> None:
+        assert hasattr(item, "id")
         approve.json().mapping(table.select(item.id).payload)  # type: ignore[arg-type]
 
     def test_select_all_sql(
@@ -96,6 +97,7 @@ class SqlTableTester[T: Entity]:
         table: SqlTable[T],
         item: T,
     ) -> None:
+        assert hasattr(item, "id")
         approve.sql().compact(table.delete(item.id).sql)
 
     def test_delete_payload(
@@ -104,6 +106,7 @@ class SqlTableTester[T: Entity]:
         table: SqlTable[T],
         item: T,
     ) -> None:
+        assert hasattr(item, "id")
         approve.json().mapping(table.delete(item.id).payload)  # type: ignore[arg-type]
 
     def test_delete_all_sql(
