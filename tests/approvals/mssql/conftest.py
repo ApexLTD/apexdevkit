@@ -77,21 +77,17 @@ TABLE_WITH_MULTIPLE_IDS = (
 
 @pytest.fixture(
     params=[
+        TABLE_WITHOUT_USERNAME,
+        TABLE_WITH_PARENT,
+        TABLE_WITHOUT_PARENT,
+        TABLE_WITH_MULTIPLE_IDS,
+    ],
+    ids=[
         "no_username",
         "with_parent",
         "no_parent",
         "with_multiple_ids",
-    ]
+    ],
 )
 def table(request: pytest.FixtureRequest) -> SqlTable[Apple]:
-    match request.param:
-        case "no_username":
-            return TABLE_WITHOUT_USERNAME
-        case "with_parent":
-            return TABLE_WITH_PARENT
-        case "no_parent":
-            return TABLE_WITHOUT_PARENT
-        case "with_multiple_ids":
-            return TABLE_WITH_MULTIPLE_IDS
-        case _ as kind:
-            raise RuntimeError(f"Unknown table type: {kind}")
+    return request.param
