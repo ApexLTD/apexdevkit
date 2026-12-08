@@ -1,35 +1,40 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from functools import partial
-from typing import TYPE_CHECKING, Any, Self
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from pytest_apex import ApprovalCase
 
     from apexdevkit.repository.sql import SqlTable
 
 
 class SqlTableTester[T](ABC):
-    def test(self, approve: ApprovalCase) -> None:
-        self.suite().verify(using=approve)
+    def test_count_all(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().count_all())
 
-    def suite(self) -> ApprovalSuite:
-        return (
-            ApprovalSuite()
-            .count_all(self.table().count_all())
-            .insert(self.table().insert(self.item()))
-            .select(self.table().select(self.item_id()))
-            .select_all(self.table().select_all())
-            .update(self.table().update(self.item()))
-            .delete(self.table().delete(self.item_id()))
-            .delete_all(self.table().delete_all())
-            .select_duplicate(self.table().select_duplicate(self.item()))
-        )
+    def test_insert(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().insert(self.item()))
+
+    def test_select(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().select(self.item_id()))
+
+    def test_select_all(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().select_all())
+
+    def test_update(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().update(self.item()))
+
+    def test_delete(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().delete(self.item_id()))
+
+    def test_delete_all(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().delete_all())
+
+    def test_select_duplicate(self, approve: ApprovalCase) -> None:
+        _Verificator(using=approve).verify(self.table().select_duplicate(self.item()))
 
     @abstractmethod
     def table(self) -> SqlTable[T]:
@@ -44,44 +49,9 @@ class SqlTableTester[T](ABC):
 
 
 @dataclass(frozen=True)
-class ApprovalSubCase:
-    name: str
-    value: Any
+class _Verificator:
+    using: ApprovalCase
 
-    method: str = "db_command"
-
-    def verify(self, using: ApprovalCase) -> None:
-        case = using.sub_case(self.name)
-
-        match self.method:
-            case "db_command":
-                case.sql().compact(getattr(self.value, "sql", ""))
-                case.json().mapping(getattr(self.value, "payload", {}))
-            case "json":
-                case.json().mapping(self.value)
-            case "sql":
-                case.sql().compact(self.value)
-            case _ as target:
-                case.plain().compact(str(target))
-
-
-@dataclass(frozen=True)
-class ApprovalSuite:
-    items: list[ApprovalSubCase] = field(default_factory=list)
-
-    def __getattr__(self, name: str) -> Callable[..., Self]:
-        if name not in ["add", "verify"]:
-            return partial(self.add, name)
-
-        return super().__getattribute__(name)  # type: ignore[no-any-return]
-
-    def add(self, name: str, value: Any) -> Self:
-        self.items.append(ApprovalSubCase(name=name, value=value))
-
-        return self
-
-    def verify(self, using: ApprovalCase) -> Self:
-        for item in self.items:
-            item.verify(using)
-
-        return self
+    def verify(self, value: Any) -> None:
+        self.using.sql().compact(getattr(value, "sql", ""))
+        self.using.json().mapping(getattr(value, "payload", {}))
