@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING, Any, Self
@@ -10,6 +9,8 @@ from uuid import uuid4
 from apexdevkit.repository import DatabaseCommand
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from pytest_apex import ApprovalCase
 
     from apexdevkit.repository.sql import SqlTable
@@ -45,19 +46,23 @@ class SqlTableTester[T](ABC):
 
 
 @dataclass(frozen=True)
-class ApprovalSubCase[T]:
+class ApprovalSubCase:
     name: str
-    value: T
+    value: Any
+
+    method: str = "db_command"
 
     def verify(self, using: ApprovalCase) -> Self:
         case = using.sub_case(self.name)
 
-        match self.value:
-            case DatabaseCommand(_, Mapping() as payload) as target:
-                case.sql().compact(target.sql)
-                case.json().mapping(payload)
-            case Mapping() as target:
-                case.json().mapping(target)
+        match self.method:
+            case "db_command":
+                case.sql().compact(getattr(self.value, "sql", ""))
+                case.json().mapping(getattr(self.value, "payload", {}))
+            case "json":
+                case.json().mapping(self.value)
+            case "sql":
+                case.sql().compact(self.value)
             case _ as target:
                 case.plain().compact(str(target))
 
