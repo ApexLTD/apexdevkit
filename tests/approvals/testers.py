@@ -18,119 +18,104 @@ class SqlTableTester[T]:
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
+        # When
         command = table.count_all()
 
-        approve.sub_case("sql").sql().compact(command.sql)
-        approve.sub_case("payload").json().mapping(command.payload)  # type: ignore[arg-type]
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
 
-    def test_insert_sql(
+    def test_should_insert(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
         item: T,
     ) -> None:
-        approve.sql().compact(table.insert(item).sql)
+        # When
+        command = table.insert(item)
 
-    def test_insert_payload(
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
+
+    def test_should_select(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
         item: T,
     ) -> None:
-        approve.json().mapping(table.insert(item).payload)  # type: ignore[arg-type]
-
-    def test_select_sql(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
+        # Given
         assert hasattr(item, "id")
-        approve.sql().compact(table.select(item.id).sql)
 
-    def test_select_payload(
+        # When
+        command = table.select(item.id)
+
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
+
+    def test_should_select_all(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+    ) -> None:
+        # When
+        command = table.select_all()
+
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
+
+    def test_should_update(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
         item: T,
     ) -> None:
+        # When
+        command = table.update(item)
+
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
+
+    def test_should_delete(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+        item: T,
+    ) -> None:
+        # Given
         assert hasattr(item, "id")
-        approve.json().mapping(table.select(item.id).payload)  # type: ignore[arg-type]
 
-    def test_select_all_sql(
+        # When
+        command = table.delete(item.id)
+
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
+
+    def test_should_delete_all(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
-        approve.sql().compact(table.select_all().sql)
+        # When
+        command = table.delete_all()
 
-    def test_select_all_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.json().mapping(table.select_all().payload)  # type: ignore[arg-type]
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
 
-    def test_update_sql(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.sql().compact(table.update(item).sql)
-
-    def test_update_payload(
+    def test_should_select_duplicate(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
         item: T,
     ) -> None:
-        approve.json().mapping(table.update(item).payload)  # type: ignore[arg-type]
+        # When
+        command = table.select_duplicate(item)
 
-    def test_delete_sql(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        assert hasattr(item, "id")
-        approve.sql().compact(table.delete(item.id).sql)
-
-    def test_delete_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        assert hasattr(item, "id")
-        approve.json().mapping(table.delete(item.id).payload)  # type: ignore[arg-type]
-
-    def test_delete_all_sql(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.sql().compact(table.delete_all().sql)
-
-    def test_delete_all_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.json().mapping(table.delete_all().payload)  # type: ignore[arg-type]
-
-    def test_select_duplicate_sql(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.sql().compact(table.select_duplicate(item).sql)
-
-    def test_select_duplicate_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.json().mapping(table.select_duplicate(item).payload)  # type: ignore[arg-type]
+        # Then
+        approve.sql().compact(command.sql)
+        approve.json().mapping(command.payload)  # type: ignore[arg-type]
