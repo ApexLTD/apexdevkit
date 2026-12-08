@@ -11,8 +11,7 @@ from apexdevkit.formatter import (
     Formatter,
 )
 from apexdevkit.repository import Entity
-
-from .suite import SqlTableTester
+from tests.approvals.testers import SqlTableTester
 
 
 @dataclass(frozen=True, kw_only=True)
