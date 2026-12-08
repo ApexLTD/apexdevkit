@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from functools import partial
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Any, Self
 from uuid import uuid4
 
 from apexdevkit.repository import DatabaseCommand
@@ -19,7 +19,7 @@ class SqlTableTester[T](ABC):
     def test(self, approve: ApprovalCase) -> None:
         self.suite().verify(using=approve)
 
-    def suite(self) -> ApprovalSuite[DatabaseCommand]:
+    def suite(self) -> ApprovalSuite[Any]:
         return (
             ApprovalSuite[DatabaseCommand]()
             .count_all(self.table().count_all())
@@ -58,7 +58,7 @@ class ApprovalSuite[T]:
         if name not in ["add", "verify"]:
             return partial(self.add, name)
 
-        return super().__getattribute__(name)
+        return super().__getattribute__(name)  # type: ignore[no-any-return]
 
     def add(self, name: str, value: T) -> Self:
         self.items.append(ApprovalSubCase(name=name, value=value))
