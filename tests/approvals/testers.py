@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
@@ -26,58 +26,47 @@ class SqlTableProbe:
     table: SqlTable[Any]
     item: Any
 
+    @property
     def item_id(self) -> str:
         return getattr(self.item, "id", str(uuid4()))
 
-    def count_all(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.count_all())
-
-    def insert(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.insert(self.item))
-
-    def select(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.select(self.item_id()))
-
-    def select_all(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.select_all())
-
-    def update(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.update(self.item))
-
-    def delete(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.delete(self.item_id()))
-
-    def delete_all(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.delete_all())
-
-    def select_duplicate(self) -> Probe[DatabaseCommand]:
-        return Probe(self.table.select_duplicate(self.item))
+    def mapping(self) -> Mapping[str, Probe[DatabaseCommand]]:
+        return {
+            "count_all": Probe(self.table.count_all()),
+            "insert": Probe(self.table.insert(self.item)),
+            "select": Probe(self.table.select(self.item_id)),
+            "select_all": Probe(self.table.select_all()),
+            "update": Probe(self.table.update(self.item)),
+            "delete": Probe(self.table.delete(self.item_id)),
+            "delete_all": Probe(self.table.delete_all()),
+            "select_duplicate": Probe(self.table.select_duplicate(self.item)),
+        }
 
 
 class SqlTableTester[T](ABC):
     def test_should_count(self, verify: DBCommandVerifier) -> None:
-        self.probe.count_all().with_a(verify)
+        self.probe["count_all"].with_a(verify)
 
     def test_should_insert(self, verify: DBCommandVerifier) -> None:
-        self.probe.insert().with_a(verify)
+        self.probe["insert"].with_a(verify)
 
     def test_should_select(self, verify: DBCommandVerifier) -> None:
-        self.probe.select().with_a(verify)
+        self.probe["select"].with_a(verify)
 
     def test_should_select_all(self, verify: DBCommandVerifier) -> None:
-        self.probe.select_all().with_a(verify)
+        self.probe["select_all"].with_a(verify)
 
     def test_should_update(self, verify: DBCommandVerifier) -> None:
-        self.probe.update().with_a(verify)
+        self.probe["update"].with_a(verify)
 
     def test_should_delete(self, verify: DBCommandVerifier) -> None:
-        self.probe.delete().with_a(verify)
+        self.probe["delete"].with_a(verify)
 
     def test_should_delete_all(self, verify: DBCommandVerifier) -> None:
-        self.probe.delete_all().with_a(verify)
+        self.probe["delete_all"].with_a(verify)
 
     def test_should_select_duplicate(self, verify: DBCommandVerifier) -> None:
-        self.probe.select_duplicate().with_a(verify)
+        self.probe["select_duplicate"].with_a(verify)
 
     @pytest.fixture
     def verify(self, approve: ApprovalCase) -> DBCommandVerifier:
@@ -88,8 +77,8 @@ class SqlTableTester[T](ABC):
         return _
 
     @property
-    def probe(self) -> SqlTableProbe:
-        return SqlTableProbe(self.table(), self.item())
+    def probe(self) -> Mapping[str, Probe[DatabaseCommand]]:
+        return SqlTableProbe(self.table(), self.item()).mapping()
 
     @abstractmethod
     def table(self) -> SqlTable[T]:
