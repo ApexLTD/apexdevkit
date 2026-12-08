@@ -91,18 +91,51 @@ class TableWith:
         )
 
 
-class Test(SqlTableTests):
+class TestTableWithoutUsername(SqlTableTests):
     @pytest.fixture(
         params=[
             (TableWith.no_username(), item()),
-            (TableWith.parent(), item()),
-            (TableWith.no_parent(), item()),
-            (TableWith.multiple_ids(), item()),
         ],
         ids=[
             "no_username",
+        ],
+    )
+    def config(self, request: pytest.FixtureRequest) -> tuple[SqlTable[Any], Any]:
+        return request.param
+
+
+class TestTableWithParent(SqlTableTests):
+    @pytest.fixture(
+        params=[
+            (TableWith.parent(), item()),
+        ],
+        ids=[
             "with_parent",
+        ],
+    )
+    def config(self, request: pytest.FixtureRequest) -> tuple[SqlTable[Any], Any]:
+        return request.param
+
+
+class TestTableWithoutParent(SqlTableTests):
+    @pytest.fixture(
+        params=[
+            (TableWith.no_parent(), item()),
+        ],
+        ids=[
             "no_parent",
+        ],
+    )
+    def config(self, request: pytest.FixtureRequest) -> tuple[SqlTable[Any], Any]:
+        return request.param
+
+
+class TestTableWithMultipleIds(SqlTableTests):
+    @pytest.fixture(
+        params=[
+            (TableWith.multiple_ids(), item()),
+        ],
+        ids=[
             "with_multiple_ids",
         ],
     )
