@@ -6,7 +6,7 @@ from pytest_apex import ApprovalCase
 from apexdevkit.repository.sql import SqlTable
 
 
-class TableBuildingTests[T]:
+class SqlTableTests[T]:
     @pytest.fixture
     def table(self, config: tuple[SqlTable[Any], Any]) -> SqlTable[T]:
         return config[0]
@@ -15,73 +15,19 @@ class TableBuildingTests[T]:
     def item(self, config: tuple[SqlTable[Any], Any]) -> T:
         return config[1]
 
-    def test_count_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.json().mapping(table.count_all().payload)  # type: ignore[arg-type]
-
-    def test_insert_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.json().mapping(table.insert(item).payload)  # type: ignore[arg-type]
-
-    def test_select_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.json().mapping(table.select(item.id).payload)  # type: ignore[arg-type]
-
-    def test_select_all_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.json().mapping(table.select_all().payload)  # type: ignore[arg-type]
-
-    def test_update_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.json().mapping(table.update(item).payload)  # type: ignore[arg-type]
-
-    def test_delete_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.json().mapping(table.delete(item.id).payload)  # type: ignore[arg-type]
-
-    def test_delete_all_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-    ) -> None:
-        approve.json().mapping(table.delete_all().payload)  # type: ignore[arg-type]
-
-    def test_select_duplicate_payload(
-        self,
-        approve: ApprovalCase,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        approve.json().mapping(table.select_duplicate(item).payload)  # type: ignore[arg-type]
-
     def test_count_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.sql().compact(table.count_all().sql)
+
+    def test_count_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+    ) -> None:
+        approve.json().mapping(table.count_all().payload)  # type: ignore[arg-type]
 
     def test_insert_sql(
         self,
@@ -91,6 +37,14 @@ class TableBuildingTests[T]:
     ) -> None:
         approve.sql().compact(table.insert(item).sql)
 
+    def test_insert_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+        item: T,
+    ) -> None:
+        approve.json().mapping(table.insert(item).payload)  # type: ignore[arg-type]
+
     def test_select_sql(
         self,
         approve: ApprovalCase,
@@ -99,12 +53,27 @@ class TableBuildingTests[T]:
     ) -> None:
         approve.sql().compact(table.select(item.id).sql)
 
+    def test_select_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+        item: T,
+    ) -> None:
+        approve.json().mapping(table.select(item.id).payload)  # type: ignore[arg-type]
+
     def test_select_all_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.sql().compact(table.select_all().sql)
+
+    def test_select_all_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+    ) -> None:
+        approve.json().mapping(table.select_all().payload)  # type: ignore[arg-type]
 
     def test_update_sql(
         self,
@@ -114,6 +83,14 @@ class TableBuildingTests[T]:
     ) -> None:
         approve.sql().compact(table.update(item).sql)
 
+    def test_update_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+        item: T,
+    ) -> None:
+        approve.json().mapping(table.update(item).payload)  # type: ignore[arg-type]
+
     def test_delete_sql(
         self,
         approve: ApprovalCase,
@@ -122,12 +99,27 @@ class TableBuildingTests[T]:
     ) -> None:
         approve.sql().compact(table.delete(item.id).sql)
 
+    def test_delete_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+        item: T,
+    ) -> None:
+        approve.json().mapping(table.delete(item.id).payload)  # type: ignore[arg-type]
+
     def test_delete_all_sql(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.sql().compact(table.delete_all().sql)
+
+    def test_delete_all_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+    ) -> None:
+        approve.json().mapping(table.delete_all().payload)  # type: ignore[arg-type]
 
     def test_select_duplicate_sql(
         self,
@@ -136,3 +128,11 @@ class TableBuildingTests[T]:
         item: T,
     ) -> None:
         approve.sql().compact(table.select_duplicate(item).sql)
+
+    def test_select_duplicate_payload(
+        self,
+        approve: ApprovalCase,
+        table: SqlTable[T],
+        item: T,
+    ) -> None:
+        approve.json().mapping(table.select_duplicate(item).payload)  # type: ignore[arg-type]

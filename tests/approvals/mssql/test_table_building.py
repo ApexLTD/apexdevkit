@@ -1,5 +1,5 @@
-from .suites import TableBuildingTests
+from .suites import SqlTableTests
 
 
-class Test(TableBuildingTests):
+class Test(SqlTableTests):
     pass
