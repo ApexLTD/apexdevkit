@@ -15,14 +15,14 @@ class TableBuildingPayloadTests[T]:
     def item(self, config: tuple[SqlTable[Any], Any]) -> T:
         return config[1]
 
-    def test_should_count(
+    def test_count_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.json().mapping(table.count_all().payload)  # type: ignore[arg-type]
 
-    def test_should_insert(
+    def test_insert_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -30,7 +30,7 @@ class TableBuildingPayloadTests[T]:
     ) -> None:
         approve.json().mapping(table.insert(item).payload)  # type: ignore[arg-type]
 
-    def test_should_select(
+    def test_select_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -38,14 +38,14 @@ class TableBuildingPayloadTests[T]:
     ) -> None:
         approve.json().mapping(table.select(item.id).payload)  # type: ignore[arg-type]
 
-    def test_should_select_all(
+    def test_select_all_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.json().mapping(table.select_all().payload)  # type: ignore[arg-type]
 
-    def test_should_update(
+    def test_update_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -53,7 +53,7 @@ class TableBuildingPayloadTests[T]:
     ) -> None:
         approve.json().mapping(table.update(item).payload)  # type: ignore[arg-type]
 
-    def test_should_delete(
+    def test_delete_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
@@ -61,14 +61,14 @@ class TableBuildingPayloadTests[T]:
     ) -> None:
         approve.json().mapping(table.delete(item.id).payload)  # type: ignore[arg-type]
 
-    def test_should_delete_all(
+    def test_delete_all_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
     ) -> None:
         approve.json().mapping(table.delete_all().payload)  # type: ignore[arg-type]
 
-    def test_should_select_duplicate(
+    def test_select_duplicate_payload(
         self,
         approve: ApprovalCase,
         table: SqlTable[T],
