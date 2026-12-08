@@ -6,8 +6,6 @@ from functools import partial
 from typing import TYPE_CHECKING, Any, Self
 from uuid import uuid4
 
-from apexdevkit.repository import DatabaseCommand
-
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -20,9 +18,9 @@ class SqlTableTester[T](ABC):
     def test(self, approve: ApprovalCase) -> None:
         self.suite().verify(using=approve)
 
-    def suite(self) -> ApprovalSuite[Any]:
+    def suite(self) -> ApprovalSuite:
         return (
-            ApprovalSuite[DatabaseCommand]()
+            ApprovalSuite()
             .count_all(self.table().count_all())
             .insert(self.table().insert(self.item()))
             .select(self.table().select(self.item_id()))
@@ -52,7 +50,7 @@ class ApprovalSubCase:
 
     method: str = "db_command"
 
-    def verify(self, using: ApprovalCase) -> Self:
+    def verify(self, using: ApprovalCase) -> None:
         case = using.sub_case(self.name)
 
         match self.method:
@@ -68,8 +66,8 @@ class ApprovalSubCase:
 
 
 @dataclass(frozen=True)
-class ApprovalSuite[T]:
-    items: list[ApprovalSubCase[T]] = field(default_factory=list)
+class ApprovalSuite:
+    items: list[ApprovalSubCase] = field(default_factory=list)
 
     def __getattr__(self, name: str) -> Callable[..., Self]:
         if name not in ["add", "verify"]:
@@ -77,7 +75,7 @@ class ApprovalSuite[T]:
 
         return super().__getattribute__(name)  # type: ignore[no-any-return]
 
-    def add(self, name: str, value: T) -> Self:
+    def add(self, name: str, value: Any) -> Self:
         self.items.append(ApprovalSubCase(name=name, value=value))
 
         return self
