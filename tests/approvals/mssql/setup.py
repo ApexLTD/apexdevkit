@@ -1,9 +1,13 @@
 from dataclasses import dataclass
 
+import pytest
+
 from apexdevkit.formatter import AliasFormatter, AliasMapping, DataclassFormatter
 from apexdevkit.repository import Entity
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField, SqlTable
+
+from .suite import SqlTableTests
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -31,6 +35,12 @@ _FORMATTER = AliasFormatter(
         idempotency_id="uuid",
     ),
 )
+
+
+class MsSqlTableTests(SqlTableTests[Apple]):
+    @pytest.fixture
+    def item(self) -> SqlTable[Apple]:
+        return item()
 
 
 class TableWith:

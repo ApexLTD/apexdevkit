@@ -1,15 +1,11 @@
 import pytest
 
 from apexdevkit.repository.sql import SqlTable
-from tests.approvals.mssql.setup import Apple, TableWith, item
-from tests.approvals.mssql.suite import SqlTableTests
+
+from .setup import Apple, MsSqlTableTests, TableWith
 
 
-class Test(SqlTableTests[Apple]):
+class Test(MsSqlTableTests):
     @pytest.fixture
     def table(self) -> SqlTable[Apple]:
         return TableWith.no_username()
-
-    @pytest.fixture
-    def item(self) -> SqlTable[Apple]:
-        return item()
