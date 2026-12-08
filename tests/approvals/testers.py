@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 from uuid import uuid4
 
@@ -16,35 +17,15 @@ DBCommandVerifier = Callable[[DatabaseCommand], None]
 
 
 class SqlTableTester[T](ABC):
-    def test_should_count(self, verify: DBCommandVerifier) -> None:
-        self.probe["count_all"].with_a(verify)
-
-    def test_should_insert(self, verify: DBCommandVerifier) -> None:
-        self.probe["insert"].with_a(verify)
-
-    def test_should_select(self, verify: DBCommandVerifier) -> None:
-        self.probe["select"].with_a(verify)
-
-    def test_should_select_all(self, verify: DBCommandVerifier) -> None:
-        self.probe["select_all"].with_a(verify)
-
-    def test_should_update(self, verify: DBCommandVerifier) -> None:
-        self.probe["update"].with_a(verify)
-
-    def test_should_delete(self, verify: DBCommandVerifier) -> None:
-        self.probe["delete"].with_a(verify)
-
-    def test_should_delete_all(self, verify: DBCommandVerifier) -> None:
-        self.probe["delete_all"].with_a(verify)
-
-    def test_should_select_duplicate(self, verify: DBCommandVerifier) -> None:
-        self.probe["select_duplicate"].with_a(verify)
+    def test(self, verify: DBCommandVerifier) -> None:
+        for name, probe in self.probe.items():
+            probe.with_a(partial(verify, name))
 
     @pytest.fixture
     def verify(self, approve: ApprovalCase) -> DBCommandVerifier:
-        def _(command: DatabaseCommand) -> None:
-            approve.sql().compact(command.sql)
-            approve.json().mapping(command.payload)  # type: ignore[arg-type]
+        def _(name: str, command: DatabaseCommand) -> None:
+            approve.sub_case(name).sql().compact(command.sql)
+            approve.sub_case(name).json().mapping(command.payload)  # type: ignore[arg-type]
 
         return _
 
