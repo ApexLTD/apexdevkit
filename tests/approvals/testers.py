@@ -53,5 +53,8 @@ class _Verificator:
     using: ApprovalCase
 
     def verify(self, value: Any) -> None:
-        self.using.sql().compact(getattr(value, "sql", ""))
-        self.using.json().mapping(getattr(value, "payload", {}))
+        assert hasattr(value, "sql"), f"{value} has no sql attribute"
+        self.using.sql().compact(value.sql)
+
+        assert hasattr(value, "payload"), f"{value} has no payload attribute"
+        self.using.json().mapping(value.payload)
