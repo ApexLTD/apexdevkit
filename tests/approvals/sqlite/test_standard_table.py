@@ -1,5 +1,3 @@
-import pytest
-
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository.sql import SqlField, SqlTable
 from apexdevkit.repository.sqlite import AutoSqliteTable
@@ -9,7 +7,6 @@ from .setup import Apple
 
 
 class Test(SqlTableTester[Apple]):
-    @pytest.fixture
     def table(self) -> SqlTable[Apple]:
         return (
             AutoSqliteTable()
@@ -23,6 +20,5 @@ class Test(SqlTableTester[Apple]):
             .build(with_a=DataclassFormatter(Apple))
         )
 
-    @pytest.fixture
     def item(self) -> Apple:
         return Apple(id="42", name="item", count=1)

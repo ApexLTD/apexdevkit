@@ -1,8 +1,7 @@
+from abc import ABC
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
-
-import pytest
 
 from apexdevkit.formatter import (
     AliasFormatter,
@@ -21,7 +20,7 @@ class Apple(Entity):
     parent: str | None = None
 
 
-class MsSqlTableTester(SqlTableTester[Apple]):
+class MsSqlTableTester(SqlTableTester[Apple], ABC):
     def formatter(self) -> Formatter[Mapping[str, Any], Apple]:
         return AliasFormatter(
             DataclassFormatter(Apple),
@@ -33,7 +32,6 @@ class MsSqlTableTester(SqlTableTester[Apple]):
             ),
         )
 
-    @pytest.fixture
     def item(self) -> Apple:
         return Apple(
             id="1",

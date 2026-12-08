@@ -1,4 +1,6 @@
+from abc import ABC, abstractmethod
 from collections.abc import Callable
+from uuid import uuid4
 
 import pytest
 from pytest_apex import ApprovalCase
@@ -9,14 +11,30 @@ from apexdevkit.repository.sql import SqlTable
 DBCommandVerifier = Callable[[DatabaseCommand], None]
 
 
-class SqlTableTester[T]:
-    @pytest.fixture
-    def table(self) -> SqlTable[T]:
-        raise NotImplementedError
+class SqlTableTester[T](ABC):
+    def test_should_count(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().count_all())
 
-    @pytest.fixture
-    def item(self) -> T:
-        raise NotImplementedError
+    def test_should_insert(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().insert(self.item()))
+
+    def test_should_select(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().select(self.item_id()))
+
+    def test_should_select_all(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().select_all())
+
+    def test_should_update(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().update(self.item()))
+
+    def test_should_delete(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().delete(self.item_id()))
+
+    def test_should_delete_all(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().delete_all())
+
+    def test_should_select_duplicate(self, verify: DBCommandVerifier) -> None:
+        verify(self.table().select_duplicate(self.item()))
 
     @pytest.fixture
     def verify(self, approve: ApprovalCase) -> DBCommandVerifier:
@@ -26,65 +44,13 @@ class SqlTableTester[T]:
 
         return _
 
-    def test_should_count(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-    ) -> None:
-        verify(table.count_all())
+    @abstractmethod
+    def table(self) -> SqlTable[T]:
+        raise NotImplementedError
 
-    def test_should_insert(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        verify(table.insert(item))
+    def item_id(self) -> str:
+        return getattr(self.item(), "id", str(uuid4()))
 
-    def test_should_select(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        assert hasattr(item, "id")
-        verify(table.select(item.id))
-
-    def test_should_select_all(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-    ) -> None:
-        verify(table.select_all())
-
-    def test_should_update(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        verify(table.update(item))
-
-    def test_should_delete(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        assert hasattr(item, "id")
-        verify(table.delete(item.id))
-
-    def test_should_delete_all(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-    ) -> None:
-        verify(table.delete_all())
-
-    def test_should_select_duplicate(
-        self,
-        verify: DBCommandVerifier,
-        table: SqlTable[T],
-        item: T,
-    ) -> None:
-        verify(table.select_duplicate(item))
+    @abstractmethod
+    def item(self) -> T:
+        raise NotImplementedError
