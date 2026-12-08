@@ -17,18 +17,17 @@ if TYPE_CHECKING:
 
 class SqlTableTester[T](ABC):
     def test(self, approve: ApprovalCase) -> None:
-        self.probes.verify(using=approve)
+        self.suite().verify(using=approve)
 
-    @property
-    def probes(self) -> ApprovalSuite[DatabaseCommand]:
+    def suite(self) -> ApprovalSuite[DatabaseCommand]:
         return (
             ApprovalSuite[DatabaseCommand]()
             .count_all(self.table().count_all())
             .insert(self.table().insert(self.item()))
-            .select(self.table().select(self.item_id))
+            .select(self.table().select(self.item_id()))
             .select_all(self.table().select_all())
             .update(self.table().update(self.item()))
-            .delete(self.table().delete(self.item_id))
+            .delete(self.table().delete(self.item_id()))
             .delete_all(self.table().delete_all())
             .select_duplicate(self.table().select_duplicate(self.item()))
         )
@@ -37,7 +36,6 @@ class SqlTableTester[T](ABC):
     def table(self) -> SqlTable[T]:
         raise NotImplementedError
 
-    @property
     def item_id(self) -> str:
         return getattr(self.item(), "id", str(uuid4()))
 
