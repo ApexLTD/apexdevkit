@@ -34,53 +34,67 @@ _FORMATTER = AliasFormatter(
         idempotency_id="uuid",
     ),
 )
-TABLE_WITHOUT_PARENT = (
-    AutoMsSqlTable()
-    .with_schema("test")
-    .with_table("apples")
-    .with_a(sql_field=SqlField("apid").as_id().order_by(descending=True))
-    .and_a(sql_field=SqlField("clr"))
-    .and_a(sql_field=SqlField("pid"))
-    .and_a(sql_field=SqlField("kingdom").fixed(value="fruits"))
-    .and_a(sql_field=SqlField("manager").fixed(value=None).filter(values=[5, 4]))
-    .and_a(sql_field=SqlField("created_at").derive_on_insert().read_only())
-    .with_custom_filters(["pid > 5"])
-    .build(with_a=_FORMATTER)
-)
-TABLE_WITH_PARENT = (
-    AutoMsSqlTable()
-    .with_schema("test")
-    .with_table("apples")
-    .with_a(sql_field=SqlField("apid").as_id().order_by())
-    .with_a(sql_field=SqlField("clr"))
-    .with_a(sql_field=SqlField("pid").parent("test"))
-    .build(with_a=_FORMATTER)
-)
-TABLE_WITHOUT_USERNAME = (
-    AutoMsSqlTable()
-    .with_schema("test")
-    .with_table("apples")
-    .with_a(sql_field=SqlField("apid").as_id())
-    .with_a(sql_field=SqlField("clr"))
-    .build(with_a=_FORMATTER)
-)
-TABLE_WITH_MULTIPLE_IDS = (
-    AutoMsSqlTable()
-    .with_schema("test")
-    .with_table("apples")
-    .with_a(sql_field=SqlField("apid").as_id().order_by())
-    .with_a(sql_field=SqlField("uuid").selectable())
-    .with_a(sql_field=SqlField("clr"))
-    .build(with_a=_FORMATTER)
-)
+
+
+class TableWith:
+    @staticmethod
+    def no_username() -> SqlTable[Apple]:
+        return (
+            AutoMsSqlTable()
+            .with_schema("test")
+            .with_table("apples")
+            .and_a(SqlField("apid").as_id())
+            .and_a(SqlField("clr"))
+            .build(with_a=_FORMATTER)
+        )
+
+    @staticmethod
+    def parent():
+        return (
+            AutoMsSqlTable()
+            .with_schema("test")
+            .with_table("apples")
+            .and_a(SqlField("apid").as_id().order_by())
+            .and_a(SqlField("clr"))
+            .and_a(SqlField("pid").parent("test"))
+            .build(with_a=_FORMATTER)
+        )
+
+    @staticmethod
+    def no_parent():
+        return (
+            AutoMsSqlTable()
+            .with_schema("test")
+            .with_table("apples")
+            .and_a(SqlField("apid").as_id().order_by(descending=True))
+            .and_a(SqlField("clr"))
+            .and_a(SqlField("pid"))
+            .and_a(SqlField("kingdom").fixed(value="fruits"))
+            .and_a(SqlField("manager").fixed(value=None).filter(values=[5, 4]))
+            .and_a(SqlField("created_at").derive_on_insert().read_only())
+            .with_custom_filters(["pid > 5"])
+            .build(with_a=_FORMATTER)
+        )
+
+    @staticmethod
+    def multiple_ids():
+        return (
+            AutoMsSqlTable()
+            .with_schema("test")
+            .with_table("apples")
+            .and_a(SqlField("apid").as_id().order_by())
+            .and_a(SqlField("uuid").selectable())
+            .and_a(SqlField("clr"))
+            .build(with_a=_FORMATTER)
+        )
 
 
 @pytest.fixture(
     params=[
-        TABLE_WITHOUT_USERNAME,
-        TABLE_WITH_PARENT,
-        TABLE_WITHOUT_PARENT,
-        TABLE_WITH_MULTIPLE_IDS,
+        TableWith.no_username(),
+        TableWith.parent(),
+        TableWith.no_parent(),
+        TableWith.multiple_ids(),
     ],
     ids=[
         "no_username",
