@@ -17,17 +17,16 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class VerifyDBCommand:
     case: ApprovalCase
-    sub_case: str
 
-    def __call__(self, command: DatabaseCommand) -> None:
-        self.case.sub_case(self.sub_case).sql().compact(command.sql)
-        self.case.sub_case(self.sub_case).json().mapping(command.payload)  # type: ignore[arg-type]
+    def __call__(self, name: str, command: DatabaseCommand) -> None:
+        self.case.sub_case(name).sql().compact(command.sql)
+        self.case.sub_case(name).json().mapping(command.payload)  # type: ignore[arg-type]
 
 
 class SqlTableTester[T](ABC):
     def test(self, approve: ApprovalCase) -> None:
         for probe in self.probe:
-            probe.with_a(VerifyDBCommand(case=approve, sub_case=probe.name))
+            probe.with_a(VerifyDBCommand(case=approve))
 
     @property
     def probe(self) -> Iterable[Probe[DatabaseCommand]]:
@@ -67,5 +66,5 @@ class Probe[T]:
     item: T
     name: str
 
-    def with_a(self, fn: Callable[[T], None]) -> None:
-        fn(self.item)
+    def with_a(self, fn: Callable[[str, T], None]) -> None:
+        fn(self.name, self.item)
