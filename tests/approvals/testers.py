@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Self
 from uuid import uuid4
 
 from apexdevkit.repository import DatabaseCommand
@@ -16,42 +16,44 @@ if TYPE_CHECKING:
 
 class SqlTableTester[T](ABC):
     def test(self, approve: ApprovalCase) -> None:
-        for probe in self.probes:
-            probe.using(case=approve)
+        self.probes.verify(using=approve)
 
     @property
-    def probes(self) -> Iterable[Probe[DatabaseCommand]]:
-        yield CommandProbe(
-            name="count_all",
-            value=self.table().count_all(),
-        )
-        yield CommandProbe(
-            name="insert",
-            value=self.table().insert(self.item()),
-        )
-        yield CommandProbe(
-            name="select",
-            value=self.table().select(self.item_id),
-        )
-        yield CommandProbe(
-            name="select_all",
-            value=self.table().select_all(),
-        )
-        yield CommandProbe(
-            name="update",
-            value=self.table().update(self.item()),
-        )
-        yield CommandProbe(
-            name="delete",
-            value=self.table().delete(self.item_id),
-        )
-        yield CommandProbe(
-            name="delete_all",
-            value=self.table().delete_all(),
-        )
-        yield CommandProbe(
-            name="select_duplicate",
-            value=self.table().select_duplicate(self.item()),
+    def probes(self) -> ApprovalSuite:
+        return (
+            ApprovalSuite()
+            .add(
+                name="count_all",
+                value=self.table().count_all(),
+            )
+            .add(
+                name="insert",
+                value=self.table().insert(self.item()),
+            )
+            .add(
+                name="select",
+                value=self.table().select(self.item_id),
+            )
+            .add(
+                name="select_all",
+                value=self.table().select_all(),
+            )
+            .add(
+                name="update",
+                value=self.table().update(self.item()),
+            )
+            .add(
+                name="delete",
+                value=self.table().delete(self.item_id),
+            )
+            .add(
+                name="delete_all",
+                value=self.table().delete_all(),
+            )
+            .add(
+                name="select_duplicate",
+                value=self.table().select_duplicate(self.item()),
+            )
         )
 
     @abstractmethod
@@ -68,19 +70,29 @@ class SqlTableTester[T](ABC):
 
 
 @dataclass(frozen=True)
-class Probe[T]:
+class ApprovalSubCase[T]:
     name: str
     value: T
 
-    def using(self, case: ApprovalCase) -> None:
-        pass
-
-    def with_a(self, fn: Callable[[str, T], None]) -> None:
-        fn(self.name, self.value)
-
 
 @dataclass(frozen=True)
-class CommandProbe(Probe[DatabaseCommand]):
-    def using(self, case: ApprovalCase) -> None:
-        case.sub_case(self.name).sql().compact(self.value.sql)
-        case.sub_case(self.name).json().mapping(self.value.payload)  # type: ignore[arg-type]
+class ApprovalSuite[T]:
+    items: list[ApprovalSubCase[T]] = field(default_factory=list)
+
+    def add(self, name: str, value: T) -> Self:
+        self.items.append(ApprovalSubCase(name=name, value=value))
+
+        return self
+
+    def verify(self, using: ApprovalCase) -> None:
+        for item in self.items:
+            case = using.sub_case(item.name)
+
+            match item.value:
+                case DatabaseCommand():
+                    case.sql().compact(item.value.sql)
+                    case.json().mapping(item.value.payload)
+                case Mapping():
+                    case.json().mapping(item.value)
+                case _:
+                    case.plain().compact(item.value)
