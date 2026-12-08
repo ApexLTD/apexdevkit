@@ -3,31 +3,28 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from functools import partial
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-import pytest
-from pytest_apex import ApprovalCase
-
 from apexdevkit.repository import DatabaseCommand
-from apexdevkit.repository.sql import SqlTable
+
+if TYPE_CHECKING:
+    from pytest_apex import ApprovalCase
+
+    from apexdevkit.repository.sql import SqlTable
 
 DBCommandVerifier = Callable[[DatabaseCommand], None]
 
 
 class SqlTableTester[T](ABC):
-    def test(self, verify: DBCommandVerifier) -> None:
+    def test(self, approve: ApprovalCase) -> None:
         for name, probe in self.probe.items():
-            probe.with_a(partial(verify, name))
 
-    @pytest.fixture
-    def verify(self, approve: ApprovalCase) -> DBCommandVerifier:
-        def _(name: str, command: DatabaseCommand) -> None:
-            approve.sub_case(name).sql().compact(command.sql)
-            approve.sub_case(name).json().mapping(command.payload)  # type: ignore[arg-type]
+            def verify(command: DatabaseCommand) -> None:
+                approve.sub_case(name).sql().compact(command.sql)
+                approve.sub_case(name).json().mapping(command.payload)  # type: ignore[arg-type]
 
-        return _
+            probe.with_a(verify)
 
     @property
     def probe(self) -> Mapping[str, Probe[DatabaseCommand]]:
