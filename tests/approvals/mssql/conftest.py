@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Any
 
 import pytest
 
@@ -13,11 +14,6 @@ class Apple(Entity):
     color: str
 
     parent: str | None = None
-
-
-@pytest.fixture
-def apple() -> Apple:
-    return item()
 
 
 def item() -> Apple:
@@ -107,5 +103,5 @@ class TableWith:
         "with_multiple_ids",
     ],
 )
-def config(request: pytest.FixtureRequest) -> SqlTable[Apple]:
+def config(request: pytest.FixtureRequest) -> tuple[SqlTable[Any], Any]:
     return request.param
