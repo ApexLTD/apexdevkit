@@ -1,5 +1,3 @@
-from typing import Any
-
 import pytest
 from pytest_apex import ApprovalCase
 
@@ -8,16 +6,12 @@ from apexdevkit.repository.sql import SqlTable
 
 class SqlTableTests[T]:
     @pytest.fixture
-    def config(self, request: pytest.FixtureRequest) -> tuple[SqlTable[Any], Any]:
+    def table(self) -> SqlTable[T]:
         raise NotImplementedError
 
     @pytest.fixture
-    def table(self, config: tuple[SqlTable[Any], Any]) -> SqlTable[T]:
-        return config[0]
-
-    @pytest.fixture
-    def item(self, config: tuple[SqlTable[Any], Any]) -> T:
-        return config[1]
+    def item(self) -> T:
+        raise NotImplementedError
 
     def test_count_sql(
         self,
