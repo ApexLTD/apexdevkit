@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 if TYPE_CHECKING:
@@ -13,28 +12,28 @@ if TYPE_CHECKING:
 
 class SqlTableTester[T](ABC):
     def test_count_all(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().count_all())
+        approve.db().command(self.table().count_all()).verify()
 
     def test_insert(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().insert(self.item()))
+        approve.db().command(self.table().insert(self.item())).verify()
 
     def test_select(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().select(self.item_id()))
+        approve.db().command(self.table().select(self.item_id())).verify()
 
     def test_select_all(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().select_all())
+        approve.db().command(self.table().select_all()).verify()
 
     def test_update(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().update(self.item()))
+        approve.db().command(self.table().update(self.item())).verify()
 
     def test_delete(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().delete(self.item_id()))
+        approve.db().command(self.table().delete(self.item_id())).verify()
 
     def test_delete_all(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().delete_all())
+        approve.db().command(self.table().delete_all()).verify()
 
     def test_select_duplicate(self, approve: ApprovalCase) -> None:
-        _Verificator(using=approve).verify(self.table().select_duplicate(self.item()))
+        approve.db().command(self.table().select_duplicate(self.item())).verify()
 
     @abstractmethod
     def table(self) -> SqlTable[T]:
@@ -46,15 +45,3 @@ class SqlTableTester[T](ABC):
     @abstractmethod
     def item(self) -> T:
         raise NotImplementedError
-
-
-@dataclass(frozen=True)
-class _Verificator:
-    using: ApprovalCase
-
-    def verify(self, value: Any) -> None:
-        assert hasattr(value, "sql"), f"{value} has no sql attribute"
-        self.using.sql().text(value.sql).compact().verify()
-
-        assert hasattr(value, "payload"), f"{value} has no payload attribute"
-        self.using.json().mapping(value.payload).verify()
