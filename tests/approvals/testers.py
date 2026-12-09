@@ -54,7 +54,7 @@ class _Verificator:
 
     def verify(self, value: Any) -> None:
         assert hasattr(value, "sql"), f"{value} has no sql attribute"
-        self.using.sql().compact(value.sql)
+        self.using.sql().text(value.sql).compact().verify()
 
         assert hasattr(value, "payload"), f"{value} has no payload attribute"
-        self.using.json().mapping(value.payload)
+        self.using.json().mapping(value.payload).verify()
