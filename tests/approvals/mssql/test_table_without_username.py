@@ -1,16 +1,28 @@
+from typing import Any
+
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField, SqlTable
+from tests.approvals.testers import SqlTableTester
 
-from .setup import Apple, MsSqlTableTester
+from .setup import PreSetFormatter
 
 
-class Test(MsSqlTableTester):
-    def table(self) -> SqlTable[Apple]:
+class Test(SqlTableTester[Any]):
+    def table(self) -> SqlTable[Any]:
         return (
             AutoMsSqlTable()
             .with_schema("test")
             .with_table("apples")
             .and_a(SqlField("apid").as_id())
             .and_a(SqlField("clr"))
-            .build(with_a=self.formatter())
+            .build(
+                with_a=PreSetFormatter(
+                    {
+                        "apid": "1",
+                        "uuid": "some random uuid",
+                        "clr": "red",
+                        "pid": "test",
+                    }
+                )
+            )
         )

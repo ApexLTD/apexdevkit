@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 from uuid import uuid4
 
 if TYPE_CHECKING:
@@ -42,6 +43,5 @@ class SqlTableTester[T](ABC):
     def item_id(self) -> str:
         return getattr(self.item(), "id", str(uuid4()))
 
-    @abstractmethod
     def item(self) -> T:
-        raise NotImplementedError
+        return MagicMock(id="1")
