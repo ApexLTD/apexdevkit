@@ -6,7 +6,7 @@ from apexdevkit.repository.sqlite import AutoSqliteTable
 from tests.approvals.testers import SqlTableTester
 
 
-class Test(SqlTableTester[Any]):
+class Test(SqlTableTester):
     def table(self) -> SqlTable[Any]:
         return (
             AutoSqliteTable()

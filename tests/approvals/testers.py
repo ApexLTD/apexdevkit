@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
 if TYPE_CHECKING:
@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from apexdevkit.repository.sql import SqlTable
 
 
-class SqlTableTester[T](ABC):
+class SqlTableTester(ABC):
     def test_count_all(self, approve: ApprovalCase) -> None:
         approve.db().command(self.table().count_all()).verify()
 
@@ -36,11 +36,11 @@ class SqlTableTester[T](ABC):
         approve.db().command(self.table().select_duplicate(self.item())).verify()
 
     @abstractmethod
-    def table(self) -> SqlTable[T]:
+    def table(self) -> SqlTable[Any]:
         raise NotImplementedError
 
     def item_id(self) -> str:
         return "42"
 
-    def item(self) -> T:
+    def item(self) -> Any:
         return MagicMock()
