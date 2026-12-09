@@ -23,7 +23,7 @@ uvicorn = "*"
 apexcodexpy = "0.8.*"
 faker = "*"
 pytest = "*"
-pytest-apex = "0.2.*"
+pytest-apex = "0.3.*"
 
 [tool.ruff]
 extend-exclude = [

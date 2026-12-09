@@ -683,14 +683,14 @@ tzdata = ["tzdata"]
 
 [[package]]
 name = "fastapi"
-version = "0.165.2"
+version = "0.166.0"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "fastapi-0.165.2-py3-none-any.whl", hash = "sha256:152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1"},
-    {file = "fastapi-0.165.2.tar.gz", hash = "sha256:ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16"},
+    {file = "fastapi-0.166.0-py3-none-any.whl", hash = "sha256:1fe7c83e328de6931066ac4c46eb442a5591ea4aa7232373d61cc61e606b0011"},
+    {file = "fastapi-0.166.0.tar.gz", hash = "sha256:187beb3fa5a749e0644fe90fd4b4cd9f0569e67dc04901b04da9a941a19c2db7"},
 ]
 
 [package.dependencies]
@@ -1565,14 +1565,14 @@ dev = ["argcomplete", "asynctest ; python_version < \"3.11\"", "attrs (>=23.1)",
 
 [[package]]
 name = "pytest-apex"
-version = "0.2.6"
+version = "0.3.1"
 description = "Shared pytest fixtures"
 optional = false
 python-versions = "<4,>=3.13"
 groups = ["dev"]
 files = [
-    {file = "pytest_apex-0.2.6-py3-none-any.whl", hash = "sha256:d3351eb828b27f4184c0f688daee7adf94008acfd03c1dfd2ef7371980004af6"},
-    {file = "pytest_apex-0.2.6.tar.gz", hash = "sha256:a2d4f123bd0783b0582f96455c4253c637df774f0b553441d92b0be8e61c9346"},
+    {file = "pytest_apex-0.3.1-py3-none-any.whl", hash = "sha256:3bacab3e219a14163c7be0883a03e668cb4b682844de1df85c87e5190310c165"},
+    {file = "pytest_apex-0.3.1.tar.gz", hash = "sha256:8175eaec39e484e6868b3f142d44cc87250edc3881b88a324fdc00521b7cac98"},
 ]
 
 [package.dependencies]
@@ -1622,14 +1622,14 @@ testing = ["process-tests", "pytest-xdist", "virtualenv"]
 
 [[package]]
 name = "pytest-env"
-version = "1.9.0"
+version = "1.9.1"
 description = "Set environment variables for pytest sessions."
 optional = false
 python-versions = ">=3.11"
 groups = ["dev"]
 files = [
-    {file = "pytest_env-1.9.0-py3-none-any.whl", hash = "sha256:f2796e8ec046074b90d97114246f511a3b70bd1611685f7d08d657eaa14b4669"},
-    {file = "pytest_env-1.9.0.tar.gz", hash = "sha256:bac832a14b567ea025be79bd982c64785156b2475a5e416b7f6f561576a6d2e7"},
+    {file = "pytest_env-1.9.1-py3-none-any.whl", hash = "sha256:18acc1c3d810f23964b29d64473bebb52d580dd547e449bc683763e3594ac7cd"},
+    {file = "pytest_env-1.9.1.tar.gz", hash = "sha256:6ea9cd583a17a9faf4f2f58ae7197186fe696adf23ae8f772cde0de9f8bd2da3"},
 ]
 
 [package.dependencies]
@@ -2075,4 +2075,4 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4"
-content-hash = "cc1f1d7f79b17c00c2e1324b08928bad0724a99f3fae014935d1a2485c991c2b"
+content-hash = "37d8aa8327af415b59384bf23078f00ac6b7fb02a997a9419f7582bae91ea88d"
