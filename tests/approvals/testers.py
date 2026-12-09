@@ -44,4 +44,4 @@ class SqlTableTester[T](ABC):
         return getattr(self.item(), "id", str(uuid4()))
 
     def item(self) -> T:
-        return MagicMock(id="1")
+        return MagicMock(id="42")

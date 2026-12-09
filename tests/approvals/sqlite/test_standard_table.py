@@ -1,5 +1,4 @@
 from typing import Any
-from unittest.mock import MagicMock
 
 from apexdevkit.formatter import PreSetFormatter
 from apexdevkit.repository.sql import SqlField, SqlTable
@@ -29,6 +28,3 @@ class Test(SqlTableTester[Any]):
                 )
             )
         )
-
-    def item(self) -> Any:
-        return MagicMock(id="42")
