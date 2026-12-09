@@ -26,13 +26,17 @@ class _AppleFields(SchemaFields):
 
 
 def test_models(approve: ApprovalCase) -> None:
-    approve.json().mapping(
-        {
-            model.__name__: model.model_json_schema()
-            for model in RestfulSchema(
-                name=RestfulName("apple"),
-                fields=_AppleFields(),
-                generator=Schema("Apple"),
-            )
-        }
+    (
+        approve.json()
+        .mapping(
+            {
+                model.__name__: model.model_json_schema()
+                for model in RestfulSchema(
+                    name=RestfulName("apple"),
+                    fields=_AppleFields(),
+                    generator=Schema("Apple"),
+                )
+            }
+        )
+        .verify()
     )
