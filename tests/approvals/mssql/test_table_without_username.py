@@ -1,9 +1,10 @@
 from typing import Any
 
+from pytest_apex.testers import SqlTableTester
+
 from apexdevkit.formatter import PreSetFormatter
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField, SqlTable
-from tests.approvals.testers import SqlTableTester
 
 
 class Test(SqlTableTester):
