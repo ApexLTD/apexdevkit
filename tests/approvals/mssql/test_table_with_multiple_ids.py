@@ -1,10 +1,9 @@
 from typing import Any
 
+from apexdevkit.formatter import PreSetFormatter
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField, SqlTable
 from tests.approvals.testers import SqlTableTester
-
-from .setup import PreSetFormatter
 
 
 class Test(SqlTableTester[Any]):
