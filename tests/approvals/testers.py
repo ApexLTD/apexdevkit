@@ -83,9 +83,16 @@ class SqlTableProbe:
 class DatabaseCommand:
     value: Any
 
-    def verify(self, using: ApprovalCase) -> None:
+    def sql(self) -> Any:
         assert hasattr(self.value, "sql"), f"{self.value} has no sql attribute"
-        using.sql().text(self.value.sql).compact().verify()
 
+        return self.value.sql
+
+    def payload(self) -> Any:
         assert hasattr(self.value, "payload"), f"{self.value} has no payload attribute"
-        using.json().mapping(self.value.payload).verify()
+
+        return self.value.payload
+
+    def verify(self, using: ApprovalCase) -> None:
+        using.sql().text(self.sql()).compact().verify()
+        using.json().mapping(self.payload()).verify()
