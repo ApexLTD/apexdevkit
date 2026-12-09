@@ -3,7 +3,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
-from uuid import uuid4
 
 if TYPE_CHECKING:
     from pytest_apex import ApprovalCase
@@ -41,7 +40,7 @@ class SqlTableTester[T](ABC):
         raise NotImplementedError
 
     def item_id(self) -> str:
-        return getattr(self.item(), "id", str(uuid4()))
+        return "42"
 
     def item(self) -> T:
-        return MagicMock(id="42")
+        return MagicMock()
