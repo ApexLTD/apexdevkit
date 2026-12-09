@@ -26,6 +26,22 @@ class NoFormatter[S, T]:
 
 
 @dataclass(frozen=True)
+class PreSetFormatter:
+    dumped: Mapping[str, Any] = field(default_factory=dict)
+    loaded: Any = None
+
+    def load(self, source: Mapping[str, Any]) -> Any:
+        _ = source
+
+        return self.loaded
+
+    def dump(self, target: Any) -> Mapping[str, Any]:
+        _ = target
+
+        return self.dumped
+
+
+@dataclass(frozen=True)
 class AliasFormatter[TargetT](Formatter[Mapping[str, Any], TargetT]):
     inner: Formatter[Mapping[str, Any], TargetT]
 

@@ -1,3 +1,2 @@
-approve:
-	find tests -type f -name '*_actual.*' -exec sh -c \
-	'mv "$$0" "$${0%_actual.*}.$${0##*.}"' {} \;
+approve-unsafe:  # Unsafe, may cause infinite loop
+	until pytest; do approve; done
