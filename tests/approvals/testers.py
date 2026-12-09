@@ -8,33 +8,31 @@ from unittest.mock import MagicMock
 if TYPE_CHECKING:
     from pytest_apex import ApprovalCase
 
-    from apexdevkit.repository import DatabaseCommand
-
 
 class SqlTableTester(ABC):
     def test_count_all(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().count_all()).verify()
+        self.probe().count_all().verify(using=approve)
 
     def test_insert(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().insert()).verify()
+        self.probe().insert().verify(using=approve)
 
     def test_select(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().select()).verify()
+        self.probe().select().verify(using=approve)
 
     def test_select_all(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().select_all()).verify()
+        self.probe().select_all().verify(using=approve)
 
     def test_update(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().update()).verify()
+        self.probe().update().verify(using=approve)
 
     def test_delete(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().delete()).verify()
+        self.probe().delete().verify(using=approve)
 
     def test_delete_all(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().delete_all()).verify()
+        self.probe().delete_all().verify(using=approve)
 
     def test_select_duplicate(self, approve: ApprovalCase) -> None:
-        approve.db().command(self.probe().select_duplicate()).verify()
+        self.probe().select_duplicate().verify(using=approve)
 
     def probe(self) -> SqlTableProbe:
         return SqlTableProbe(self.table())
@@ -49,25 +47,45 @@ class SqlTableProbe:
     target: Any
 
     def count_all(self) -> DatabaseCommand:
-        return self.target.count_all()
+        assert hasattr(self.target, "count_all")
+        return DatabaseCommand(self.target.count_all())
 
     def insert(self) -> DatabaseCommand:
-        return self.target.insert(MagicMock())
+        assert hasattr(self.target, "insert")
+        return DatabaseCommand(self.target.insert(MagicMock()))
 
     def select(self) -> DatabaseCommand:
-        return self.target.select("42")
+        assert hasattr(self.target, "select")
+        return DatabaseCommand(self.target.select("42"))
 
     def select_all(self) -> DatabaseCommand:
-        return self.target.select_all()
+        assert hasattr(self.target, "select_all")
+        return DatabaseCommand(self.target.select_all())
 
     def update(self) -> DatabaseCommand:
-        return self.target.update(MagicMock())
+        assert hasattr(self.target, "update")
+        return DatabaseCommand(self.target.update(MagicMock()))
 
     def delete(self) -> DatabaseCommand:
-        return self.target.delete("42")
+        assert hasattr(self.target, "delete")
+        return DatabaseCommand(self.target.delete("42"))
 
     def delete_all(self) -> DatabaseCommand:
-        return self.target.delete_all()
+        assert hasattr(self.target, "delete_all")
+        return DatabaseCommand(self.target.delete_all())
 
     def select_duplicate(self) -> DatabaseCommand:
-        return self.target.select_duplicate(MagicMock())
+        assert hasattr(self.target, "select_duplicate")
+        return DatabaseCommand(self.target.select_duplicate(MagicMock()))
+
+
+@dataclass(frozen=True)
+class DatabaseCommand:
+    value: Any
+
+    def verify(self, using: ApprovalCase) -> None:
+        assert hasattr(self.value, "sql"), f"{self.value} has no sql attribute"
+        using.sql().text(self.value.sql).compact().verify()
+
+        assert hasattr(self.value, "payload"), f"{self.value} has no payload attribute"
+        using.json().mapping(self.value.payload).verify()
