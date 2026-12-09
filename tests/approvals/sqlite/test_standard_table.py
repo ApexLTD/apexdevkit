@@ -1,13 +1,14 @@
-from apexdevkit.formatter import DataclassFormatter
+from typing import Any
+from unittest.mock import MagicMock
+
+from apexdevkit.formatter import PreSetFormatter
 from apexdevkit.repository.sql import SqlField, SqlTable
 from apexdevkit.repository.sqlite import AutoSqliteTable
 from tests.approvals.testers import SqlTableTester
 
-from .setup import Apple
 
-
-class Test(SqlTableTester[Apple]):
-    def table(self) -> SqlTable[Apple]:
+class Test(SqlTableTester[Any]):
+    def table(self) -> SqlTable[Any]:
         return (
             AutoSqliteTable()
             .with_name("test")
@@ -17,8 +18,17 @@ class Test(SqlTableTester[Apple]):
             .and_a(SqlField("parent").parent(value=0))
             .and_a(SqlField("fixed").fixed(value=1))
             .with_custom_filters(["count > 7"])
-            .build(with_a=DataclassFormatter(Apple))
+            .build(
+                with_a=PreSetFormatter(
+                    {
+                        "id": "42",
+                        "idempotency_id": None,
+                        "name": "item",
+                        "count": 1,
+                    }
+                )
+            )
         )
 
-    def item(self) -> Apple:
-        return Apple(id="42", name="item", count=1)
+    def item(self) -> Any:
+        return MagicMock(id="42")
