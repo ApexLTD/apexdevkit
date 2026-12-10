@@ -4,6 +4,7 @@ import pickle
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field, fields, is_dataclass
+from enum import Enum
 from typing import Any, Protocol, Self, get_args, get_type_hints
 
 from pypebbles import FluentDict
@@ -133,3 +134,14 @@ class DataclassFormatter[TargetT]:
 
     def dump(self, target: TargetT) -> Mapping[str, Any]:
         return asdict(target)  # type: ignore
+
+
+@dataclass(frozen=True)
+class EnumFormatter[EnumT: Enum](Formatter[Any, EnumT]):
+    enum: type[EnumT]
+
+    def load(self, source: Any) -> EnumT:
+        return self.enum(source)
+
+    def dump(self, target: EnumT) -> Any:
+        return target.value
