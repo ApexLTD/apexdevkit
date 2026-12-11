@@ -16,14 +16,14 @@ class Fake(GeneralistForger):
 @dataclass(frozen=True)
 class FakeResource[ItemT]:
     item_type: type[ItemT] = field()
-    fake: GeneralistForger = field(default_factory=GeneralistForger)
+    forge: GeneralistForger = field(default_factory=GeneralistForger)
 
     @cached_property
     def _raw(self) -> dict[str, Any]:
         return {}
 
     def unknown_id(self) -> str:
-        return self.fake.text(length=32)
+        return self.forge.text(length=32)
 
     def json(self) -> JsonDict:
         return JsonDict(self._raw)

@@ -99,10 +99,10 @@ class FakeApple(FakeResource[Apple]):
     @cached_property
     def _raw(self) -> dict[str, Any]:
         return {
-            "id": self.fake.uuid(),
+            "id": self.forge.uuid(),
             "name": {
-                "scientific": self.fake.text(length=10),
-                "common": self.fake.text(length=10),
+                "scientific": self.forge.text(length=10),
+                "common": self.forge.text(length=10),
             },
             "color": random.choice(list(Color)).value,
         }

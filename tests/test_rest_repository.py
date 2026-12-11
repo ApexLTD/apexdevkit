@@ -34,9 +34,9 @@ class FakeAnimal(FakeResource[Animal]):
     @cached_property
     def _raw(self) -> dict[str, Any]:
         return {
-            "id": self.id or self.fake.uuid(),
-            "name": self.name or self.fake.text(length=10),
-            "age": self.fake.integer(at_most=100000),
+            "id": self.id or self.forge.uuid(),
+            "name": self.name or self.forge.text(length=10),
+            "age": self.forge.integer(at_most=100000),
             "idempotency_id": None,
         }
 
