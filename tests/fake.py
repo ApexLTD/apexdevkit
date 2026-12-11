@@ -10,8 +10,7 @@ from pytest_apex import GeneralistForger
 
 @dataclass(frozen=True)
 class Fake(GeneralistForger):
-    def number(self, top: int = 100000) -> int:
-        return self.integer(at_most=top)
+    pass
 
 
 @dataclass(frozen=True)

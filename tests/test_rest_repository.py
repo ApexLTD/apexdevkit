@@ -36,7 +36,7 @@ class FakeAnimal(FakeResource[Animal]):
         return {
             "id": self.id or self.fake.uuid(),
             "name": self.name or self.fake.text(length=10),
-            "age": self.fake.number(),
+            "age": self.fake.integer(at_most=100000),
             "idempotency_id": None,
         }
 
