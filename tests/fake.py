@@ -28,5 +28,5 @@ class FakeResource[ItemT]:
     def json(self) -> JsonDict:
         return JsonDict(self._raw)
 
-    def entity(self, **fields: Any) -> ItemT:
-        return self.item_type(**self.json().merge(JsonDict(fields)))
+    def entity(self) -> ItemT:
+        return self.item_type(**self.json())

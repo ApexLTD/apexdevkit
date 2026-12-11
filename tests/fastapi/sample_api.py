@@ -107,8 +107,8 @@ class FakeApple(FakeResource[Apple]):
             "color": random.choice(list(Color)).value,
         }
 
-    def entity(self, **fields: Any) -> Apple:
-        return AppleFormatter().load(self.json().merge(JsonDict(fields)))
+    def entity(self) -> Apple:
+        return AppleFormatter().load(self.json())
 
 
 class AppleFormatter:
