@@ -47,5 +47,10 @@ def builder(service: RestfulService[Apple]) -> RestfulResource.Builder[Apple]:
 
 
 @pytest.fixture
-def service() -> RestfulService[Apple]:
-    return SuccessfulService(always_return=FakeApple().entity())
+def apple() -> FakeApple:
+    return FakeApple()
+
+
+@pytest.fixture
+def service(apple: FakeApple) -> SuccessfulService:
+    return SuccessfulService(always_return=apple.entity())

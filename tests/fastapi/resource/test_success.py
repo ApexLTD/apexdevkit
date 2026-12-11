@@ -1,26 +1,17 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import TYPE_CHECKING
 from unittest import mock
 from unittest.mock import ANY
 from uuid import uuid4
 
-import pytest
-
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.appler.core.success import SuccessfulService
-from tests.fastapi.fake import FakeApple
 
-
-@pytest.fixture
-def apple() -> FakeApple:
-    return FakeApple()
-
-
-@pytest.fixture
-def service(apple: FakeApple) -> SuccessfulService:
-    return SuccessfulService(always_return=apple.entity())
+if TYPE_CHECKING:
+    from tests.appler.core.success import SuccessfulService
+    from tests.fastapi.fake import FakeApple
 
 
 def test_should_create(
