@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from fastapi.requests import Request
 from pypebbles import JsonDict
 
 from apexdevkit.error import DoesNotExistError, ExistsError, ForbiddenError
@@ -27,7 +28,7 @@ def setup(dependency: DependableBuilder) -> FastAPI:
         .with_route(
             apples=RestfulRouter.named("apple")
             .with_fields(AppleFields())
-            .with_default_dependency(dependency)
+            .with_default_dependency(dependency.with_user(administrator))
             .with_read_one()
             .with_create_one()
             .with_update_one()
@@ -38,7 +39,7 @@ def setup(dependency: DependableBuilder) -> FastAPI:
                 prices=RestfulRouter.named("price")
                 .child_of("apple")
                 .with_fields(PriceFields())
-                .with_default_dependency(dependency)
+                .with_default_dependency(dependency.with_user(administrator))
                 .default()
                 .build()
             )
@@ -46,6 +47,13 @@ def setup(dependency: DependableBuilder) -> FastAPI:
         )
         .build()
     )
+
+
+def administrator(request: Request) -> None:
+    if "Authorization" not in request.headers:
+        return
+
+    raise ValueError("Unauthorized")
 
 
 def setup_failing() -> FastAPI:
