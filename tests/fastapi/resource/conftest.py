@@ -10,10 +10,8 @@ from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
-from tests.appler.sample_api import (
-    AppleFormatter,
-    SuccessfulService,
-)
+from tests.appler.core.success import SuccessfulService
+from tests.appler.sample_api import AppleFormatter
 from tests.fastapi.fake import FakeApple
 
 
