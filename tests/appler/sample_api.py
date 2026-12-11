@@ -4,19 +4,13 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
-from pypebbles import JsonDict
-
-from apexdevkit.fastapi.schema import SchemaFields
 from apexdevkit.fastapi.service import RestfulService
 from tests.appler import Apple, Color, Name
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
-
-class PriceFields(SchemaFields):
-    def readable(self) -> JsonDict:
-        return JsonDict().with_a(id=str).and_a(value=int)
+    from pypebbles import JsonDict
 
 
 class AppleFormatter:

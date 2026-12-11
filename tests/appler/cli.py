@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, Any
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
-from tests.appler.infra.rest.apples import AppleFields
-from tests.appler.sample_api import PriceFields
+
+from .infra.rest import AppleFields, PriceFields
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
