@@ -13,7 +13,7 @@ from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
 from apexdevkit.fastapi.schema import SchemaFields
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.repository import Entity
-from tests.fake import Fake
+from tests.fake import FakeResource
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -93,8 +93,8 @@ class PriceFields(SchemaFields):
 
 
 @dataclass(frozen=True)
-class FakeApple:
-    fake: Fake = field(default_factory=Fake)
+class FakeApple(FakeResource[Apple]):
+    item_type: type[Apple] = Apple
 
     @cached_property
     def _raw(self) -> dict[str, Any]:
@@ -106,12 +106,6 @@ class FakeApple:
             },
             "color": random.choice(list(Color)).value,
         }
-
-    def unknown_id(self) -> str:
-        return self.fake.text(length=32)
-
-    def json(self) -> JsonDict:
-        return JsonDict(self._raw)
 
     def entity(self, **fields: Any) -> Apple:
         return AppleFormatter().load(self.json().merge(JsonDict(fields)))
