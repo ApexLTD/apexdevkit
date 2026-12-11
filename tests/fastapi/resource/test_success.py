@@ -9,7 +9,8 @@ import pytest
 
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.fastapi.sample_api import FakeApple, SuccessfulService
+from tests.fastapi.sample_api import SuccessfulService
+from tests.fastapi.fake import FakeApple
 
 
 @pytest.fixture

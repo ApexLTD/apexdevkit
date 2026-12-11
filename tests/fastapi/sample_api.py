@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field, replace
 from enum import Enum
-from functools import cached_property
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
@@ -13,7 +11,6 @@ from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
 from apexdevkit.fastapi.schema import SchemaFields
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.repository import Entity
-from tests.fake import FakeResource
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -90,25 +87,6 @@ class AppleFields(SchemaFields):
 class PriceFields(SchemaFields):
     def readable(self) -> JsonDict:
         return JsonDict().with_a(id=str).and_a(value=int)
-
-
-@dataclass(frozen=True)
-class FakeApple(FakeResource[Apple]):
-    item_type: type[Apple] = Apple
-
-    @cached_property
-    def _raw(self) -> dict[str, Any]:
-        return {
-            "id": self.forge.uuid(),
-            "name": {
-                "scientific": self.forge.text(length=10),
-                "common": self.forge.text(length=10),
-            },
-            "color": random.choice(list(Color)).value,
-        }
-
-    def entity(self) -> Apple:
-        return AppleFormatter().load(self.json())
 
 
 class AppleFormatter:

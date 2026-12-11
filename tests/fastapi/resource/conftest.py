@@ -11,10 +11,10 @@ from apexdevkit.testing import RestTransport
 from tests.fastapi.sample_api import (
     Apple,
     AppleFormatter,
-    FakeApple,
     SuccessfulService,
     setup,
 )
+from tests.fastapi.fake import FakeApple
 
 
 @pytest.fixture

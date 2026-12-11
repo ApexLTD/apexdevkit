@@ -5,7 +5,8 @@ import pytest
 from apexdevkit.error import ExistsError
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.fastapi.sample_api import FailingService, FakeApple
+from tests.fastapi.sample_api import FailingService
+from tests.fastapi.fake import FakeApple
 
 
 @pytest.fixture
