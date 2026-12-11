@@ -9,7 +9,7 @@ from pypebbles import JsonDict
 from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
 from apexdevkit.fastapi.schema import SchemaFields
 from apexdevkit.fastapi.service import RestfulService
-from tests.appler.apple import Apple, Color, Name
+from tests.appler import Apple, Color, Name
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
