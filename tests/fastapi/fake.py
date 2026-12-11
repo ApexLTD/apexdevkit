@@ -5,8 +5,9 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
 
+from tests.appler import Apple, Color
+from tests.appler.sample_api import AppleFormatter
 from tests.fake import FakeResource
-from tests.appler.sample_api import Apple, Color, AppleFormatter
 
 
 @dataclass(frozen=True)

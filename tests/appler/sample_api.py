@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from enum import Enum
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
@@ -10,7 +9,7 @@ from pypebbles import JsonDict
 from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
 from apexdevkit.fastapi.schema import SchemaFields
 from apexdevkit.fastapi.service import RestfulService
-from apexdevkit.repository import Entity
+from tests.appler.apple import Apple, Color, Name
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -48,27 +47,6 @@ def setup(dependency: DependableBuilder) -> FastAPI:
         )
         .build()
     )
-
-
-class Color(Enum):
-    red = "RED"
-    gold = "GOLD"
-    green = "GREEN"
-    yellow = "YELLOW"
-    magenta = "MAGENTA"
-    burgundy = "BURGUNDY"
-
-
-@dataclass(frozen=True)
-class Name:
-    common: str
-    scientific: str
-
-
-@dataclass(frozen=True)
-class Apple(Entity):
-    name: Name
-    color: Color
 
 
 class AppleFields(SchemaFields):

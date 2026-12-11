@@ -3,11 +3,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.appler.sample_api import Apple
 from tests.fastapi.fake import FakeApple
 
 if TYPE_CHECKING:
     from apexdevkit.fastapi import RestfulResource
+    from tests.appler import Apple
 
 
 def test_should_persist_user_for_create_one(
