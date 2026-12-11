@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
-from tests.appler.sample_api import AppleFields, PriceFields
+from tests.appler.infra.rest.apples import AppleFields
+from tests.appler.sample_api import PriceFields
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
 
     from apexdevkit.fastapi.dependable import DependableBuilder
+    from apexdevkit.fastapi.router import Dependency
 
 
 def setup(dependency: DependableBuilder) -> FastAPI:
@@ -38,6 +40,32 @@ def setup(dependency: DependableBuilder) -> FastAPI:
                 .build()
             )
             .build()
+        )
+        .build()
+    )
+
+
+def alt_setup(using: Dependency[Any]) -> FastAPI:
+    return (
+        FastApiBuilder()
+        .with_route(
+            apples=(
+                RestfulRouter.named("apple")
+                .with_fields(AppleFields())
+                .with_default_dependency(using)
+                .with_sub_resource(
+                    prices=(
+                        RestfulRouter.named("price")
+                        .child_of("apple")
+                        .with_fields(PriceFields())
+                        .with_default_dependency(using)
+                        .default()
+                        .build()
+                    )
+                )
+                .default()
+                .build()
+            )
         )
         .build()
     )

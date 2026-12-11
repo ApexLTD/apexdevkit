@@ -14,19 +14,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 
-class AppleFields(SchemaFields):
-    def readable(self) -> JsonDict:
-        return (
-            JsonDict()
-            .with_a(id=str)
-            .and_a(name=JsonDict().with_a(common=str).and_a(scientific=str))
-            .and_a(color=str)
-        )
-
-    def editable(self) -> JsonDict:
-        return self.readable().select("name")
-
-
 class PriceFields(SchemaFields):
     def readable(self) -> JsonDict:
         return JsonDict().with_a(id=str).and_a(value=int)

@@ -2,21 +2,16 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from faker import Faker
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pypebbles.http.drivers import Httpx
 
 from apexdevkit.error import DoesNotExistError
-from apexdevkit.fastapi import (
-    FastApiBuilder,
-    RestfulResource,
-    RestfulRouter,
-)
+from apexdevkit.fastapi import RestfulResource
 from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.router import Dependency
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.appler.sample_api import AppleFields, PriceFields
+from tests.appler.cli import alt_setup
 
 _PARENT = RestfulName("apple")
 _CHILD = RestfulName("price")
@@ -27,36 +22,10 @@ def _transport(using: Dependency[Any]) -> RestTransport:
         resource=RestfulName("apple"),
         transport=Httpx(
             TestClient(
-                _setup(using),
+                alt_setup(using),
                 base_url="http://testserver/apples",
             )
         ),
-    )
-
-
-def _setup(using: Dependency[Any]) -> FastAPI:
-    return (
-        FastApiBuilder()
-        .with_route(
-            apples=(
-                RestfulRouter.named(_PARENT.singular)
-                .with_fields(AppleFields())
-                .with_default_dependency(using)
-                .with_sub_resource(
-                    prices=(
-                        RestfulRouter.named(_CHILD.singular)
-                        .child_of(_PARENT.singular)
-                        .with_fields(PriceFields())
-                        .with_default_dependency(using)
-                        .default()
-                        .build()
-                    )
-                )
-                .default()
-                .build()
-            )
-        )
-        .build()
     )
 
 
