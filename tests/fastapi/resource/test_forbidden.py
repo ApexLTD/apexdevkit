@@ -1,18 +1,26 @@
-from typing import Any
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
+from pypebbles.http import Httpx
 
-from apexdevkit.error import ForbiddenError
-from apexdevkit.fastapi.service import RestfulService
+from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.appler.core.failure import FailingService
+from tests.appler.cli import setup_failing
 from tests.fastapi.fake import FakeApple
 
 
 @pytest.fixture
-def service() -> RestfulService[Any]:
-    return FailingService(ForbiddenError)
+def transport() -> RestTransport:
+    return RestTransport(
+        resource=RestfulName("apple"),
+        transport=Httpx(
+            TestClient(
+                app=setup_failing(),
+                base_url="http://testserver/forbidden/apples",
+            )
+        ),
+    )
 
 
 def test_should_not_create_forbidden(transport: RestTransport) -> None:

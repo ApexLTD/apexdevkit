@@ -4,14 +4,17 @@ from typing import TYPE_CHECKING, Any
 
 from pypebbles import JsonDict
 
-from apexdevkit.fastapi import FastApiBuilder, RestfulRouter
+from apexdevkit.error import DoesNotExistError, ExistsError, ForbiddenError
+from apexdevkit.fastapi import FastApiBuilder, RestfulResource, RestfulRouter
+from apexdevkit.fastapi.dependable import DependableBuilder
 
+from .core.failure import FailingService
 from .infra.rest import AppleFields, PriceFields
+from .sample_api import AppleFormatter
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
 
-    from apexdevkit.fastapi.dependable import DependableBuilder
     from apexdevkit.fastapi.router import Dependency
 
 
@@ -40,6 +43,42 @@ def setup(dependency: DependableBuilder) -> FastAPI:
                 .build()
             )
             .build()
+        )
+        .build()
+    )
+
+
+def setup_failing() -> FastAPI:
+    return (
+        FastApiBuilder()
+        .with_title("Apple API failing with various errors")
+        .with_version("1.0.0")
+        .with_description("Sample API for unit testing error handling of DevKit")
+        .with_mounted(
+            forbidden=setup(
+                DependableBuilder.from_builder(
+                    RestfulResource.PreBuilt(
+                        instance=FailingService(ForbiddenError),
+                        formatter=AppleFormatter(),
+                    )
+                )
+            ),
+            not_found=setup(
+                DependableBuilder.from_builder(
+                    RestfulResource.PreBuilt(
+                        instance=FailingService(DoesNotExistError),
+                        formatter=AppleFormatter(),
+                    )
+                )
+            ),
+            exists=setup(
+                DependableBuilder.from_builder(
+                    RestfulResource.PreBuilt(
+                        instance=FailingService(ExistsError),
+                        formatter=AppleFormatter(),
+                    )
+                )
+            ),
         )
         .build()
     )
