@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pytest
 from fastapi.testclient import TestClient
 from pypebbles.http import Httpx
 
-from apexdevkit.fastapi import RestfulResource, RestfulService
-from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.appler import Apple
 from tests.appler.cli import setup
-from tests.appler.sample_api import AppleFormatter
 from tests.fastapi.fake import FakeApple
+
+if TYPE_CHECKING:
+    from apexdevkit.fastapi import RestfulService
+    from tests.appler import Apple
 
 
 @pytest.fixture
@@ -20,14 +22,7 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
         resource=RestfulName("apple"),
         transport=Httpx(
             TestClient(
-                app=setup(
-                    DependableBuilder.from_builder(
-                        RestfulResource.PreBuilt(
-                            instance=service,
-                            formatter=AppleFormatter(),
-                        )
-                    )
-                ),
+                app=setup(service),
                 base_url="http://testserver/apples",
                 headers={"Authorization": "Bearer 1234567890=="},
             )

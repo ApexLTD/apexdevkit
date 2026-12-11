@@ -70,6 +70,7 @@ ignore = [
     "PGH",
     "PLR2004",
     "PYI",
+    "TCH",
     "TRY003",
 ]
 

@@ -1,25 +1,35 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from fastapi import FastAPI
 from fastapi.requests import Request
 from pypebbles import JsonDict
 
 from apexdevkit.error import DoesNotExistError, ExistsError, ForbiddenError
-from apexdevkit.fastapi import FastApiBuilder, RestfulResource, RestfulRouter
+from apexdevkit.fastapi import (
+    FastApiBuilder,
+    RestfulResource,
+    RestfulRouter,
+    RestfulService,
+)
 from apexdevkit.fastapi.dependable import DependableBuilder
+from apexdevkit.fastapi.router import Dependency
 
+from .core import Apple
 from .core.failure import FailingService
 from .infra.rest import AppleFields, PriceFields
 from .sample_api import AppleFormatter
 
-if TYPE_CHECKING:
-    from fastapi import FastAPI
 
-    from apexdevkit.fastapi.router import Dependency
+def setup(service: RestfulService[Apple]) -> FastAPI:
+    dependency = DependableBuilder.from_builder(
+        RestfulResource.PreBuilt(
+            instance=service,
+            formatter=AppleFormatter(),
+        )
+    ).with_user(administrator)
 
-
-def setup(dependency: DependableBuilder) -> FastAPI:
     return (
         FastApiBuilder()
         .with_title("Apple API")
@@ -28,7 +38,7 @@ def setup(dependency: DependableBuilder) -> FastAPI:
         .with_route(
             apples=RestfulRouter.named("apple")
             .with_fields(AppleFields())
-            .with_default_dependency(dependency.with_user(administrator))
+            .with_default_dependency(dependency)
             .with_read_one()
             .with_create_one()
             .with_update_one()
@@ -39,7 +49,7 @@ def setup(dependency: DependableBuilder) -> FastAPI:
                 prices=RestfulRouter.named("price")
                 .child_of("apple")
                 .with_fields(PriceFields())
-                .with_default_dependency(dependency.with_user(administrator))
+                .with_default_dependency(dependency)
                 .default()
                 .build()
             )
@@ -63,30 +73,9 @@ def setup_failing() -> FastAPI:
         .with_version("1.0.0")
         .with_description("Sample API for unit testing error handling of DevKit")
         .with_mounted(
-            forbidden=setup(
-                DependableBuilder.from_builder(
-                    RestfulResource.PreBuilt(
-                        instance=FailingService(ForbiddenError),
-                        formatter=AppleFormatter(),
-                    )
-                )
-            ),
-            not_found=setup(
-                DependableBuilder.from_builder(
-                    RestfulResource.PreBuilt(
-                        instance=FailingService(DoesNotExistError),
-                        formatter=AppleFormatter(),
-                    )
-                )
-            ),
-            exists=setup(
-                DependableBuilder.from_builder(
-                    RestfulResource.PreBuilt(
-                        instance=FailingService(ExistsError),
-                        formatter=AppleFormatter(),
-                    )
-                )
-            ),
+            forbidden=setup(FailingService(ForbiddenError)),
+            not_found=setup(FailingService(DoesNotExistError)),
+            exists=setup(FailingService(ExistsError)),
         )
         .build()
     )

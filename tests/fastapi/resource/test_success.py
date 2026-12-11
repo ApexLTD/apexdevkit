@@ -129,7 +129,10 @@ def test_should_replace_one(
     )
 
     service.log.assert_called_once_with(
-        update_one=replace(apple.entity(), id=apple.json().get("id"))
+        update_one=replace(
+            apple.entity(),
+            id=apple.json().value_of("id").to(str),
+        )
     )
 
 
