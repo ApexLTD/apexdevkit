@@ -21,9 +21,8 @@ uvicorn = "*"
 
 [tool.poetry.group.dev.dependencies]
 apexcodexpy = "0.8.*"
-faker = "*"
 pytest = "*"
-pytest-apex = "0.3.*"
+pytest-apex = "0.4.*"
 
 [tool.ruff]
 extend-exclude = [
