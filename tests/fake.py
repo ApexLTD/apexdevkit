@@ -4,20 +4,12 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
 
-from faker import Faker
 from pypebbles import JsonDict
+from pytest_apex import GeneralistForger
 
 
 @dataclass(frozen=True)
-class Fake:
-    faker: Faker = field(default_factory=Faker)
-
-    def uuid(self) -> str:
-        return str(self.faker.uuid4())
-
-    def text(self, *, length: int) -> str:
-        return "".join(self.faker.random_letters(length=length))
-
+class Fake(GeneralistForger):
     def number(self, top: int = 100000) -> int:
         return int(self.faker.random.randint(0, top))
 
