@@ -11,10 +11,10 @@ from pytest_apex import GeneralistForger
 @dataclass(frozen=True)
 class Fake(GeneralistForger):
     def number(self, top: int = 100000) -> int:
-        return int(self.faker.random.randint(0, top))
+        return self.integer(at_most=top)
 
     def boolean(self) -> bool:
-        return bool(self.faker.boolean())
+        return self.faker.boolean()
 
 
 @dataclass(frozen=True)
