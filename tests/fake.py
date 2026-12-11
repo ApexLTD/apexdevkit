@@ -13,9 +13,6 @@ class Fake(GeneralistForger):
     def number(self, top: int = 100000) -> int:
         return self.integer(at_most=top)
 
-    def boolean(self) -> bool:
-        return self.faker.boolean()
-
 
 @dataclass(frozen=True)
 class FakeResource[ItemT]:
