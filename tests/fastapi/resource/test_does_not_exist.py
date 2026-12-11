@@ -2,18 +2,12 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-from pypebbles import JsonDict
 
 from apexdevkit.error import DoesNotExistError
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.core.failure import FailingService
 from tests.fastapi.fake import FakeApple
-
-
-@pytest.fixture
-def apple() -> JsonDict:
-    return FakeApple().json()
 
 
 @pytest.fixture
@@ -34,7 +28,9 @@ def test_should_not_read_unknown(transport: RestTransport) -> None:
     )
 
 
-def test_should_not_update_unknown(transport: RestTransport, apple: JsonDict) -> None:
+def test_should_not_update_unknown(transport: RestTransport) -> None:
+    apple = FakeApple().json()
+
     (
         RestRequest()
         .item(with_id=apple["id"])
@@ -48,7 +44,9 @@ def test_should_not_update_unknown(transport: RestTransport, apple: JsonDict) ->
     )
 
 
-def test_should_not_replace_unknown(transport: RestTransport, apple: JsonDict) -> None:
+def test_should_not_replace_unknown(transport: RestTransport) -> None:
+    apple = FakeApple().json()
+
     (
         RestRequest()
         .with_data(apple)
@@ -61,7 +59,9 @@ def test_should_not_replace_unknown(transport: RestTransport, apple: JsonDict) -
     )
 
 
-def test_should_not_delete_unknown(transport: RestTransport, apple: JsonDict) -> None:
+def test_should_not_delete_unknown(transport: RestTransport) -> None:
+    apple = FakeApple().json()
+
     (
         RestRequest()
         .item(with_id=apple["id"])
