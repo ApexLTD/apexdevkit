@@ -9,7 +9,6 @@ from apexdevkit.repository import InMemoryRepository
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
-from tests.appler.core.success import SuccessfulService
 from tests.fastapi.fake import FakeApple
 
 
@@ -32,7 +31,7 @@ def apple() -> FakeApple:
 
 
 @pytest.fixture
-def service(apple: FakeApple) -> SuccessfulService:
+def service(apple: FakeApple) -> RestfulService[Apple]:
     return RestfulRepository(
         repository=InMemoryRepository[Apple]().with_seeded(apple.entity())
     )
