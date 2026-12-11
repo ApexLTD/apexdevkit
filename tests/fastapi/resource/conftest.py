@@ -1,5 +1,6 @@
 import pytest
 from faker import Faker
+from fastapi.requests import Request
 from fastapi.testclient import TestClient
 from pypebbles.http.drivers import Httpx
 
@@ -23,17 +24,24 @@ def transport(dependency: DependableBuilder) -> RestTransport:
             TestClient(
                 app=setup(dependency),
                 base_url="http://testserver/apples",
+                headers={"Authorization": "Bearer YWRtaW46OQ=="},
             )
         ),
     )
 
 
+def administrator(request: Request) -> None:
+    token = request.headers.get("Authorization")
+
+    if token == "Bearer YWRtaW46OQ==":
+        return
+
+    raise ValueError("Unauthorized")
+
+
 @pytest.fixture
-def dependency(
-    username: str,
-    builder: RestfulResource.Builder[Apple],
-) -> DependableBuilder:
-    return DependableBuilder.from_builder(builder).with_user(lambda: username)
+def dependency(builder: RestfulResource.Builder[Apple]) -> DependableBuilder:
+    return DependableBuilder.from_builder(builder).with_user(administrator)
 
 
 @pytest.fixture
