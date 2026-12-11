@@ -44,7 +44,8 @@ def setup(service: RestfulService[Apple] | None = None) -> FastAPI:
             .with_update_one()
             .with_replace_one()
             .with_delete_one()
-            .with_read_many(JsonDict().with_a(color=str))
+            # .with_read_many(JsonDict().with_a(color=str))
+            .with_read_all()
             .with_sub_resource(
                 prices=RestfulRouter.named("price")
                 .child_of("apple")

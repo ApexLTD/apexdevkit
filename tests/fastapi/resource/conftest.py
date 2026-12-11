@@ -2,8 +2,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pypebbles.http.drivers import Httpx
 
+from apexdevkit.fastapi import RestfulRepository
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.service import RestfulService
+from apexdevkit.repository import InMemoryRepository
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
@@ -31,4 +33,6 @@ def apple() -> FakeApple:
 
 @pytest.fixture
 def service(apple: FakeApple) -> SuccessfulService:
-    return SuccessfulService(always_return=apple.entity())
+    return RestfulRepository(
+        repository=InMemoryRepository[Apple]().with_seeded(apple.entity())
+    )
