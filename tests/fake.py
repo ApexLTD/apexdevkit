@@ -16,7 +16,7 @@ class Fake(GeneralistForger):
 @dataclass(frozen=True)
 class FakeResource[ItemT]:
     item_type: type[ItemT] = field()
-    fake: Fake = field(default_factory=Fake)
+    fake: GeneralistForger = field(default_factory=GeneralistForger)
 
     @cached_property
     def _raw(self) -> dict[str, Any]:
