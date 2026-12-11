@@ -2,18 +2,12 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-from pypebbles import JsonDict
 
 from apexdevkit.error import ForbiddenError
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.core.failure import FailingService
 from tests.fastapi.fake import FakeApple
-
-
-@pytest.fixture
-def apple() -> JsonDict:
-    return FakeApple().json()
 
 
 @pytest.fixture
