@@ -22,10 +22,10 @@ from .infra.rest import AppleFields, PriceFields
 from .sample_api import AppleFormatter
 
 
-def setup(service: RestfulService[Apple]) -> FastAPI:
+def setup(service: RestfulService[Apple] | None = None) -> FastAPI:
     dependency = DependableBuilder.from_builder(
         RestfulResource.PreBuilt(
-            instance=service,
+            instance=service or RestfulService[Apple](),
             formatter=AppleFormatter(),
         )
     ).with_user(administrator)
