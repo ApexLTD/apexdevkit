@@ -6,7 +6,7 @@ from functools import cached_property
 from typing import Any
 
 from tests.fake import FakeResource
-from tests.fastapi.sample_api import Apple, Color, AppleFormatter
+from tests.appler.sample_api import Apple, Color, AppleFormatter
 
 
 @dataclass(frozen=True)

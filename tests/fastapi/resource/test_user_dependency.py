@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.fastapi.sample_api import Apple
+from tests.appler.sample_api import Apple
 from tests.fastapi.fake import FakeApple
 
 if TYPE_CHECKING:

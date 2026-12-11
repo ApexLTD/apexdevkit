@@ -8,7 +8,7 @@ from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.testing import RestTransport
-from tests.fastapi.sample_api import (
+from tests.appler.sample_api import (
     Apple,
     AppleFormatter,
     SuccessfulService,
