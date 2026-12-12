@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from abc import ABC
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Self
 
 from pypebbles import JsonDict
 from pytest_apex import GeneralistForger, MakerOf, SpecialistForger
 
+from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Entity
 
 
@@ -23,39 +23,19 @@ class CompanyInMemoryItem(Entity):
     address: AddressInMemoryItem
 
     @classmethod
-    def make(cls, using: Callable[[], Mapping[str, Any]]) -> CompanyInMemoryItem:
-        return cls.load(using())
-
-    @classmethod
-    def load(cls, raw: Mapping[str, Any]) -> CompanyInMemoryItem:
-        return cls(
-            name=raw["name"],
-            code=raw["code"],
-            address=AddressInMemoryItem.load(raw["address"]),
+    def formatter(cls) -> DataclassFormatter[Self]:
+        return DataclassFormatter(cls).with_nested(
+            address=AddressInMemoryItem.formatter()
         )
 
 
 @dataclass(frozen=True)
-class AddressInMemoryItem:
+class AddressInMemoryItem(Entity):
     street: str
     city: str
     state: str
     country: str
     zip: str
-
-    @classmethod
-    def make(cls, using: Callable[[], Mapping[str, Any]]) -> AddressInMemoryItem:
-        return cls.load(using())
-
-    @classmethod
-    def load(cls, raw: Mapping[str, Any]) -> AddressInMemoryItem:
-        return cls(
-            street=raw["street"],
-            city=raw["city"],
-            state=raw["state"],
-            country=raw["country"],
-            zip=raw["zip"],
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
