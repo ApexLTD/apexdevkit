@@ -27,7 +27,7 @@ def test_should_create(transport: RestTransport) -> None:
 def test_should_read_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
-        .item(with_id=apple.entity().id)
+        .item(with_id=apple.json()["id"])
         .using(transport)
         .read()
         .ensure(http_code=200)
@@ -66,7 +66,7 @@ def test_should_read_all(transport: RestTransport, apple: AppleForger) -> None:
 def test_should_update_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
-        .item(with_id=apple.entity().id)
+        .item(with_id=apple.json()["id"])
         .with_data(apple.json())
         .using(transport)
         .update()
@@ -91,7 +91,7 @@ def test_should_replace_one(transport: RestTransport, apple: AppleForger) -> Non
 def test_should_delete_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
-        .item(with_id=apple.entity().id)
+        .item(with_id=apple.json()["id"])
         .using(transport)
         .delete()
         .ensure(http_code=200)
@@ -103,9 +103,9 @@ def test_should_delete_one(transport: RestTransport, apple: AppleForger) -> None
 def test_should_sub_resource(apple: AppleForger, transport: RestTransport) -> None:
     (
         RestRequest()
-        .item(with_id=apple.entity().id)
+        .item(with_id=apple.json()["id"])
         .sub_resource(name=RestfulName("price"))
-        .item(with_id=apple.entity().id)
+        .item(with_id=apple.json()["id"])
         .using(transport)
         .delete()
         .ensure(http_code=200)
