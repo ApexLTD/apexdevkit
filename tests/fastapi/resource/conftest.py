@@ -10,7 +10,7 @@ from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
 from tests.forge import Forge
-from tests.forgers import AppleForger
+from tests.forgers import AppleForger, ForgerOf
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
 
 
 @pytest.fixture
-def apple(forge: Forge) -> AppleForger:
+def apple(forge: Forge) -> ForgerOf[Apple]:
     return forge.apple().cached()
 
 

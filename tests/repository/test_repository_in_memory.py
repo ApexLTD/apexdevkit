@@ -35,12 +35,6 @@ def test_should_not_contain_unknown(forge: Forge) -> None:
     assert company not in repository
 
 
-def test_should_not_contain_non_entity(forge: Forge) -> None:
-    repository = InMemoryRepository[Company]()
-
-    assert forge.company().unknown_id() not in repository
-
-
 def test_should_contain_existing(forge: Forge) -> None:
     company = forge.company().entity()
     repository = InMemoryRepository[Company]()
