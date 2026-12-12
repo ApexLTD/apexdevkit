@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from pypebbles import JsonDict
 from pypebbles.http.drivers import Httpx
 
 from apexdevkit.fastapi import RestfulRepository
@@ -10,7 +11,6 @@ from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
 from tests.forge import Forge
-from tests.forgers import AppleForger, ForgerOf
 
 
 @pytest.fixture
@@ -27,12 +27,12 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
 
 
 @pytest.fixture
-def apple(forge: Forge) -> ForgerOf[Apple]:
-    return forge.apple().cached()
+def apple(forge: Forge) -> JsonDict:
+    return forge.apple().json()
 
 
 @pytest.fixture
-def service(apple: AppleForger) -> RestfulService[Apple]:
+def service(apple: JsonDict) -> RestfulService[Apple]:
     return RestfulRepository(
-        repository=InMemoryRepository[Apple]().with_seeded(apple.entity())
+        repository=InMemoryRepository[Apple]().with_seeded(Apple.load(apple))
     )
