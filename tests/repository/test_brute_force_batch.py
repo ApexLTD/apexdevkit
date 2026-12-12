@@ -6,10 +6,10 @@ from tests.forge import Forge
 
 
 def test_should_load_missing(forge: Forge) -> None:
-    target = forge.animal().collection(of_the_size=1)
-    new = forge.animal().collection(of_the_size=2)
+    target = forge.animal().collection()
+    new = forge.animal().collection()
     storage = InMemoryRepository[Animal]().with_seeded(*target)
-    batch = BruteForceBatch(inner=storage)
+    batch = BruteForceBatch[Animal](inner=storage)
 
     loaded = batch.load(source=new)
 
@@ -18,10 +18,10 @@ def test_should_load_missing(forge: Forge) -> None:
 
 
 def test_should_not_load_existing(forge: Forge) -> None:
-    target = forge.animal().collection(of_the_size=1)
-    new = forge.animal().collection(of_the_size=2)
+    target = forge.animal().collection()
+    new = forge.animal().collection()
     storage = InMemoryRepository[Animal]().with_seeded(*target)
-    batch = BruteForceBatch(inner=storage)
+    batch = BruteForceBatch[Animal](inner=storage)
 
     loaded = batch.load(source=target + new)
 
@@ -30,10 +30,12 @@ def test_should_not_load_existing(forge: Forge) -> None:
 
 
 def test_should_prune_existing(forge: Forge) -> None:
-    current = forge.animal().collection(of_the_size=3)
+    current = forge.animal().collection()
     *remaining, removed = current
 
-    batch = BruteForceBatch(inner=InMemoryRepository[Animal]().with_seeded(*current))
+    batch = BruteForceBatch[Animal](
+        inner=InMemoryRepository[Animal]().with_seeded(*current)
+    )
 
     pruned = batch.prune(source=[removed])
 
@@ -42,9 +44,11 @@ def test_should_prune_existing(forge: Forge) -> None:
 
 
 def test_should_not_prune_missing(forge: Forge) -> None:
-    current = forge.animal().collection(of_the_size=2)
-    missing = forge.animal().collection(of_the_size=1)
-    batch = BruteForceBatch(inner=InMemoryRepository[Animal]().with_seeded(*current))
+    current = forge.animal().collection()
+    missing = forge.animal().collection()
+    batch = BruteForceBatch[Animal](
+        inner=InMemoryRepository[Animal]().with_seeded(*current)
+    )
 
     pruned = batch.prune(source=missing)
 
