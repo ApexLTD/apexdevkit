@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 
 from pypebbles import JsonDict
@@ -18,7 +17,7 @@ class AppleForger(ForgerOf[Apple]):
         return (
             JsonDict()
             .with_a(id=self.forge.uuid())
-            .and_a(color=random.choice(list(Color)).value)
+            .and_a(color=self.forge.choice(from_a=Color).value)
             .and_a(name=AppleNameForger().json())
         )
 
