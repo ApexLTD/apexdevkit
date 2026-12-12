@@ -25,8 +25,3 @@ class CompanyAddress(Entity):
     state: str
     country: str
     zip: str
-
-
-@dataclass(frozen=True, kw_only=True)
-class AppleItem(Entity):
-    color: str
