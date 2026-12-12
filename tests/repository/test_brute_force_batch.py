@@ -32,10 +32,8 @@ def test_should_not_load_existing(forge: Forge) -> None:
 def test_should_prune_existing(forge: Forge) -> None:
     current = forge.animal().collection()
     *remaining, removed = current
-
-    batch = BruteForceBatch[Animal](
-        inner=InMemoryRepository[Animal]().with_seeded(*current)
-    )
+    storage = InMemoryRepository[Animal]().with_seeded(*current)
+    batch = BruteForceBatch[Animal](inner=storage)
 
     pruned = batch.prune(source=[removed])
 
@@ -46,9 +44,8 @@ def test_should_prune_existing(forge: Forge) -> None:
 def test_should_not_prune_missing(forge: Forge) -> None:
     current = forge.animal().collection()
     missing = forge.animal().collection()
-    batch = BruteForceBatch[Animal](
-        inner=InMemoryRepository[Animal]().with_seeded(*current)
-    )
+    storage = InMemoryRepository[Animal]().with_seeded(*current)
+    batch = BruteForceBatch[Animal](inner=storage)
 
     pruned = batch.prune(source=missing)
 
