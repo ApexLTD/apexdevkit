@@ -9,7 +9,6 @@ from apexdevkit.fastapi.service import (
     RestfulRepository,
     RestfulResource,
 )
-from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import (
     InMemoryByteStore,
     InMemoryRepository,
@@ -28,7 +27,7 @@ def repository() -> Repository[Animal]:
 def service(repository: Repository[Animal]) -> RestfulResource[Animal]:
     return RestfulResource(
         service=RestfulRepository(repository),
-        formatter=DataclassFormatter(Animal),
+        formatter=Animal.Formatter(),
     )
 
 

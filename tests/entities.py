@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from apexdevkit.formatter import DataclassFormatter
@@ -19,4 +19,8 @@ class Animal(Entity):
 
     @classmethod
     def load(cls, raw: Mapping[str, Any]) -> Animal:
-        return DataclassFormatter(Animal).load(raw)
+        return cls.Formatter().load(raw)
+
+    @dataclass
+    class Formatter(DataclassFormatter["Animal"]):
+        resource: type[Animal] = field(default_factory=lambda: Animal)
