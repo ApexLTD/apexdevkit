@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import Any
+from typing import Any, Callable, Mapping
 
 import pytest
 
@@ -23,6 +25,14 @@ from tests.fake import FakeResource
 class Animal(Entity):
     name: str
     age: int
+
+    @classmethod
+    def make(cls, using: Callable[[], Mapping[str, Any]]):
+        return cls.load(using())
+
+    @classmethod
+    def load(cls, raw: Mapping[str, Any]) -> Animal:
+        return DataclassFormatter(Animal).load(raw)
 
 
 @dataclass(frozen=True)
@@ -133,15 +143,15 @@ def test_should_update_one(
 ) -> None:
     # Given
     initial = FakeAnimal().entity()
-    updated = FakeAnimal(id=initial.id, name=initial.name)
+    updated = FakeAnimal().json().with_a(id=initial.id).and_a(name=initial.name)
     repository.create(initial)
 
     # When
-    result = service.update_one(updated.entity().id, age=updated.entity().age)
+    result = service.update_one(initial.id, age=updated.value_of("age").to(int))
 
     # Then
-    assert result == updated.json()
-    assert repository.read(updated.entity().id) == updated.entity()
+    assert result == updated
+    assert repository.read(initial.id) == Animal.load(updated)
 
 
 def test_should_not_update_unknown(
