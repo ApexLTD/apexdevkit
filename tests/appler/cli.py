@@ -16,7 +16,6 @@ from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.router import Dependency
 
 from .core import Apple
-from .core.apple import AppleFormatter
 from .core.failure import FailingService
 from .infra.rest import AppleFields, PriceFields
 
@@ -25,7 +24,7 @@ def setup(service: RestfulService[Apple] | None = None) -> FastAPI:
     dependency = DependableBuilder.from_builder(
         RestfulResource.PreBuilt(
             instance=service or RestfulService[Apple](),
-            formatter=AppleFormatter(),
+            formatter=Apple.formatter(),
         )
     ).with_user(administrator)
 

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
+from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Entity
 
 if TYPE_CHECKING:
@@ -31,8 +32,8 @@ class Apple(Entity):
     color: Color
 
     @classmethod
-    def load(cls, raw: Mapping[str, Any]) -> Apple:
-        return AppleFormatter().load(raw)
+    def formatter(cls) -> DataclassFormatter[Self]:
+        return AppleFormatter()
 
 
 class AppleFormatter:
