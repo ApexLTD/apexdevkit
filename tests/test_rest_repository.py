@@ -27,7 +27,7 @@ def repository() -> Repository[Animal]:
 def service(repository: Repository[Animal]) -> RestfulResource[Animal]:
     return RestfulResource(
         service=RestfulRepository(repository),
-        formatter=Animal.Formatter(),
+        formatter=Animal.formatter(),
     )
 
 
