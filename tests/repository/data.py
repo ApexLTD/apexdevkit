@@ -23,11 +23,11 @@ class CompanyInMemoryItem(Entity):
     address: AddressInMemoryItem
 
     @classmethod
-    def make(cls, using: Callable[[], Mapping[str, Any]]):
+    def make(cls, using: Callable[[], Mapping[str, Any]]) -> CompanyInMemoryItem:
         return cls.load(using())
 
     @classmethod
-    def load(cls, raw: Mapping[str, Any]):
+    def load(cls, raw: Mapping[str, Any]) -> CompanyInMemoryItem:
         return cls(
             name=raw["name"],
             code=raw["code"],
@@ -44,11 +44,11 @@ class AddressInMemoryItem:
     zip: str
 
     @classmethod
-    def make(cls, using: Callable[[], Mapping[str, Any]]):
+    def make(cls, using: Callable[[], Mapping[str, Any]]) -> AddressInMemoryItem:
         return cls.load(using())
 
     @classmethod
-    def load(cls, raw: Mapping[str, Any]):
+    def load(cls, raw: Mapping[str, Any]) -> AddressInMemoryItem:
         return cls(
             street=raw["street"],
             city=raw["city"],

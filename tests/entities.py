@@ -14,7 +14,7 @@ class Animal(Entity):
     age: int
 
     @classmethod
-    def make(cls, using: Callable[[], Mapping[str, Any]]):
+    def make(cls, using: Callable[[], Mapping[str, Any]]) -> Animal:
         return cls.load(using())
 
     @classmethod
