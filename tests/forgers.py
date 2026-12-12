@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pypebbles import JsonDict
 from pytest_apex import GeneralistForger, MakerOf, SpecialistForger
 
+from tests.appler import Apple, Color, Name
 from tests.entities import Animal, Company, CompanyAddress
 
 
@@ -54,4 +55,29 @@ class AddressForger(ForgerOf[CompanyAddress]):
             .and_a(state=self.forge.faker.state())
             .and_a(country=self.forge.faker.country())
             .and_a(zip=self.forge.faker.zipcode())
+        )
+
+
+@dataclass(frozen=True)
+class AppleForger(ForgerOf[Apple]):
+    make: MakerOf[Apple] = Apple.make
+
+    def json(self) -> JsonDict:
+        return (
+            JsonDict()
+            .with_a(id=self.forge.uuid())
+            .and_a(color=self.forge.choice(from_a=Color).value)
+            .and_a(name=AppleNameForger().json())
+        )
+
+
+@dataclass(frozen=True)
+class AppleNameForger(ForgerOf[Name]):
+    make: MakerOf[Name] = Name.make
+
+    def json(self) -> JsonDict:
+        return (
+            JsonDict()
+            .with_a(scientific=self.forge.text(length=10))
+            .and_a(common=self.forge.text(length=10))
         )

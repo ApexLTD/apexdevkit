@@ -9,7 +9,7 @@ from apexdevkit.repository import InMemoryRepository
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
-from tests.fake import AppleForger
+from tests.forgers import AppleForger
 
 
 @pytest.fixture

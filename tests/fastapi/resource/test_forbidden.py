@@ -7,7 +7,7 @@ from pypebbles.http import Httpx
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.cli import setup_failing
-from tests.fake import AppleForger
+from tests.forgers import AppleForger
 
 
 @pytest.fixture
