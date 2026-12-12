@@ -1,27 +1,26 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
 from unittest.mock import ANY
 
 import pytest
 
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-
-if TYPE_CHECKING:
-    from tests.fastapi.fake import FakeApple
+from tests.fastapi.fake import FakeApple
 
 
-def test_should_create(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_create(transport: RestTransport) -> None:
+    apple = FakeApple().json()
+
     (
         RestRequest()
-        .with_data(apple.json())
+        .with_data(apple)
         .using(transport)
         .create()
         .ensure(http_code=201)
         .and_api_success()
         .with_code(201)
-        .and_item(apple.json().with_a(id=ANY))
+        .and_item(apple.with_a(id=ANY))
     )
 
 
