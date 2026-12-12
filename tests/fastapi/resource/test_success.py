@@ -6,11 +6,11 @@ import pytest
 
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.fake import FakeApple
+from tests.fake import AppleForger
 
 
 def test_should_create(transport: RestTransport) -> None:
-    apple = FakeApple().json()
+    apple = AppleForger().json()
 
     (
         RestRequest()
@@ -24,7 +24,7 @@ def test_should_create(transport: RestTransport) -> None:
     )
 
 
-def test_should_read_one(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_read_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
         .item(with_id=apple.entity().id)
@@ -38,7 +38,7 @@ def test_should_read_one(transport: RestTransport, apple: FakeApple) -> None:
 
 
 @pytest.mark.skip("Broken, needs override for RestfulRepository.read_many")
-def test_should_read_many(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_read_many(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
         .with_params(color="red")
@@ -51,7 +51,7 @@ def test_should_read_many(transport: RestTransport, apple: FakeApple) -> None:
     )
 
 
-def test_should_read_all(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_read_all(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
         .using(transport)
@@ -63,7 +63,7 @@ def test_should_read_all(transport: RestTransport, apple: FakeApple) -> None:
     )
 
 
-def test_should_update_one(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_update_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
         .item(with_id=apple.entity().id)
@@ -76,7 +76,7 @@ def test_should_update_one(transport: RestTransport, apple: FakeApple) -> None:
     )
 
 
-def test_should_replace_one(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_replace_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
         .with_data(apple.json())
@@ -88,7 +88,7 @@ def test_should_replace_one(transport: RestTransport, apple: FakeApple) -> None:
     )
 
 
-def test_should_delete_one(transport: RestTransport, apple: FakeApple) -> None:
+def test_should_delete_one(transport: RestTransport, apple: AppleForger) -> None:
     (
         RestRequest()
         .item(with_id=apple.entity().id)
@@ -100,7 +100,7 @@ def test_should_delete_one(transport: RestTransport, apple: FakeApple) -> None:
     )
 
 
-def test_should_sub_resource(apple: FakeApple, transport: RestTransport) -> None:
+def test_should_sub_resource(apple: AppleForger, transport: RestTransport) -> None:
     (
         RestRequest()
         .item(with_id=apple.entity().id)

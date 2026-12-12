@@ -9,7 +9,7 @@ from apexdevkit.repository import InMemoryRepository
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
-from tests.fake import FakeApple
+from tests.fake import AppleForger
 
 
 @pytest.fixture
@@ -26,12 +26,12 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
 
 
 @pytest.fixture
-def apple() -> FakeApple:
-    return FakeApple().cached()
+def apple() -> AppleForger:
+    return AppleForger().cached()
 
 
 @pytest.fixture
-def service(apple: FakeApple) -> RestfulService[Apple]:
+def service(apple: AppleForger) -> RestfulService[Apple]:
     return RestfulRepository(
         repository=InMemoryRepository[Apple]().with_seeded(apple.entity())
     )

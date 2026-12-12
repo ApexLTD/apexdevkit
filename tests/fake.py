@@ -31,7 +31,7 @@ class FakeResource[ItemT]:
 
 
 @dataclass(frozen=True)
-class FakeApple(ForgerOf[Apple]):
+class AppleForger(ForgerOf[Apple]):
     make: MakerOf[Apple] = Apple.make
 
     def json(self) -> JsonDict:

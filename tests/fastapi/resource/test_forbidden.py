@@ -7,7 +7,7 @@ from pypebbles.http import Httpx
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.cli import setup_failing
-from tests.fake import FakeApple
+from tests.fake import AppleForger
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def transport() -> RestTransport:
 def test_should_not_create_forbidden(transport: RestTransport) -> None:
     (
         RestRequest()
-        .with_data(FakeApple().json())
+        .with_data(AppleForger().json())
         .using(transport)
         .create()
         .ensure(http_code=403)
@@ -75,7 +75,7 @@ def test_should_not_read_all_forbidden(transport: RestTransport) -> None:
 
 
 def test_should_not_update_forbidden(transport: RestTransport) -> None:
-    apple = FakeApple().json()
+    apple = AppleForger().json()
 
     (
         RestRequest()
@@ -93,7 +93,7 @@ def test_should_not_update_forbidden(transport: RestTransport) -> None:
 def test_should_not_replace_forbidden(transport: RestTransport) -> None:
     (
         RestRequest()
-        .with_data(FakeApple().json())
+        .with_data(AppleForger().json())
         .using(transport)
         .replace()
         .ensure(http_code=403)
@@ -106,7 +106,7 @@ def test_should_not_replace_forbidden(transport: RestTransport) -> None:
 def test_should_not_delete_forbidden(transport: RestTransport) -> None:
     (
         RestRequest()
-        .item(with_id=FakeApple().json().value_of("id").to(str))
+        .item(with_id=AppleForger().json().value_of("id").to(str))
         .using(transport)
         .delete()
         .ensure(http_code=403)

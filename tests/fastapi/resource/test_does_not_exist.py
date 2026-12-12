@@ -7,7 +7,7 @@ from pypebbles.http import Httpx
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.cli import setup_failing
-from tests.fake import FakeApple
+from tests.fake import AppleForger
 
 
 @pytest.fixture
@@ -37,7 +37,7 @@ def test_should_not_read_unknown(transport: RestTransport) -> None:
 
 
 def test_should_not_update_unknown(transport: RestTransport) -> None:
-    apple = FakeApple().json()
+    apple = AppleForger().json()
 
     (
         RestRequest()
@@ -53,7 +53,7 @@ def test_should_not_update_unknown(transport: RestTransport) -> None:
 
 
 def test_should_not_replace_unknown(transport: RestTransport) -> None:
-    apple = FakeApple().json()
+    apple = AppleForger().json()
 
     (
         RestRequest()
@@ -68,7 +68,7 @@ def test_should_not_replace_unknown(transport: RestTransport) -> None:
 
 
 def test_should_not_delete_unknown(transport: RestTransport) -> None:
-    apple = FakeApple().json()
+    apple = AppleForger().json()
 
     (
         RestRequest()

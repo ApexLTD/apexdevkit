@@ -5,7 +5,7 @@ from pypebbles.http import Httpx
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.cli import setup_failing
-from tests.fake import FakeApple
+from tests.fake import AppleForger
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def transport() -> RestTransport:
 def test_should_not_create_existing(transport: RestTransport) -> None:
     (
         RestRequest()
-        .with_data(FakeApple().json())
+        .with_data(AppleForger().json())
         .using(transport)
         .create()
         .ensure(http_code=409)
