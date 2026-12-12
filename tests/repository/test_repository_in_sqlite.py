@@ -27,6 +27,7 @@ def setup() -> DatabaseCommand:
             id    TEXT NOT NULL PRIMARY KEY,
             name  TEXT NOT NULL,
             age   INTEGER NOT NULL,
+            parent INTEGER NOT NULL,
 
             UNIQUE (id)
         );
@@ -46,6 +47,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[Animal]:
             .with_a(SqlField("id").as_id())
             .and_a(SqlField("name"))
             .and_a(SqlField("age"))
+            .and_a(SqlField("parent"))
             .build(with_a=Animal.formatter())
         ),
     )

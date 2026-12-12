@@ -10,6 +10,8 @@ class Animal(Entity):
     name: str
     age: int
 
+    parent: int = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class Company(Entity):

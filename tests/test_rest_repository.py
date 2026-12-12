@@ -108,16 +108,16 @@ def test_should_update_one(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    initial = forge.animal().entity()
-    updated = forge.animal().json().with_a(id=initial.id).and_a(name=initial.name)
-    repository.create(initial)
+    animal = forge.animal().cached()
+    updated = animal.json().with_a(age=forge.animal().entity().age)
+    repository.create(animal.entity())
 
     # When
-    result = service.update_one(initial.id, age=updated.value_of("age").to(int))
+    result = service.update_one(animal.entity().id, age=updated.value_of("age").to(int))
 
     # Then
     assert result == updated
-    assert repository.read(initial.id) == Animal.load(updated)
+    assert repository.read(animal.entity().id) == Animal.load(updated)
 
 
 def test_should_not_update_unknown(

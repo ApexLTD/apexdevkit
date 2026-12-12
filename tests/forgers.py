@@ -25,6 +25,7 @@ class AnimalForger(ForgerOf[Animal]):
             .with_a(id=self.forge.uuid())
             .and_a(name=self.forge.text(length=10))
             .and_a(age=self.forge.integer(at_most=100000))
+            .and_a(parent=self.forge.integer(at_most=20))
             .and_a(idempotency_id=None)
         )
 
