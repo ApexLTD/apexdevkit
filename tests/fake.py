@@ -1,33 +1,13 @@
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
-from functools import cached_property
+from dataclasses import dataclass
 
 from pypebbles import JsonDict
-from pytest_apex import GeneralistForger, MakerOf
+from pytest_apex import MakerOf
 
 from tests.appler import Apple, Color, Name
 from tests.forgers import ForgerOf
-
-
-@dataclass(frozen=True)
-class FakeResource[ItemT]:
-    item_type: type[ItemT] = field()
-    forge: GeneralistForger = field(default_factory=GeneralistForger)
-
-    @cached_property
-    def _raw(self) -> JsonDict:
-        return {}
-
-    def unknown_id(self) -> str:
-        return self.forge.text(length=32)
-
-    def json(self) -> JsonDict:
-        return JsonDict(self._raw)
-
-    def entity(self) -> ItemT:
-        return self.item_type(**self.json())
 
 
 @dataclass(frozen=True)
