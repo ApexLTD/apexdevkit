@@ -6,7 +6,6 @@ from functools import cached_property
 from typing import Any
 
 from tests.appler import Apple, Color
-from tests.appler.sample_api import AppleFormatter
 from tests.fake import FakeResource
 
 
@@ -26,4 +25,4 @@ class FakeApple(FakeResource[Apple]):
         }
 
     def entity(self) -> Apple:
-        return AppleFormatter().load(self.json())
+        return Apple.load(self.json())
