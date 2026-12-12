@@ -2,38 +2,17 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass, field
-from typing import Self
 
 from pypebbles import JsonDict
 from pytest_apex import GeneralistForger, MakerOf, SpecialistForger
 
-from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Entity
+from tests.entities import Company, CompanyAddress
 
 
 @dataclass(frozen=True, kw_only=True)
 class AppleItem(Entity):
     color: str
-
-
-@dataclass(frozen=True, kw_only=True)
-class Company(Entity):
-    name: str
-    code: str
-    address: CompanyAddress
-
-    @classmethod
-    def formatter(cls) -> DataclassFormatter[Self]:
-        return DataclassFormatter(cls).with_nested(address=CompanyAddress.formatter())
-
-
-@dataclass(frozen=True)
-class CompanyAddress(Entity):
-    street: str
-    city: str
-    state: str
-    country: str
-    zip: str
 
 
 @dataclass(frozen=True, kw_only=True)

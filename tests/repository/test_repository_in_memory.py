@@ -6,7 +6,8 @@ import pytest
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository.in_memory import InMemoryRepository
-from tests.repository.data import Company, CompanyForger
+from tests.entities import Company
+from tests.repository.data import CompanyForger
 
 
 def test_should_not_read_unknown() -> None:
