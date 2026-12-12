@@ -1,4 +1,3 @@
-from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,7 +6,7 @@ from pypebbles.http import Httpx
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
 from tests.appler.cli import setup_failing
-from tests.forgers import AppleForger
+from tests.forge import Forge
 
 
 @pytest.fixture
@@ -23,10 +22,10 @@ def transport() -> RestTransport:
     )
 
 
-def test_should_not_read_unknown(transport: RestTransport) -> None:
+def test_should_not_read_unknown(forge: Forge, transport: RestTransport) -> None:
     (
         RestRequest()
-        .item(with_id=uuid4())
+        .item(with_id=forge.apple().unknown_id())
         .using(transport)
         .read()
         .ensure(http_code=404)
@@ -36,8 +35,8 @@ def test_should_not_read_unknown(transport: RestTransport) -> None:
     )
 
 
-def test_should_not_update_unknown(transport: RestTransport) -> None:
-    apple = AppleForger().json()
+def test_should_not_update_unknown(forge: Forge, transport: RestTransport) -> None:
+    apple = forge.apple().json()
 
     (
         RestRequest()
@@ -52,8 +51,8 @@ def test_should_not_update_unknown(transport: RestTransport) -> None:
     )
 
 
-def test_should_not_replace_unknown(transport: RestTransport) -> None:
-    apple = AppleForger().json()
+def test_should_not_replace_unknown(forge: Forge, transport: RestTransport) -> None:
+    apple = forge.apple().json()
 
     (
         RestRequest()
@@ -67,8 +66,8 @@ def test_should_not_replace_unknown(transport: RestTransport) -> None:
     )
 
 
-def test_should_not_delete_unknown(transport: RestTransport) -> None:
-    apple = AppleForger().json()
+def test_should_not_delete_unknown(forge: Forge, transport: RestTransport) -> None:
+    apple = forge.apple().json()
 
     (
         RestRequest()

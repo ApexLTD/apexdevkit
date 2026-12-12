@@ -9,6 +9,7 @@ from apexdevkit.repository import InMemoryRepository
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
+from tests.forge import Forge
 from tests.forgers import AppleForger
 
 
@@ -26,8 +27,8 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
 
 
 @pytest.fixture
-def apple() -> AppleForger:
-    return AppleForger().cached()
+def apple(forge: Forge) -> AppleForger:
+    return forge.apple().cached()
 
 
 @pytest.fixture
