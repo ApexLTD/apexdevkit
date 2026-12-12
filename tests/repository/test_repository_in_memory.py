@@ -6,13 +6,13 @@ import pytest
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository.in_memory import InMemoryRepository
-from tests.repository.data import CompanyForger, CompanyInMemoryItem
+from tests.repository.data import Company, CompanyForger
 
 
 def test_should_not_read_unknown() -> None:
     unknown_id = CompanyForger().unknown_id()
 
-    repository = InMemoryRepository[CompanyInMemoryItem]()
+    repository = InMemoryRepository[Company]()
 
     with pytest.raises(DoesNotExistError):
         repository.read(unknown_id)
@@ -20,7 +20,7 @@ def test_should_not_read_unknown() -> None:
 
 def test_should_persist() -> None:
     company = CompanyForger().entity()
-    repository = InMemoryRepository[CompanyInMemoryItem]()
+    repository = InMemoryRepository[Company]()
 
     repository.create(company)
 
@@ -30,20 +30,20 @@ def test_should_persist() -> None:
 def test_should_not_contain_unknown() -> None:
     company = CompanyForger().entity()
 
-    repository = InMemoryRepository[CompanyInMemoryItem]()
+    repository = InMemoryRepository[Company]()
 
     assert company not in repository
 
 
 def test_should_not_contain_non_entity() -> None:
-    repository = InMemoryRepository[CompanyInMemoryItem]()
+    repository = InMemoryRepository[Company]()
 
     assert uuid4() not in repository
 
 
 def test_should_contain_existing() -> None:
     company = CompanyForger().entity()
-    repository = InMemoryRepository[CompanyInMemoryItem]()
+    repository = InMemoryRepository[Company]()
 
     repository.create(company)
 
@@ -52,9 +52,7 @@ def test_should_contain_existing() -> None:
 
 def test_should_read_by_custom_field() -> None:
     company = CompanyForger().entity()
-    repository = InMemoryRepository[CompanyInMemoryItem]().with_key(
-        AttributeKey("code")
-    )
+    repository = InMemoryRepository[Company]().with_key(AttributeKey("code"))
 
     repository.create(company)
 
@@ -64,7 +62,7 @@ def test_should_read_by_custom_field() -> None:
 def test_should_not_duplicate() -> None:
     company = CompanyForger().entity()
     repository = (
-        InMemoryRepository[CompanyInMemoryItem]()
+        InMemoryRepository[Company]()
         .with_key(function=lambda item: f"code<{item.code}>")
         .and_seeded(company)
     )
@@ -81,7 +79,7 @@ def test_should_not_duplicate() -> None:
 def test_should_not_not_duplicate_many_fields() -> None:
     company = CompanyForger().entity()
     repository = (
-        InMemoryRepository[CompanyInMemoryItem]()
+        InMemoryRepository[Company]()
         .with_key(function=lambda item: f"code<{item.code}>")
         .and_key(function=lambda item: f"name<{item.name}>")
         .and_seeded(company)
@@ -97,7 +95,7 @@ def test_should_not_not_duplicate_many_fields() -> None:
 
 def test_should_list() -> None:
     companies = CompanyForger().collection()
-    repository = InMemoryRepository[CompanyInMemoryItem]().and_seeded(*companies)
+    repository = InMemoryRepository[Company]().and_seeded(*companies)
 
     assert len(repository) == len(companies)
     assert all(company in companies for company in repository)
@@ -105,7 +103,7 @@ def test_should_list() -> None:
 
 def test_should_update() -> None:
     company = CompanyForger().entity()
-    repository = InMemoryRepository[CompanyInMemoryItem]().with_seeded(company)
+    repository = InMemoryRepository[Company]().with_seeded(company)
 
     updated = replace(CompanyForger().entity(), id=company.id)
     repository.update(updated)
@@ -117,12 +115,12 @@ def test_should_not_delete_unknown() -> None:
     unknown_id = CompanyForger().unknown_id()
 
     with pytest.raises(DoesNotExistError):
-        InMemoryRepository[CompanyInMemoryItem]().delete(unknown_id)
+        InMemoryRepository[Company]().delete(unknown_id)
 
 
 def test_should_delete() -> None:
     company = CompanyForger().entity()
-    repository = InMemoryRepository[CompanyInMemoryItem]().with_seeded(company)
+    repository = InMemoryRepository[Company]().with_seeded(company)
 
     repository.delete(company.id)
 

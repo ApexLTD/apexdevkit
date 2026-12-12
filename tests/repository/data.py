@@ -17,20 +17,18 @@ class AppleItem(Entity):
 
 
 @dataclass(frozen=True, kw_only=True)
-class CompanyInMemoryItem(Entity):
+class Company(Entity):
     name: str
     code: str
-    address: AddressInMemoryItem
+    address: CompanyAddress
 
     @classmethod
     def formatter(cls) -> DataclassFormatter[Self]:
-        return DataclassFormatter(cls).with_nested(
-            address=AddressInMemoryItem.formatter()
-        )
+        return DataclassFormatter(cls).with_nested(address=CompanyAddress.formatter())
 
 
 @dataclass(frozen=True)
-class AddressInMemoryItem(Entity):
+class CompanyAddress(Entity):
     street: str
     city: str
     state: str
@@ -44,8 +42,8 @@ class ForgerOf[T](SpecialistForger[JsonDict, T], ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
-class CompanyForger(ForgerOf[CompanyInMemoryItem]):
-    make: MakerOf[CompanyInMemoryItem] = CompanyInMemoryItem.make
+class CompanyForger(ForgerOf[Company]):
+    make: MakerOf[Company] = Company.make
 
     def json(self) -> JsonDict:
         return (
@@ -58,8 +56,8 @@ class CompanyForger(ForgerOf[CompanyInMemoryItem]):
 
 
 @dataclass(frozen=True)
-class AddressForger(ForgerOf[AddressInMemoryItem]):
-    make: MakerOf[AddressInMemoryItem] = AddressInMemoryItem.make
+class AddressForger(ForgerOf[CompanyAddress]):
+    make: MakerOf[CompanyAddress] = CompanyAddress.make
 
     def json(self) -> JsonDict:
         return (
