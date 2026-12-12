@@ -6,7 +6,7 @@ import pytest
 
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.fastapi.fake import FakeApple
+from tests.fake import FakeApple
 
 
 def test_should_create(transport: RestTransport) -> None:
