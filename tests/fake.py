@@ -3,7 +3,6 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import Any
 
 from pypebbles import JsonDict
 from pytest_apex import GeneralistForger
@@ -17,7 +16,7 @@ class FakeResource[ItemT]:
     forge: GeneralistForger = field(default_factory=GeneralistForger)
 
     @cached_property
-    def _raw(self) -> dict[str, Any]:
+    def _raw(self) -> JsonDict:
         return {}
 
     def unknown_id(self) -> str:
@@ -35,15 +34,18 @@ class FakeApple(FakeResource[Apple]):
     item_type: type[Apple] = Apple
 
     @cached_property
-    def _raw(self) -> dict[str, Any]:
-        return {
-            "id": self.forge.uuid(),
-            "name": {
-                "scientific": self.forge.text(length=10),
-                "common": self.forge.text(length=10),
-            },
-            "color": random.choice(list(Color)).value,
-        }
+    def _raw(self) -> JsonDict:
+        return (
+            JsonDict()
+            .with_a(id=self.forge.uuid())
+            .and_a(color=random.choice(list(Color)).value)
+            .and_a(
+                name={
+                    "scientific": self.forge.text(length=10),
+                    "common": self.forge.text(length=10),
+                }
+            )
+        )
 
     def entity(self) -> Apple:
         return Apple.load(self.json())
