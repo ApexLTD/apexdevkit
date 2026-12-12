@@ -6,7 +6,7 @@ from pypebbles.http.drivers import Httpx
 from apexdevkit.fastapi import RestfulRepository
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.service import RestfulService
-from apexdevkit.repository import InMemoryRepository
+from apexdevkit.repository import InMemoryRepository, Repository
 from apexdevkit.testing import RestTransport
 from tests.appler import Apple
 from tests.appler.cli import setup
@@ -27,12 +27,17 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
 
 
 @pytest.fixture
+def service(apple: JsonDict, storage: Repository[Apple]) -> RestfulService[Apple]:
+    storage.create(Apple.load(apple))
+
+    return RestfulRepository(repository=storage)
+
+
+@pytest.fixture
 def apple(forge: Forge) -> JsonDict:
     return forge.apple().json()
 
 
 @pytest.fixture
-def service(apple: JsonDict) -> RestfulService[Apple]:
-    return RestfulRepository(
-        repository=InMemoryRepository[Apple]().with_seeded(Apple.load(apple))
-    )
+def storage() -> Repository[Apple]:
+    return InMemoryRepository[Apple]()
