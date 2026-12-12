@@ -9,11 +9,6 @@ from pytest_apex import GeneralistForger
 
 
 @dataclass(frozen=True)
-class Fake(GeneralistForger):
-    pass
-
-
-@dataclass(frozen=True)
 class FakeResource[ItemT]:
     item_type: type[ItemT] = field()
     forge: GeneralistForger = field(default_factory=GeneralistForger)
