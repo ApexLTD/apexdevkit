@@ -8,8 +8,7 @@ from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Database, MsSqlRepository
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField
-
-from .data import AppleItem
+from tests.entities import AppleItem
 
 TABLE = (
     AutoMsSqlTable()

@@ -6,11 +6,6 @@ from apexdevkit.repository import Entity
 
 
 @dataclass(frozen=True, kw_only=True)
-class AppleItem(Entity):
-    color: str
-
-
-@dataclass(frozen=True, kw_only=True)
 class SqliteTableItem(Entity):
     name: str
     count: int

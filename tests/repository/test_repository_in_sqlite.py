@@ -13,8 +13,7 @@ from apexdevkit.repository import (
 )
 from apexdevkit.repository.sql import SqlField
 from apexdevkit.repository.sqlite import AutoSqliteTable
-
-from .data import AppleItem
+from tests.entities import AppleItem
 
 TABLE = f"{Path(__file__).stem}_ITEM"
 

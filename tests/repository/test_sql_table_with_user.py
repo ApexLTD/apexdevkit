@@ -3,8 +3,7 @@ import pytest
 from apexdevkit.repository.core import DatabaseCommand
 from apexdevkit.repository.mssql import TableWithUser
 from apexdevkit.repository.sql import SqlTable
-
-from .data import AppleItem
+from tests.entities import AppleItem
 
 
 class FakeTable(SqlTable[AppleItem]):

@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from apexdevkit.repository import BruteForceBatch, InMemoryRepository
-from tests.repository.data import AppleItem
+from tests.entities import AppleItem
 
 
 def test_should_load_missing() -> None:
