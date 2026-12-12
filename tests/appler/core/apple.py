@@ -21,7 +21,7 @@ class Color(Enum):
 
 
 @dataclass(frozen=True)
-class Name:
+class Name(Entity):
     common: str
     scientific: str
 

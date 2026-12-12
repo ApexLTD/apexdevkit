@@ -5,9 +5,10 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 from pypebbles import JsonDict
-from pytest_apex import GeneralistForger
+from pytest_apex import GeneralistForger, MakerOf
 
-from tests.appler import Apple, Color
+from tests.appler import Apple, Color, Name
+from tests.forgers import ForgerOf
 
 
 @dataclass(frozen=True)
@@ -39,13 +40,20 @@ class FakeApple(FakeResource[Apple]):
             JsonDict()
             .with_a(id=self.forge.uuid())
             .and_a(color=random.choice(list(Color)).value)
-            .and_a(
-                name={
-                    "scientific": self.forge.text(length=10),
-                    "common": self.forge.text(length=10),
-                }
-            )
+            .and_a(name=AppleNameForger().json())
         )
 
     def entity(self) -> Apple:
         return Apple.load(self.json())
+
+
+@dataclass(frozen=True)
+class AppleNameForger(ForgerOf[Name]):
+    make: MakerOf[Name] = Name.make
+
+    def json(self) -> JsonDict:
+        return (
+            JsonDict()
+            .with_a(scientific=self.forge.text(length=10))
+            .and_a(common=self.forge.text(length=10))
+        )
