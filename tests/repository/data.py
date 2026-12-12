@@ -10,4 +10,4 @@ class SqliteTableItem(Entity):
     name: str
     count: int
 
-    parent: int | None = None
+    parent: int = 0
