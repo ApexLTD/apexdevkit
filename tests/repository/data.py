@@ -8,6 +8,6 @@ from apexdevkit.repository import Entity
 @dataclass(frozen=True, kw_only=True)
 class SqliteTableItem(Entity):
     name: str
-    count: int
+    age: int
 
     parent: int = 0

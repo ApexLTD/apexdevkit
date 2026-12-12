@@ -20,7 +20,7 @@ def setup() -> DatabaseCommand:
         (
             id     TEXT NOT NULL PRIMARY KEY,
             name   TEXT NOT NULL,
-            count  INT  NOT NULL,
+            age  INT  NOT NULL,
             parent INT  NOT NULL,
             fixed  INT  NOT NULL,
 
@@ -32,7 +32,7 @@ def setup() -> DatabaseCommand:
 
 @pytest.fixture
 def item() -> SqliteTableItem:
-    return SqliteTableItem(id=str(uuid4()), name="item", count=1, parent=0)
+    return SqliteTableItem(id=str(uuid4()), name="item", age=1, parent=0)
 
 
 @pytest.fixture
@@ -46,7 +46,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[SqliteTableItem]:
             .with_name(TABLE)
             .and_a(SqlField("id").as_id().composite())
             .and_a(SqlField("name").selectable())
-            .and_a(SqlField("count"))
+            .and_a(SqlField("age"))
             .and_a(SqlField("parent").parent(value=0))
             .and_a(SqlField("fixed").fixed(value=1))
             .build(with_a=SqliteTableItem.formatter())
@@ -104,7 +104,7 @@ def test_should_persist_update(
     repository: SqliteRepository[SqliteTableItem],
     item: SqliteTableItem,
 ) -> None:
-    old_item = SqliteTableItem(id=item.id, name="new", count=0)
+    old_item = SqliteTableItem(id=item.id, name="new", age=0)
     repository.create(old_item)
 
     repository.update(item)
