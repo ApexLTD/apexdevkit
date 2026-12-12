@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol, Self
 from uuid import uuid4
+
+from apexdevkit.formatter import DataclassFormatter
 
 
 def _uuid() -> str:
@@ -14,6 +16,18 @@ def _uuid() -> str:
 class Entity:
     id: str = field(default_factory=_uuid)
     idempotency_id: str | None = field(default=None)
+
+    @classmethod
+    def make(cls, using: Callable[[], Mapping[str, Any]]) -> Self:
+        return cls.load(using())
+
+    @classmethod
+    def load(cls, raw: Mapping[str, Any]) -> Self:
+        return cls.formatter().load(raw)
+
+    @classmethod
+    def formatter(cls) -> DataclassFormatter[Self]:
+        return DataclassFormatter(cls)
 
 
 class Repository[T: Entity](Collection[T], Protocol):
