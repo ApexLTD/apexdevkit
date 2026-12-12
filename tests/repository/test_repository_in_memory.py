@@ -1,3 +1,4 @@
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -5,12 +6,11 @@ import pytest
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository.in_memory import InMemoryRepository
-from tests.fake import Fake
-from tests.repository.data import CompanyInMemoryItem
+from tests.repository.data import CompanyForger, CompanyInMemoryItem
 
 
 def test_should_not_read_unknown() -> None:
-    unknown_id = Fake().uuid()
+    unknown_id = CompanyForger().unknown_id()
 
     repository = InMemoryRepository[CompanyInMemoryItem]()
 
@@ -19,7 +19,7 @@ def test_should_not_read_unknown() -> None:
 
 
 def test_should_persist() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = InMemoryRepository[CompanyInMemoryItem]()
 
     repository.create(company)
@@ -28,7 +28,7 @@ def test_should_persist() -> None:
 
 
 def test_should_not_contain_unknown() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
 
     repository = InMemoryRepository[CompanyInMemoryItem]()
 
@@ -42,7 +42,7 @@ def test_should_not_contain_non_entity() -> None:
 
 
 def test_should_contain_existing() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = InMemoryRepository[CompanyInMemoryItem]()
 
     repository.create(company)
@@ -51,7 +51,7 @@ def test_should_contain_existing() -> None:
 
 
 def test_should_read_by_custom_field() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = InMemoryRepository[CompanyInMemoryItem]().with_key(
         AttributeKey("code")
     )
@@ -62,14 +62,14 @@ def test_should_read_by_custom_field() -> None:
 
 
 def test_should_not_duplicate() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = (
         InMemoryRepository[CompanyInMemoryItem]()
         .with_key(function=lambda item: f"code<{item.code}>")
         .and_seeded(company)
     )
 
-    duplicate = CompanyInMemoryItem.fake(code=company.code)
+    duplicate = replace(CompanyForger().entity(), code=company.code)
     with pytest.raises(ExistsError) as cm:
         repository.create(duplicate)
 
@@ -79,7 +79,7 @@ def test_should_not_duplicate() -> None:
 
 @pytest.mark.skip(reason="Removed intentionally")
 def test_should_not_not_duplicate_many_fields() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = (
         InMemoryRepository[CompanyInMemoryItem]()
         .with_key(function=lambda item: f"code<{item.code}>")
@@ -87,7 +87,7 @@ def test_should_not_not_duplicate_many_fields() -> None:
         .and_seeded(company)
     )
 
-    duplicate = CompanyInMemoryItem.fake(name=company.name, code=company.code)
+    duplicate = replace(CompanyForger().entity(), name=company.name, code=company.code)
     with pytest.raises(ExistsError) as cm:
         repository.create(duplicate)
 
@@ -96,7 +96,7 @@ def test_should_not_not_duplicate_many_fields() -> None:
 
 
 def test_should_list() -> None:
-    companies = [CompanyInMemoryItem.fake() for _ in range(10)]
+    companies = CompanyForger().collection()
     repository = InMemoryRepository[CompanyInMemoryItem]().and_seeded(*companies)
 
     assert len(repository) == len(companies)
@@ -104,24 +104,24 @@ def test_should_list() -> None:
 
 
 def test_should_update() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = InMemoryRepository[CompanyInMemoryItem]().with_seeded(company)
 
-    updated = CompanyInMemoryItem.fake(id=company.id)
+    updated = replace(CompanyForger().entity(), id=company.id)
     repository.update(updated)
 
     assert repository.read(company.id) == updated
 
 
 def test_should_not_delete_unknown() -> None:
-    unknown_id = Fake().uuid()
+    unknown_id = CompanyForger().unknown_id()
 
     with pytest.raises(DoesNotExistError):
         InMemoryRepository[CompanyInMemoryItem]().delete(unknown_id)
 
 
 def test_should_delete() -> None:
-    company = CompanyInMemoryItem.fake()
+    company = CompanyForger().entity()
     repository = InMemoryRepository[CompanyInMemoryItem]().with_seeded(company)
 
     repository.delete(company.id)

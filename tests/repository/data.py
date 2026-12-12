@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 from pypebbles import JsonDict
@@ -33,10 +33,6 @@ class CompanyInMemoryItem(Entity):
             code=raw["code"],
             address=AddressInMemoryItem.load(raw["address"]),
         )
-
-    @classmethod
-    def fake(cls, **kwargs: Any) -> CompanyInMemoryItem:
-        return replace(CompanyForger().entity(), **kwargs)
 
 
 @dataclass(frozen=True)
