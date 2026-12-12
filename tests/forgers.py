@@ -15,7 +15,7 @@ class ForgerOf[T](SpecialistForger[JsonDict, T], ABC):
 
 
 @dataclass(frozen=True)
-class FakeAnimal(ForgerOf[Animal]):
+class AnimalForger(ForgerOf[Animal]):
     make: MakerOf[Animal] = Animal.make
 
     def json(self) -> JsonDict:
