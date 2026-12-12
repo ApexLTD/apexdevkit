@@ -31,20 +31,16 @@ class FakeResource[ItemT]:
 
 
 @dataclass(frozen=True)
-class FakeApple(FakeResource[Apple]):
-    item_type: type[Apple] = Apple
+class FakeApple(ForgerOf[Apple]):
+    make: MakerOf[Apple] = Apple.make
 
-    @cached_property
-    def _raw(self) -> JsonDict:
+    def json(self) -> JsonDict:
         return (
             JsonDict()
             .with_a(id=self.forge.uuid())
             .and_a(color=random.choice(list(Color)).value)
             .and_a(name=AppleNameForger().json())
         )
-
-    def entity(self) -> Apple:
-        return Apple.load(self.json())
 
 
 @dataclass(frozen=True)

@@ -27,7 +27,7 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
 
 @pytest.fixture
 def apple() -> FakeApple:
-    return FakeApple()
+    return FakeApple().cached()
 
 
 @pytest.fixture
