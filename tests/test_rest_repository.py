@@ -1,13 +1,8 @@
 from __future__ import annotations
 
-from abc import ABC
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
-from typing import Any
+from dataclasses import replace
 
 import pytest
-from pypebbles import JsonDict
-from pytest_apex import SpecialistForger, GeneralistForger, MakerOf
 
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.fastapi.service import (
@@ -16,44 +11,12 @@ from apexdevkit.fastapi.service import (
 )
 from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import (
-    Entity,
     InMemoryByteStore,
     InMemoryRepository,
     Repository,
 )
-
-
-@dataclass(frozen=True, kw_only=True)
-class Animal(Entity):
-    name: str
-    age: int
-
-    @classmethod
-    def make(cls, using: Callable[[], Mapping[str, Any]]):
-        return cls.load(using())
-
-    @classmethod
-    def load(cls, raw: Mapping[str, Any]) -> Animal:
-        return DataclassFormatter(Animal).load(raw)
-
-
-@dataclass(frozen=True, kw_only=True)
-class ForgerOf[T](SpecialistForger[JsonDict, T], ABC):
-    forge: GeneralistForger = field(default_factory=GeneralistForger)
-
-
-@dataclass(frozen=True)
-class FakeAnimal(ForgerOf[Animal]):
-    make: MakerOf[Animal] = Animal.make
-
-    def json(self) -> JsonDict:
-        return (
-            JsonDict()
-            .with_a(id=self.forge.uuid())
-            .and_a(name=self.forge.text(length=10))
-            .and_a(age=self.forge.integer(at_most=100000))
-            .and_a(idempotency_id=None)
-        )
+from tests.entities import Animal
+from tests.forgers import FakeAnimal
 
 
 @pytest.fixture
