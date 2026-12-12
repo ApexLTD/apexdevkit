@@ -1,10 +1,13 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from functools import cached_property
-from typing import Any, Callable, Mapping
+from abc import ABC
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field, replace
+from typing import Any
 
 import pytest
+from pypebbles import JsonDict
+from pytest_apex import SpecialistForger, GeneralistForger, MakerOf
 
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.fastapi.service import (
@@ -18,7 +21,6 @@ from apexdevkit.repository import (
     InMemoryRepository,
     Repository,
 )
-from tests.fake import FakeResource
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -35,20 +37,23 @@ class Animal(Entity):
         return DataclassFormatter(Animal).load(raw)
 
 
-@dataclass(frozen=True)
-class FakeAnimal(FakeResource[Animal]):
-    id: str | None = None
-    name: str | None = None
-    item_type: type[Animal] = field(default=Animal)
+@dataclass(frozen=True, kw_only=True)
+class ForgerOf[T](SpecialistForger[JsonDict, T], ABC):
+    forge: GeneralistForger = field(default_factory=GeneralistForger)
 
-    @cached_property
-    def _raw(self) -> dict[str, Any]:
-        return {
-            "id": self.id or self.forge.uuid(),
-            "name": self.name or self.forge.text(length=10),
-            "age": self.forge.integer(at_most=100000),
-            "idempotency_id": None,
-        }
+
+@dataclass(frozen=True)
+class FakeAnimal(ForgerOf[Animal]):
+    make: MakerOf[Animal] = Animal.make
+
+    def json(self) -> JsonDict:
+        return (
+            JsonDict()
+            .with_a(id=self.forge.uuid())
+            .and_a(name=self.forge.text(length=10))
+            .and_a(age=self.forge.integer(at_most=100000))
+            .and_a(idempotency_id=None)
+        )
 
 
 @pytest.fixture
@@ -69,7 +74,7 @@ def test_should_create_one(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal = FakeAnimal()
+    animal = FakeAnimal().cached()
 
     # When
     result = service.create_one(animal.json())
@@ -84,7 +89,7 @@ def test_should_not_create_one(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal = FakeAnimal()
+    animal = FakeAnimal().cached()
     repository.create(animal.entity())
 
     # Then
@@ -98,7 +103,7 @@ def test_should_read_one(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal = FakeAnimal()
+    animal = FakeAnimal().cached()
     repository.create(animal.entity())
 
     # When
@@ -112,7 +117,7 @@ def test_should_not_read_unknown(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal = FakeAnimal()
+    animal = FakeAnimal().cached()
 
     # Then
     with pytest.raises(DoesNotExistError):
@@ -125,8 +130,8 @@ def test_should_read_all(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal_1 = FakeAnimal()
-    animal_2 = FakeAnimal()
+    animal_1 = FakeAnimal().cached()
+    animal_2 = FakeAnimal().cached()
     repository.create(animal_1.entity())
     repository.create(animal_2.entity())
 
@@ -142,7 +147,7 @@ def test_should_update_one(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    initial = FakeAnimal().entity()
+    initial = FakeAnimal().cached().entity()
     updated = FakeAnimal().json().with_a(id=initial.id).and_a(name=initial.name)
     repository.create(initial)
 
@@ -172,22 +177,22 @@ def test_should_replace_one(
 ) -> None:
     # Given
     initial = FakeAnimal().entity()
-    replaced = FakeAnimal(id=initial.id)
+    replaced = FakeAnimal().cached()
     repository.create(initial)
 
     # When
-    result = service.replace_one(replaced.json())
+    result = service.replace_one(replaced.json().with_a(id=initial.id))
 
     # Then
-    assert result == replaced.json()
-    assert repository.read(replaced.entity().id) == replaced.entity()
+    assert result == replaced.json().with_a(id=initial.id)
+    assert repository.read(initial.id) == replace(replaced.entity(), id=initial.id)
 
 
 def test_should_not_replace_unknown(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    replaced = FakeAnimal()
+    replaced = FakeAnimal().cached()
 
     # Then
     with pytest.raises(DoesNotExistError):
@@ -200,7 +205,7 @@ def test_should_delete_one(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal = FakeAnimal()
+    animal = FakeAnimal().cached()
     repository.create(animal.entity())
 
     # When
@@ -214,7 +219,7 @@ def test_should_not_delete_unknown(
     service: RestfulResource[Animal],
 ) -> None:
     # Given
-    animal = FakeAnimal()
+    animal = FakeAnimal().cached()
 
     # Then
     with pytest.raises(DoesNotExistError):
