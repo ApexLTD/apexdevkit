@@ -20,6 +20,8 @@ class Apple(Entity):
     name: Name
     color: Color
 
+    family: int = 0
+
 
 @dataclass(frozen=True)
 class Name(Entity):
