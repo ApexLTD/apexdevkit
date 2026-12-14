@@ -1,26 +1,33 @@
-from collections.abc import Iterable
 from pathlib import Path
+from typing import Iterable
 
 import pytest
 
+from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository import (
-    Database,
-    DatabaseCommand,
+    InMemoryRepository,
     Repository,
     SqliteRepository,
+    Database,
+    DatabaseCommand,
 )
 from apexdevkit.repository.sql import SqlField
 from apexdevkit.repository.sqlite import AutoSqliteTable, SqliteFileConnector
-from tests.entities import Animal
+from tests.entities import Apple, Animal
 from tests.forge import Forge
 from tests.forgers import ForgerOf
 from tests.repository.tester import RepositoryTester
 
-Object = Animal
-Subject = SqliteRepository[Animal]
+
+class TestInMemory(RepositoryTester[Apple]):
+    def forge(self) -> ForgerOf[Apple]:
+        return Forge().apple()
+
+    def repository(self) -> InMemoryRepository[Apple]:
+        return InMemoryRepository[Apple]().with_key(function=AttributeKey("code"))
 
 
-class TestRepositoryInSqlite(RepositoryTester[Animal]):
+class TestSqlite(RepositoryTester[Animal]):
     def repository(self) -> Repository[Animal]:
         return SqliteRepository(
             db=self.db(),
@@ -31,7 +38,7 @@ class TestRepositoryInSqlite(RepositoryTester[Animal]):
                 .and_a(SqlField("name"))
                 .and_a(SqlField("age"))
                 .and_a(SqlField("parent"))
-                .build(with_a=Object.formatter())
+                .build(with_a=Animal.formatter())
             ),
         )
 
