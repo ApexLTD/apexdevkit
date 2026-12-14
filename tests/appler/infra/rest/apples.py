@@ -10,9 +10,17 @@ class AppleFields(SchemaFields):
         return (
             JsonDict()
             .with_a(id=str)
+            .and_a(idempotency_id=str | None)
             .and_a(code=str)
-            .and_a(name=JsonDict().with_a(common=str).and_a(scientific=str))
+            .and_a(
+                name=JsonDict()
+                .with_a(id=str)
+                .and_a(idempotency_id=str | None)
+                .and_a(common=str)
+                .and_a(scientific=str)
+            )
             .and_a(color=str)
+            .and_a(family=int)
         )
 
     def editable(self) -> JsonDict:
