@@ -19,90 +19,90 @@ def test_should_not_read_unknown(forge: Forge) -> None:
 
 
 def test_should_persist(forge: Forge) -> None:
-    company = forge.company().entity()
+    item = forge.company().entity()
     repository = InMemoryRepository[Company]()
 
-    repository.create(company)
+    repository.create(item)
 
-    assert repository.read(company.id) == company
+    assert repository.read(item.id) == item
 
 
 def test_should_not_contain_unknown(forge: Forge) -> None:
-    company = forge.company().entity()
+    item = forge.company().entity()
 
     repository = InMemoryRepository[Company]()
 
-    assert company not in repository
+    assert item not in repository
 
 
 def test_should_contain_existing(forge: Forge) -> None:
-    company = forge.company().entity()
+    item = forge.company().entity()
     repository = InMemoryRepository[Company]()
 
-    repository.create(company)
+    repository.create(item)
 
-    assert company in repository
+    assert item in repository
 
 
 def test_should_read_by_custom_field(forge: Forge) -> None:
-    company = forge.company().entity()
+    item = forge.company().entity()
     repository = InMemoryRepository[Company]().with_key(AttributeKey("code"))
 
-    repository.create(company)
+    repository.create(item)
 
-    assert repository.read(company.code) == company
+    assert repository.read(item.code) == item
 
 
 def test_should_not_duplicate(forge: Forge) -> None:
-    company = forge.company().entity()
+    item = forge.company().entity()
     repository = (
         InMemoryRepository[Company]()
-        .with_key(function=lambda item: f"code<{item.code}>")
-        .and_seeded(company)
+        .with_key(function=lambda entry: f"code<{entry.code}>")
+        .and_seeded(item)
     )
 
-    duplicate = replace(forge.company().entity(), code=company.code)
+    duplicate = replace(forge.company().entity(), code=item.code)
     with pytest.raises(ExistsError) as cm:
         repository.create(duplicate)
 
-    assert cm.value.id == company.id
-    assert str(cm.value) == f"code<{company.code}>"
+    assert cm.value.id == item.id
+    assert str(cm.value) == f"code<{item.code}>"
 
 
 @pytest.mark.skip(reason="Removed intentionally")
 def test_should_not_not_duplicate_many_fields(forge: Forge) -> None:
-    company = forge.company().entity()
+    item = forge.company().entity()
     repository = (
         InMemoryRepository[Company]()
-        .with_key(function=lambda item: f"code<{item.code}>")
-        .and_key(function=lambda item: f"name<{item.name}>")
-        .and_seeded(company)
+        .with_key(function=lambda entry: f"code<{entry.code}>")
+        .and_key(function=lambda entry: f"name<{entry.name}>")
+        .and_seeded(item)
     )
 
-    duplicate = replace(forge.company().entity(), name=company.name, code=company.code)
+    duplicate = replace(forge.company().entity(), name=item.name, code=item.code)
     with pytest.raises(ExistsError) as cm:
         repository.create(duplicate)
 
-    assert cm.value.id == company.id
-    assert str(cm.value) == f"code<{company.code}>,name<{company.name}>"
+    assert cm.value.id == item.id
+    assert str(cm.value) == f"code<{item.code}>,name<{item.name}>"
 
 
 def test_should_list(forge: Forge) -> None:
-    companies = forge.company().collection()
-    repository = InMemoryRepository[Company]().and_seeded(*companies)
+    items = forge.company().collection()
+    repository = InMemoryRepository[Company]().and_seeded(*items)
 
-    assert len(repository) == len(companies)
-    assert all(company in companies for company in repository)
+    assert len(repository) == len(items)
+    assert all(company in items for company in repository)
 
 
 def test_should_update(forge: Forge) -> None:
-    company = forge.company().entity()
-    repository = InMemoryRepository[Company]().with_seeded(company)
+    item = forge.company().entity()
+    repository = InMemoryRepository[Company]().with_seeded(item)
 
-    updated = replace(forge.company().entity(), id=company.id)
+    updated = replace(forge.company().entity(), id=item.id)
     repository.update(updated)
 
-    assert repository.read(company.id) == updated
+    assert repository.read(item.id) == updated
 
 
 def test_should_not_delete_unknown(forge: Forge) -> None:
@@ -113,10 +113,10 @@ def test_should_not_delete_unknown(forge: Forge) -> None:
 
 
 def test_should_delete(forge: Forge) -> None:
-    company = forge.company().entity()
-    repository = InMemoryRepository[Company]().with_seeded(company)
+    item = forge.company().entity()
+    repository = InMemoryRepository[Company]().with_seeded(item)
 
-    repository.delete(company.id)
+    repository.delete(item.id)
 
     with pytest.raises(DoesNotExistError):
-        repository.read(company.id)
+        repository.read(item.id)
