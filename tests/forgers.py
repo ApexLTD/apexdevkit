@@ -38,7 +38,7 @@ class AppleForger(ForgerOf[Apple]):
             JsonDict()
             .with_a(id=self.forge.uuid())
             .and_a(code=self.forge.text(length=10))
-            .and_a(color=self.forge.choice(from_a=Color).value)
+            .and_a(color=str(self.forge.choice(from_a=Color)))
             .and_a(name=AppleNameForger().json())
         )
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 
 from apexdevkit.repository import Entity
 
@@ -30,9 +30,9 @@ class Name(Entity):
 
 
 class Color(Enum):
-    red = "RED"
-    gold = "GOLD"
-    green = "GREEN"
-    yellow = "YELLOW"
-    magenta = "MAGENTA"
-    burgundy = "BURGUNDY"
+    red = auto()
+    gold = auto()
+    green = auto()
+    yellow = auto()
+    magenta = auto()
+    burgundy = auto()
