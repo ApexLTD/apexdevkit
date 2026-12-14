@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from contextlib import AbstractContextManager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from textwrap import dedent
-from typing import Any, Protocol
+from typing import Any, Protocol, Self
 
 from pypebbles import JsonDict
 
@@ -87,8 +87,8 @@ class DatabaseCommand:
     def sql(self) -> str:
         return dedent(self.value.expandtabs(4))
 
-    def with_data(self, **fields: Any) -> DatabaseCommand:
-        return DatabaseCommand(self.value, JsonDict(self.payload).merge(fields))
+    def with_data(self, **fields: Any) -> Self:  # pragma: no cover
+        return replace(self, payload=JsonDict(self.payload).merge(fields))
 
     def __str__(self) -> str:  # pragma: no cover
         return self.value % self.payload
