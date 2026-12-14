@@ -3,6 +3,7 @@ from dataclasses import replace
 import pytest
 
 from apexdevkit.error import ExistsError
+from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository import InMemoryRepository
 from tests.entities import Apple
 from tests.forge import Forge
@@ -18,7 +19,7 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
     def test_should_read_by_custom_field(self) -> None:
         item = self.subject.create(self.forge().entity())
 
-        assert self.subject.read(f"code<{item.code}>") == item
+        assert self.subject.read(item.code) == item
 
     def test_should_not_duplicate(self) -> None:
         item = self.subject.create(self.forge().entity())
@@ -28,7 +29,7 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
             self.subject.create(duplicate)
 
         assert cm.value.id == item.id
-        assert str(cm.value) == f"code<{item.code}>"
+        assert str(cm.value) == item.code
 
     @pytest.mark.skip(reason="Removed intentionally")
     def test_should_not_not_duplicate_many_fields(self) -> None:
@@ -39,7 +40,7 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
             self.subject.create(duplicate)
 
         assert cm.value.id == item.id
-        assert str(cm.value) == f"code<{item.code}>,name<{item.name}>"
+        assert str(cm.value) == f"{item.code},{item.name}"
 
     def forge(self) -> ForgerOf[Object]:
         return Forge().apple()
@@ -47,6 +48,6 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
     def repository(self) -> InMemoryRepository[Apple]:
         return (
             InMemoryRepository[Object]()
-            .with_key(function=lambda entry: f"code<{entry.code}>")
-            .and_key(function=lambda entry: f"name<{entry.name}>")
+            .with_key(function=AttributeKey("code"))
+            .and_key(function=AttributeKey("name"))
         )
