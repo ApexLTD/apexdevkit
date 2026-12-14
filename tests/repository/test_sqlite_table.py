@@ -11,6 +11,9 @@ from apexdevkit.repository.sqlite import AutoSqliteTable, SqliteRepository
 from tests.entities import Animal
 from tests.forge import Forge
 
+Object = Animal
+Subject = SqliteRepository[Animal]
+
 TABLE = f"{Path(__file__).stem}_ITEM"
 
 
@@ -32,15 +35,15 @@ def setup() -> DatabaseCommand:
 
 
 @pytest.fixture
-def item(forge: Forge) -> Animal:
+def item(forge: Forge) -> Object:
     return replace(forge.animal().entity(), parent=0)
 
 
 @pytest.fixture
-def repository(sqlite_db: Database) -> SqliteRepository[Animal]:
+def repository(sqlite_db: Database) -> Subject:
     sqlite_db.execute(setup()).fetch_none()
 
-    return SqliteRepository(
+    return Subject(
         db=sqlite_db,
         table=(
             AutoSqliteTable()
@@ -50,7 +53,7 @@ def repository(sqlite_db: Database) -> SqliteRepository[Animal]:
             .and_a(SqlField("age"))
             .and_a(SqlField("parent").parent(value=0))
             .and_a(SqlField("fixed").fixed(value=1))
-            .build(with_a=Animal.formatter())
+            .build(with_a=Object.formatter())
         ),
     )
 
@@ -59,53 +62,39 @@ def test_should_not_build_without_target() -> None:
     builder = AutoSqliteTable()
 
     with pytest.raises(ValueError, match=r"Cannot build sql table."):
-        builder.build(with_a=Animal.formatter())
+        builder.build(with_a=Object.formatter())
 
 
-def test_should_list_nothing_when_empty(
-    repository: SqliteRepository[Animal],
-) -> None:
+def test_should_list_nothing_when_empty(repository: Subject) -> None:
     assert len(repository) == 0
     assert list(repository) == []
 
 
-def test_should_not_read_unknown(repository: SqliteRepository[Animal]) -> None:
+def test_should_not_read_unknown(repository: Subject) -> None:
     with pytest.raises(DoesNotExistError):
         repository.read(str(uuid4()))
 
 
-def test_should_create(
-    repository: SqliteRepository[Animal],
-    item: Animal,
-) -> None:
+def test_should_create(repository: Subject, item: Object) -> None:
     assert repository.create(item) == replace(item)
 
 
-def test_should_not_duplicate_on_create(
-    repository: SqliteRepository[Animal],
-    item: Animal,
-) -> None:
+def test_should_not_duplicate_on_create(repository: Subject, item: Object) -> None:
     repository.create(item)
 
     with pytest.raises(ExistsError, match=f"id<{item.id}>"):
         repository.create(item)
 
 
-def test_should_persist(
-    repository: SqliteRepository[Animal],
-    item: Animal,
-) -> None:
+def test_should_persist(repository: Subject, item: Object) -> None:
     repository.create(item)
 
     assert len(repository) == 1
     assert repository.read(item.name) == replace(item)
 
 
-def test_should_persist_update(
-    repository: SqliteRepository[Animal],
-    item: Animal,
-) -> None:
-    old_item = Animal(id=item.id, name="new", age=0)
+def test_should_persist_update(repository: Subject, item: Object) -> None:
+    old_item = Object(id=item.id, name="new", age=0)
     repository.create(old_item)
 
     repository.update(item)
@@ -113,10 +102,7 @@ def test_should_persist_update(
     assert repository.read(item.name) == replace(item)
 
 
-def test_should_persist_delete(
-    repository: SqliteRepository[Animal],
-    item: Animal,
-) -> None:
+def test_should_persist_delete(repository: Subject, item: Object) -> None:
     repository.create(item)
 
     repository.delete(item.name)
@@ -124,10 +110,7 @@ def test_should_persist_delete(
     assert list(repository) == []
 
 
-def test_should_persist_delete_all(
-    repository: SqliteRepository[Animal],
-    item: Animal,
-) -> None:
+def test_should_persist_delete_all(repository: Subject, item: Object) -> None:
     repository.create(item)
 
     repository.delete_all()
