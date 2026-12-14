@@ -88,13 +88,12 @@ def test_should_persist(forge: Forge, repository: Subject) -> None:
 
 
 def test_should_persist_update(forge: Forge, repository: Subject) -> None:
-    old_item = forge.animal().entity()
-    repository.create(old_item)
+    item = repository.create(forge.animal().entity())
+    updated = replace(forge.animal().entity(), id=item.id)
 
-    item = replace(forge.animal().entity(), id=old_item.id)
-    repository.update(item)
+    repository.update(updated)
 
-    assert repository.read(item.id) == item
+    assert repository.read(item.id) == updated
 
 
 def test_should_persist_delete(forge: Forge, repository: Subject) -> None:
