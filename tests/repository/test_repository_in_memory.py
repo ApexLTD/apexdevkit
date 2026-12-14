@@ -1,80 +1,18 @@
-from abc import ABC, abstractmethod
 from dataclasses import replace
 
 import pytest
 
-from apexdevkit.error import DoesNotExistError, ExistsError
+from apexdevkit.error import ExistsError
 from apexdevkit.key_fn import AttributeKey
-from apexdevkit.repository import InMemoryRepository, Repository
+from apexdevkit.repository import InMemoryRepository
 from tests.entities import Apple
 from tests.forge import Forge
 from tests.forgers import ForgerOf
 
+from .tester import RepositoryTester
+
 Object = Apple
 Subject = InMemoryRepository[Object]
-
-
-class RepositoryTester[T](ABC):
-    def test_should_list_nothing_when_empty(self, subject: Subject) -> None:
-        assert len(subject) == 0
-        assert list(subject) == []
-
-    def test_should_list(self, subject: Subject) -> None:
-        items = self.forge().collection()
-
-        for item in items:
-            subject.create(item)
-
-        assert len(subject) == len(items)
-        assert all(item in items for item in subject)
-
-    def test_should_not_read_unknown(self, subject: Subject) -> None:
-        with pytest.raises(DoesNotExistError):
-            subject.read(self.forge().unknown_id())
-
-    def test_should_create(self, subject: Subject) -> None:
-        item = self.forge().entity()
-
-        assert subject.create(item) == replace(item)
-
-    def test_should_persist(self, subject: Subject) -> None:
-        item = self.forge().entity()
-
-        subject.create(item)
-
-        assert item in subject
-        assert subject.read(item.id) == item
-
-    def test_should_update(self, subject: Subject) -> None:
-        item = subject.create(self.forge().entity())
-        updated = replace(self.forge().entity(), id=item.id)
-
-        subject.update(updated)
-
-        assert subject.read(item.id) == updated
-
-    def test_should_not_delete_unknown(self, subject: Subject) -> None:
-        with pytest.raises(DoesNotExistError):
-            subject.delete(self.forge().unknown_id())
-
-    def test_should_delete(self, subject: Subject) -> None:
-        item = subject.create(self.forge().entity())
-
-        subject.delete(item.id)
-
-        assert item not in subject
-
-    @pytest.fixture
-    def subject(self) -> InMemoryRepository[Object]:
-        return self.repository()
-
-    @abstractmethod
-    def repository(self) -> Repository[T]:
-        pass
-
-    @abstractmethod
-    def forge(self) -> ForgerOf[T]:
-        pass
 
 
 class TestRepositoryInMemory(RepositoryTester[Object]):
