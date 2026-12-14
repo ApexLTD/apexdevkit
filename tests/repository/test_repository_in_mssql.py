@@ -9,6 +9,7 @@ from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField
 from tests.entities import Animal
 from tests.forge import Forge
+from tests.forgers import ForgerOf
 
 Object = Animal
 Subject = MsSqlRepository[Animal]
@@ -24,18 +25,22 @@ TABLE = (
 )
 
 
-def test_should_retrieve_all(forge: Forge) -> None:
-    animal = forge.animal().cached()
+@pytest.fixture
+def item(forge: Forge) -> ForgerOf[Object]:
+    return forge.animal().cached()  # type: ignore[return-value]
+
+
+def test_should_retrieve_all(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    executor.fetch_all.return_value = [animal.json()]
+    executor.fetch_all.return_value = [item.json()]
     result = list(iter(Subject(db=db, table=TABLE)))
 
     db.execute.assert_called_once_with(TABLE.select_all())
     executor.fetch_all.assert_called_once()
-    assert result == [animal.entity()]
+    assert result == [item.entity()]
 
 
 def test_should_count_all() -> None:
@@ -51,15 +56,14 @@ def test_should_count_all() -> None:
     assert result == 1
 
 
-def test_should_delete(forge: Forge) -> None:
-    animal = forge.animal().cached()
+def test_should_delete(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    Subject(db=db, table=TABLE).delete(animal.id)
+    Subject(db=db, table=TABLE).delete(item.entity().id)
 
-    db.execute.assert_called_once_with(TABLE.delete(animal.id))
+    db.execute.assert_called_once_with(TABLE.delete(item.entity().id))
     executor.fetch_none.assert_called_once()
 
 
@@ -74,23 +78,21 @@ def test_should_delete_all() -> None:
     executor.fetch_none.assert_called_once()
 
 
-def test_should_create(forge: Forge) -> None:
-    animal = forge.animal().cached()
+def test_should_create(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    executor.fetch_one.return_value = animal.json()
+    executor.fetch_one.return_value = item.json()
 
-    result = Subject(db=db, table=TABLE).create(animal.entity())
+    result = Subject(db=db, table=TABLE).create(item.entity())
 
-    db.execute.assert_called_once_with(TABLE.insert(animal.entity()))
+    db.execute.assert_called_once_with(TABLE.insert(item.entity()))
     executor.fetch_one.assert_called_once()
-    assert result == animal.entity()
+    assert result == item.entity()
 
 
-def test_should_not_duplicate(forge: Forge) -> None:
-    animal = forge.animal().cached()
+def test_should_not_duplicate(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
@@ -98,11 +100,10 @@ def test_should_not_duplicate(forge: Forge) -> None:
     db.execute.side_effect = DatabaseError(2627, b"duplication")
 
     with pytest.raises(ExistsError):
-        Subject(db=db, table=TABLE).create(animal)
+        Subject(db=db, table=TABLE).create(item.entity())
 
 
-def test_should_not_create(forge: Forge) -> None:
-    animal = forge.animal().cached()
+def test_should_not_create(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
@@ -110,26 +111,24 @@ def test_should_not_create(forge: Forge) -> None:
     db.execute.side_effect = DatabaseError(0, b"error")
 
     with pytest.raises(DatabaseError):
-        Subject(db=db, table=TABLE).create(animal)
+        Subject(db=db, table=TABLE).create(item.entity())
 
 
-def test_should_read(forge: Forge) -> None:
-    animal = forge.animal().cached()
+def test_should_read(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    executor.fetch_one.return_value = animal.json()
+    executor.fetch_one.return_value = item.json()
 
-    result = Subject(db=db, table=TABLE).read(animal.id)
+    result = Subject(db=db, table=TABLE).read(item.entity().id)
 
-    db.execute.assert_called_once_with(TABLE.select(animal.id))
+    db.execute.assert_called_once_with(TABLE.select(item.entity().id))
     executor.fetch_one.assert_called_once()
-    assert result == animal.entity()
+    assert result == item.entity()
 
 
-def test_should_not_read_unknown(forge: Forge) -> None:
-    animal = forge.animal().cached()
+def test_should_not_read_unknown(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
@@ -137,11 +136,11 @@ def test_should_not_read_unknown(forge: Forge) -> None:
     executor.fetch_one.return_value = None
 
     with pytest.raises(DoesNotExistError):
-        Subject(db=db, table=TABLE).read(animal.id)
+        Subject(db=db, table=TABLE).read(item.unknown_id())
 
 
-def test_should_update(forge: Forge) -> None:
-    animal = forge.animal().cached().entity()
+def test_should_update(item: ForgerOf[Object]) -> None:
+    animal = item.entity()
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
