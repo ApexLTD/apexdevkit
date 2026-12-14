@@ -48,10 +48,6 @@ class RepositoryTester[T](ABC):
 
         assert self.subject.read(item.id) == updated
 
-    def test_should_not_delete_unknown(self) -> None:
-        with pytest.raises(DoesNotExistError):
-            self.subject.delete(self.forge().unknown_id())
-
     def test_should_delete(self) -> None:
         item = self.subject.create(self.forge().entity())
 

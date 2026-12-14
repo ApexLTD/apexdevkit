@@ -1,104 +1,80 @@
-from dataclasses import replace
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
 
-from apexdevkit.error import DoesNotExistError, ExistsError
-from apexdevkit.repository import Database, DatabaseCommand, SqliteRepository
+from apexdevkit.error import ExistsError
+from apexdevkit.repository import (
+    Database,
+    DatabaseCommand,
+    Repository,
+    SqliteRepository,
+)
 from apexdevkit.repository.sql import SqlField
-from apexdevkit.repository.sqlite import AutoSqliteTable
+from apexdevkit.repository.sqlite import AutoSqliteTable, SqliteFileConnector
 from tests.entities import Animal
 from tests.forge import Forge
+from tests.forgers import ForgerOf
+from tests.repository.tester import RepositoryTester
 
 Object = Animal
 Subject = SqliteRepository[Animal]
 
-TABLE = f"{Path(__file__).stem}_ITEM"
 
+class TestRepositoryInSqlite(RepositoryTester[Animal]):
+    def test_should_not_duplicate(self) -> None:
+        item = self.subject.create(self.forge().entity())
 
-def setup() -> DatabaseCommand:
-    return DatabaseCommand(
-        f"""
-        CREATE TABLE IF NOT EXISTS {TABLE}
-        (
-            id    TEXT NOT NULL PRIMARY KEY,
-            name  TEXT NOT NULL,
-            age   INTEGER NOT NULL,
-            parent INTEGER NOT NULL,
+        with pytest.raises(ExistsError, match=f"id<{item.id}>") as cm:
+            self.subject.create(item)
 
-            UNIQUE (id)
-        );
-        """,
-    )
+        assert cm.value.id == item.id
 
+    def repository(self) -> Repository[Animal]:
+        return SqliteRepository(
+            db=self.db(),
+            table=(
+                AutoSqliteTable()
+                .with_name(self.table())
+                .with_a(SqlField("id").as_id())
+                .and_a(SqlField("name"))
+                .and_a(SqlField("age"))
+                .and_a(SqlField("parent"))
+                .build(with_a=Object.formatter())
+            ),
+        )
 
-@pytest.fixture
-def repository(sqlite_db: Database) -> Subject:
-    sqlite_db.execute(setup()).fetch_none()
+    def table(self) -> str:
+        return f"{self.__class__.__name__}_ITEM"
 
-    return SqliteRepository(
-        db=sqlite_db,
-        table=(
-            AutoSqliteTable()
-            .with_name(TABLE)
-            .with_a(SqlField("id").as_id())
-            .and_a(SqlField("name"))
-            .and_a(SqlField("age"))
-            .and_a(SqlField("parent"))
-            .build(with_a=Object.formatter())
-        ),
-    )
+    def db(self):
+        return Database(SqliteFileConnector("test.db"))
 
+    def forge(self) -> ForgerOf[Animal]:
+        return Forge().animal()
 
-def test_should_list_nothing_when_empty(repository: Subject) -> None:
-    assert len(repository) == 0
-    assert list(repository) == []
+    @pytest.fixture(autouse=True)
+    def managed_db(self) -> Iterable[None]:
+        self.setup()
 
+        try:
+            yield
+        finally:
+            Path("test.db").unlink(missing_ok=True)
 
-def test_should_not_read_unknown(forge: Forge, repository: Subject) -> None:
-    unknown_id = forge.animal().unknown_id()
+    def setup(self) -> None:
+        self.db().execute(
+            DatabaseCommand(
+                f"""
+                CREATE TABLE IF NOT EXISTS {self.table()}
+                (
+                    id    TEXT NOT NULL PRIMARY KEY,
+                    name  TEXT NOT NULL,
+                    age   INTEGER NOT NULL,
+                    parent INTEGER NOT NULL,
 
-    with pytest.raises(DoesNotExistError):
-        repository.read(unknown_id)
-
-
-def test_should_create(forge: Forge, repository: Subject) -> None:
-    item = forge.animal().entity()
-
-    assert repository.create(item) == replace(item)
-
-
-def test_should_not_duplicate_on_create(forge: Forge, repository: Subject) -> None:
-    item = forge.animal().entity()
-    repository.create(item)
-
-    with pytest.raises(ExistsError, match=f"id<{item.id}>") as cm:
-        repository.create(item)
-
-    assert cm.value.id == item.id
-
-
-def test_should_persist(forge: Forge, repository: Subject) -> None:
-    item = forge.animal().entity()
-    repository.create(item)
-
-    assert len(repository) == 1
-    assert repository.read(item.id) == item
-    assert list(repository) == [item]
-
-
-def test_should_persist_update(forge: Forge, repository: Subject) -> None:
-    item = repository.create(forge.animal().entity())
-    updated = replace(forge.animal().entity(), id=item.id)
-
-    repository.update(updated)
-
-    assert repository.read(item.id) == updated
-
-
-def test_should_persist_delete(forge: Forge, repository: Subject) -> None:
-    item = repository.create(forge.animal().entity())
-
-    repository.delete(item.id)
-
-    assert list(repository) == []
+                    UNIQUE (id)
+                );
+                """,
+            )
+        ).fetch_none()
