@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 
-from apexdevkit.error import ExistsError
 from apexdevkit.repository import (
     Database,
     DatabaseCommand,
@@ -22,14 +21,6 @@ Subject = SqliteRepository[Animal]
 
 
 class TestRepositoryInSqlite(RepositoryTester[Animal]):
-    def test_should_not_duplicate(self) -> None:
-        item = self.subject.create(self.forge().entity())
-
-        with pytest.raises(ExistsError, match=f"id<{item.id}>") as cm:
-            self.subject.create(item)
-
-        assert cm.value.id == item.id
-
     def repository(self) -> Repository[Animal]:
         return SqliteRepository(
             db=self.db(),

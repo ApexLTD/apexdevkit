@@ -4,7 +4,7 @@ from functools import cached_property
 
 import pytest
 
-from apexdevkit.error import DoesNotExistError
+from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.repository import Repository
 from tests.forgers import ForgerOf
 
@@ -39,6 +39,14 @@ class RepositoryTester[T](ABC):
 
         assert item in self.subject
         assert self.subject.read(item.id) == item
+
+    def test_should_not_duplicate(self) -> None:
+        item = self.subject.create(self.forge().entity())
+
+        with pytest.raises(ExistsError) as cm:
+            self.subject.create(item)
+
+        assert cm.value.item == replace(item)
 
     def test_should_update(self) -> None:
         item = self.subject.create(self.forge().entity())
