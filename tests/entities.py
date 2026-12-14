@@ -14,22 +14,6 @@ class Animal(Entity):
     parent: int = 0
 
 
-@dataclass(frozen=True, kw_only=True)
-class Company(Entity):
-    name: str
-    code: str
-    address: CompanyAddress
-
-
-@dataclass(frozen=True)
-class CompanyAddress(Entity):
-    street: str
-    city: str
-    state: str
-    country: str
-    zip: str
-
-
 @dataclass(frozen=True)
 class Apple(Entity):
     code: str
