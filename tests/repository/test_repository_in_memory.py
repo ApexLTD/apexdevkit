@@ -3,7 +3,6 @@ from dataclasses import replace
 import pytest
 
 from apexdevkit.error import ExistsError
-from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository import InMemoryRepository
 from tests.entities import Apple
 from tests.forge import Forge
@@ -16,33 +15,28 @@ Subject = InMemoryRepository[Object]
 
 
 class TestRepositoryInMemory(RepositoryTester[Object]):
-    def test_should_read_by_custom_field(self, subject: Subject) -> None:
-        subject.with_key(AttributeKey("code"))
+    def test_should_read_by_custom_field(self) -> None:
+        item = self.subject.create(self.forge().entity())
 
-        item = subject.create(self.forge().entity())
+        assert self.subject.read(f"code<{item.code}>") == item
 
-        assert subject.read(item.code) == item
-
-    def test_should_not_duplicate(self, subject: Subject) -> None:
-        item = subject.create(self.forge().entity())
+    def test_should_not_duplicate(self) -> None:
+        item = self.subject.create(self.forge().entity())
 
         duplicate = replace(self.forge().entity(), code=item.code)
         with pytest.raises(ExistsError) as cm:
-            subject.create(duplicate)
+            self.subject.create(duplicate)
 
         assert cm.value.id == item.id
         assert str(cm.value) == f"code<{item.code}>"
 
     @pytest.mark.skip(reason="Removed intentionally")
-    def test_should_not_not_duplicate_many_fields(
-        self,
-        subject: Subject,
-    ) -> None:
-        item = subject.create(self.forge().entity())
+    def test_should_not_not_duplicate_many_fields(self) -> None:
+        item = self.subject.create(self.forge().entity())
 
         duplicate = replace(self.forge().entity(), name=item.name, code=item.code)
         with pytest.raises(ExistsError) as cm:
-            subject.create(duplicate)
+            self.subject.create(duplicate)
 
         assert cm.value.id == item.id
         assert str(cm.value) == f"code<{item.code}>,name<{item.name}>"

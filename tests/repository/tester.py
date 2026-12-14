@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import replace
+from functools import cached_property
 
 import pytest
 
@@ -9,56 +10,56 @@ from tests.forgers import ForgerOf
 
 
 class RepositoryTester[T](ABC):
-    def test_should_list_nothing_when_empty(self, subject: Repository[T]) -> None:
-        assert len(subject) == 0
-        assert list(subject) == []
+    def test_should_list_nothing_when_empty(self) -> None:
+        assert len(self.subject) == 0
+        assert list(self.subject) == []
 
-    def test_should_list(self, subject: Repository[T]) -> None:
+    def test_should_list(self) -> None:
         items = self.forge().collection()
 
         for item in items:
-            subject.create(item)
+            self.subject.create(item)
 
-        assert len(subject) == len(items)
-        assert all(item in items for item in subject)
+        assert len(self.subject) == len(items)
+        assert all(item in items for item in self.subject)
 
-    def test_should_not_read_unknown(self, subject: Repository[T]) -> None:
+    def test_should_not_read_unknown(self) -> None:
         with pytest.raises(DoesNotExistError):
-            subject.read(self.forge().unknown_id())
+            self.subject.read(self.forge().unknown_id())
 
-    def test_should_create(self, subject: Repository[T]) -> None:
+    def test_should_create(self) -> None:
         item = self.forge().entity()
 
-        assert subject.create(item) == replace(item)
+        assert self.subject.create(item) == replace(item)
 
-    def test_should_persist(self, subject: Repository[T]) -> None:
+    def test_should_persist(self) -> None:
         item = self.forge().entity()
 
-        subject.create(item)
+        self.subject.create(item)
 
-        assert item in subject
-        assert subject.read(item.id) == item
+        assert item in self.subject
+        assert self.subject.read(item.id) == item
 
-    def test_should_update(self, subject: Repository[T]) -> None:
-        item = subject.create(self.forge().entity())
+    def test_should_update(self) -> None:
+        item = self.subject.create(self.forge().entity())
         updated = replace(self.forge().entity(), id=item.id)
 
-        subject.update(updated)
+        self.subject.update(updated)
 
-        assert subject.read(item.id) == updated
+        assert self.subject.read(item.id) == updated
 
-    def test_should_not_delete_unknown(self, subject: Repository[T]) -> None:
+    def test_should_not_delete_unknown(self) -> None:
         with pytest.raises(DoesNotExistError):
-            subject.delete(self.forge().unknown_id())
+            self.subject.delete(self.forge().unknown_id())
 
-    def test_should_delete(self, subject: Repository[T]) -> None:
-        item = subject.create(self.forge().entity())
+    def test_should_delete(self) -> None:
+        item = self.subject.create(self.forge().entity())
 
-        subject.delete(item.id)
+        self.subject.delete(item.id)
 
-        assert item not in subject
+        assert item not in self.subject
 
-    @pytest.fixture
+    @cached_property
     def subject(self) -> Repository[T]:
         return self.repository()
 
