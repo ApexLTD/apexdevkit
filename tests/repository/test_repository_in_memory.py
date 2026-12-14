@@ -15,23 +15,18 @@ Subject = InMemoryRepository[Object]
 
 
 class RepositoryTester[T](ABC):
-    @pytest.fixture
-    def subject(self) -> InMemoryRepository[Object]:
-        return self.repository()
-
-    @abstractmethod
-    def repository(self) -> Repository[T]:
-        pass
-
-    @abstractmethod
-    def forge(self) -> ForgerOf[T]:
-        pass
-
-
-class TestRepositoryInMemory(RepositoryTester[Object]):
     def test_should_list_nothing_when_empty(self, subject: Subject) -> None:
         assert len(subject) == 0
         assert list(subject) == []
+
+    def test_should_list(self, subject: Subject) -> None:
+        items = self.forge().collection()
+
+        for item in items:
+            subject.create(item)
+
+        assert len(subject) == len(items)
+        assert all(item in items for item in subject)
 
     def test_should_not_read_unknown(self, subject: Subject) -> None:
         with pytest.raises(DoesNotExistError):
@@ -49,10 +44,7 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
 
         assert subject.read(item.id) == item
 
-    def test_should_not_contain_unknown(
-        self,
-        subject: Subject,
-    ) -> None:
+    def test_should_not_contain_unknown(self, subject: Subject) -> None:
         assert self.forge().entity() not in subject
 
     def test_should_contain_existing(self, subject: Subject) -> None:
@@ -60,6 +52,20 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
 
         assert item in subject
 
+    @pytest.fixture
+    def subject(self) -> InMemoryRepository[Object]:
+        return self.repository()
+
+    @abstractmethod
+    def repository(self) -> Repository[T]:
+        pass
+
+    @abstractmethod
+    def forge(self) -> ForgerOf[T]:
+        pass
+
+
+class TestRepositoryInMemory(RepositoryTester[Object]):
     def test_should_read_by_custom_field(self, subject: Subject) -> None:
         subject.with_key(AttributeKey("code"))
 
@@ -90,16 +96,6 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
 
         assert cm.value.id == item.id
         assert str(cm.value) == f"code<{item.code}>,name<{item.name}>"
-
-    def test_should_list(
-        self,
-        subject: Subject,
-    ) -> None:
-        items = self.forge().collection()
-        subject.with_seeded(*items)
-
-        assert len(subject) == len(items)
-        assert all(item in items for item in subject)
 
     def test_should_update(self, subject: Subject) -> None:
         item = subject.create(self.forge().entity())
