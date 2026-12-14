@@ -7,8 +7,8 @@ from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.service import RestfulService
 from apexdevkit.repository import InMemoryRepository, Repository
 from apexdevkit.testing import RestTransport
-from tests.appler import Apple
 from tests.appler.cli import setup
+from tests.entities import Apple
 
 
 @pytest.fixture

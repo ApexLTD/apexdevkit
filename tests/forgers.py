@@ -6,8 +6,7 @@ from dataclasses import dataclass, field
 from pypebbles import JsonDict
 from pytest_apex import GeneralistForger, MakerOf, SpecialistForger
 
-from tests.appler import Apple, Color, Name
-from tests.entities import Animal, Company, CompanyAddress
+from tests.entities import Animal, Apple, Color, Company, CompanyAddress, Name
 
 
 @dataclass(frozen=True, kw_only=True)

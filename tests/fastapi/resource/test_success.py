@@ -7,7 +7,7 @@ import pytest
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.repository import Repository
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.appler import Apple
+from tests.entities import Apple
 from tests.forge import Forge
 
 

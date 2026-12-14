@@ -14,8 +14,8 @@ from apexdevkit.fastapi import (
 )
 from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.router import Dependency
+from tests.entities import Apple
 
-from .core import Apple
 from .core.failure import FailingService
 from .infra.rest import AppleFields, PriceFields
 
