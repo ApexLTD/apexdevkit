@@ -7,27 +7,26 @@ from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.repository import Database, MsSqlRepository
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField
-from tests.entities import Animal
+from tests.entities import Apple
 from tests.forge import Forge
 from tests.forgers import ForgerOf
 
-Object = Animal
-Subject = MsSqlRepository[Animal]
+Object = Apple
+Subject = MsSqlRepository[Apple]
 
 TABLE = (
     AutoMsSqlTable()
     .with_schema("test")
-    .with_table("animals")
+    .with_table("table")
     .with_a(sql_field=SqlField("id").as_id())
     .with_a(sql_field=SqlField("name"))
-    .with_a(sql_field=SqlField("age"))
     .build(with_a=Object.formatter())
 )
 
 
 @pytest.fixture
 def item(forge: Forge) -> ForgerOf[Object]:
-    return forge.animal().cached()  # type: ignore[return-value]
+    return forge.apple().cached()  # type: ignore[return-value]
 
 
 def test_should_retrieve_all(item: ForgerOf[Object]) -> None:
@@ -140,12 +139,11 @@ def test_should_not_read_unknown(item: ForgerOf[Object]) -> None:
 
 
 def test_should_update(item: ForgerOf[Object]) -> None:
-    animal = item.entity()
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    Subject(db=db, table=TABLE).update(animal)
+    Subject(db=db, table=TABLE).update(item.entity())
 
-    db.execute.assert_called_once_with(TABLE.update(animal))
+    db.execute.assert_called_once_with(TABLE.update(item.entity()))
     executor.fetch_none.assert_called_once()
