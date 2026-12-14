@@ -31,23 +31,8 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
         assert cm.value.id == item.id
         assert str(cm.value) == item.code
 
-    @pytest.mark.skip(reason="Removed intentionally")
-    def test_should_not_not_duplicate_many_fields(self) -> None:
-        item = self.subject.create(self.forge().entity())
-
-        duplicate = replace(self.forge().entity(), name=item.name, code=item.code)
-        with pytest.raises(ExistsError) as cm:
-            self.subject.create(duplicate)
-
-        assert cm.value.id == item.id
-        assert str(cm.value) == f"{item.code},{item.name}"
-
     def forge(self) -> ForgerOf[Object]:
         return Forge().apple()
 
     def repository(self) -> InMemoryRepository[Apple]:
-        return (
-            InMemoryRepository[Object]()
-            .with_key(function=AttributeKey("code"))
-            .and_key(function=AttributeKey("name"))
-        )
+        return InMemoryRepository[Object]().with_key(function=AttributeKey("code"))
