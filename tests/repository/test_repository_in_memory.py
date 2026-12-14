@@ -1,3 +1,4 @@
+from abc import ABC
 from dataclasses import replace
 
 import pytest
@@ -10,12 +11,15 @@ from tests.forge import Forge
 from tests.forgers import ForgerOf
 
 Object = Apple
-
-
 Subject = InMemoryRepository[Object]
 
 
-class TestRepositoryInMemory:
+class RepositoryTester[T](ABC):
+    def forge(self) -> ForgerOf[T]:
+        pass
+
+
+class TestRepositoryInMemory(RepositoryTester[Object]):
     def test_should_list_nothing_when_empty(self, repository: Subject) -> None:
         assert len(repository) == 0
         assert list(repository) == []
