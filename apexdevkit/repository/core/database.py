@@ -90,9 +90,6 @@ class DatabaseCommand:
     def with_data(self, **fields: Any) -> Self:  # pragma: no cover
         return replace(self, payload=JsonDict(self.payload).merge(fields))
 
-    def __str__(self) -> str:  # pragma: no cover
-        return self.value % self.payload
-
 
 class ConnectionContextManager(AbstractContextManager[Connection]):
     def __init__(self, connection: Connection) -> None:
