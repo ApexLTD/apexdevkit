@@ -7,18 +7,14 @@ from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository.in_memory import InMemoryRepository
 from tests.entities import Apple
 from tests.forge import Forge
+from tests.forgers import ForgerOf
 
 Object = Apple
 
 
 @pytest.fixture
-def item(forge: Forge) -> Object:
-    return forge.apple().entity()
-
-
-@pytest.fixture
-def items(forge: Forge) -> list[Object]:
-    return forge.apple().collection()
+def forge() -> ForgerOf[Object]:
+    return Forge().apple()
 
 
 Subject = InMemoryRepository[Object]
@@ -38,43 +34,52 @@ def test_should_list_nothing_when_empty(repository: Subject) -> None:
     assert list(repository) == []
 
 
-def test_should_not_read_unknown(repository: Subject, item: Object) -> None:
+def test_should_not_read_unknown(forge: ForgerOf[Object], repository: Subject) -> None:
     with pytest.raises(DoesNotExistError):
-        repository.read(item.id)
+        repository.read(forge.unknown_id())
 
 
-def test_should_create(repository: Subject, item: Object) -> None:
+def test_should_create(forge: ForgerOf[Object], repository: Subject) -> None:
+    item = forge.entity()
+
     assert repository.create(item) == replace(item)
 
 
-def test_should_persist(repository: Subject, item: Object) -> None:
+def test_should_persist(forge: ForgerOf[Object], repository: Subject) -> None:
+    item = forge.entity()
+
     repository.create(item)
 
     assert repository.read(item.id) == item
 
 
-def test_should_not_contain_unknown(repository: Subject, item: Object) -> None:
-    assert item not in repository
+def test_should_not_contain_unknown(
+    forge: ForgerOf[Object],
+    repository: Subject,
+) -> None:
+    assert forge.entity() not in repository
 
 
-def test_should_contain_existing(repository: Subject, item: Object) -> None:
-    repository.create(item)
+def test_should_contain_existing(forge: ForgerOf[Object], repository: Subject) -> None:
+    item = repository.create(forge.entity())
 
     assert item in repository
 
 
-def test_should_read_by_custom_field(repository: Subject, item: Object) -> None:
+def test_should_read_by_custom_field(
+    forge: ForgerOf[Object], repository: Subject
+) -> None:
     repository.with_key(AttributeKey("code"))
 
-    repository.create(item)
+    item = repository.create(forge.entity())
 
     assert repository.read(item.code) == item
 
 
-def test_should_not_duplicate(repository: Subject, item: Object, forge: Forge) -> None:
-    repository.with_seeded(item)
+def test_should_not_duplicate(forge: ForgerOf[Object], repository: Subject) -> None:
+    item = repository.create(forge.entity())
 
-    duplicate = replace(forge.apple().entity(), code=item.code)
+    duplicate = replace(forge.entity(), code=item.code)
     with pytest.raises(ExistsError) as cm:
         repository.create(duplicate)
 
@@ -84,13 +89,12 @@ def test_should_not_duplicate(repository: Subject, item: Object, forge: Forge) -
 
 @pytest.mark.skip(reason="Removed intentionally")
 def test_should_not_not_duplicate_many_fields(
+    forge: ForgerOf[Object],
     repository: Subject,
-    item: Object,
-    forge: Forge,
 ) -> None:
-    repository.with_seeded(item)
+    item = repository.create(forge.entity())
 
-    duplicate = replace(forge.apple().entity(), name=item.name, code=item.code)
+    duplicate = replace(forge.entity(), name=item.name, code=item.code)
     with pytest.raises(ExistsError) as cm:
         repository.create(duplicate)
 
@@ -98,29 +102,36 @@ def test_should_not_not_duplicate_many_fields(
     assert str(cm.value) == f"code<{item.code}>,name<{item.name}>"
 
 
-def test_should_list(repository: Subject, items: list[Object]) -> None:
+def test_should_list(
+    forge: ForgerOf[Object],
+    repository: Subject,
+) -> None:
+    items = forge.collection()
     repository.with_seeded(*items)
 
     assert len(repository) == len(items)
     assert all(item in items for item in repository)
 
 
-def test_should_update(repository: Subject, item: Object, forge: Forge) -> None:
-    repository.with_seeded(item)
+def test_should_update(forge: ForgerOf[Object], repository: Subject) -> None:
+    item = repository.create(forge.entity())
+    updated = replace(forge.entity(), id=item.id)
 
-    updated = replace(forge.apple().entity(), id=item.id)
     repository.update(updated)
 
     assert repository.read(item.id) == updated
 
 
-def test_should_not_delete_unknown(repository: Subject, item: Object) -> None:
+def test_should_not_delete_unknown(
+    forge: ForgerOf[Object],
+    repository: Subject,
+) -> None:
     with pytest.raises(DoesNotExistError):
-        repository.delete(item.id)
+        repository.delete(forge.unknown_id())
 
 
-def test_should_delete(repository: Subject, item: Object) -> None:
-    repository.with_seeded(item)
+def test_should_delete(forge: ForgerOf[Object], repository: Subject) -> None:
+    item = repository.create(forge.entity())
 
     repository.delete(item.id)
 
