@@ -1,15 +1,15 @@
 from dataclasses import replace
 
 from apexdevkit.repository import BruteForceBatch, InMemoryRepository
-from tests.entities import Animal
+from tests.entities import Apple
 from tests.forge import Forge
 
 
 def test_should_load_missing(forge: Forge) -> None:
-    target = forge.animal().collection()
-    new = forge.animal().collection()
-    storage = InMemoryRepository[Animal]().with_seeded(*target)
-    batch = BruteForceBatch[Animal](inner=storage)
+    target = forge.apple().collection()
+    new = forge.apple().collection()
+    storage = InMemoryRepository[Apple]().with_seeded(*target)
+    batch = BruteForceBatch[Apple](inner=storage)
 
     loaded = batch.load(source=new)
 
@@ -18,10 +18,10 @@ def test_should_load_missing(forge: Forge) -> None:
 
 
 def test_should_not_load_existing(forge: Forge) -> None:
-    target = forge.animal().collection()
-    new = forge.animal().collection()
-    storage = InMemoryRepository[Animal]().with_seeded(*target)
-    batch = BruteForceBatch[Animal](inner=storage)
+    target = forge.apple().collection()
+    new = forge.apple().collection()
+    storage = InMemoryRepository[Apple]().with_seeded(*target)
+    batch = BruteForceBatch[Apple](inner=storage)
 
     loaded = batch.load(source=target + new)
 
@@ -30,10 +30,10 @@ def test_should_not_load_existing(forge: Forge) -> None:
 
 
 def test_should_prune_existing(forge: Forge) -> None:
-    current = forge.animal().collection()
+    current = forge.apple().collection()
     *remaining, removed = current
-    storage = InMemoryRepository[Animal]().with_seeded(*current)
-    batch = BruteForceBatch[Animal](inner=storage)
+    storage = InMemoryRepository[Apple]().with_seeded(*current)
+    batch = BruteForceBatch[Apple](inner=storage)
 
     pruned = batch.prune(source=[removed])
 
@@ -42,10 +42,10 @@ def test_should_prune_existing(forge: Forge) -> None:
 
 
 def test_should_not_prune_missing(forge: Forge) -> None:
-    current = forge.animal().collection()
-    missing = forge.animal().collection()
-    storage = InMemoryRepository[Animal]().with_seeded(*current)
-    batch = BruteForceBatch[Animal](inner=storage)
+    current = forge.apple().collection()
+    missing = forge.apple().collection()
+    storage = InMemoryRepository[Apple]().with_seeded(*current)
+    batch = BruteForceBatch[Apple](inner=storage)
 
     pruned = batch.prune(source=missing)
 
