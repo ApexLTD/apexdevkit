@@ -1,6 +1,5 @@
 from dataclasses import replace
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
@@ -56,23 +55,27 @@ def test_should_list_nothing_when_empty(repository: Subject) -> None:
     assert list(repository) == []
 
 
-def test_should_not_read_unknown(repository: Subject) -> None:
+def test_should_not_read_unknown(forge: Forge, repository: Subject) -> None:
+    unknown_id = forge.animal().unknown_id()
+
     with pytest.raises(DoesNotExistError):
-        repository.read(str(uuid4()))
+        repository.read(unknown_id)
 
 
 def test_should_create(forge: Forge, repository: Subject) -> None:
     item = forge.animal().entity()
 
-    assert repository.create(item) == item
+    assert repository.create(item) == replace(item)
 
 
 def test_should_not_duplicate_on_create(forge: Forge, repository: Subject) -> None:
     item = forge.animal().entity()
     repository.create(item)
 
-    with pytest.raises(ExistsError, match=f"id<{item.id}>"):
+    with pytest.raises(ExistsError, match=f"id<{item.id}>") as cm:
         repository.create(item)
+
+    assert cm.value.id == item.id
 
 
 def test_should_persist(forge: Forge, repository: Subject) -> None:

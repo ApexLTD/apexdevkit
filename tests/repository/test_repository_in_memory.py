@@ -13,7 +13,16 @@ Subject = InMemoryRepository[Apple]
 
 @pytest.fixture
 def repository() -> InMemoryRepository[Apple]:
-    return InMemoryRepository[Apple]()
+    return (
+        InMemoryRepository[Apple]()
+        .with_key(function=lambda entry: f"code<{entry.code}>")
+        .and_key(function=lambda entry: f"name<{entry.name}>")
+    )
+
+
+def test_should_list_nothing_when_empty(repository: Subject) -> None:
+    assert len(repository) == 0
+    assert list(repository) == []
 
 
 def test_should_not_read_unknown(forge: Forge, repository: Subject) -> None:
@@ -21,6 +30,12 @@ def test_should_not_read_unknown(forge: Forge, repository: Subject) -> None:
 
     with pytest.raises(DoesNotExistError):
         repository.read(unknown_id)
+
+
+def test_should_create(forge: Forge, repository: Subject) -> None:
+    item = forge.apple().entity()
+
+    assert repository.create(item) == replace(item)
 
 
 def test_should_persist(forge: Forge, repository: Subject) -> None:
@@ -56,7 +71,7 @@ def test_should_read_by_custom_field(forge: Forge, repository: Subject) -> None:
 
 def test_should_not_duplicate(forge: Forge, repository: Subject) -> None:
     item = forge.apple().entity()
-    repository.with_key(function=lambda entry: f"code<{entry.code}>").and_seeded(item)
+    repository.with_seeded(item)
 
     duplicate = replace(forge.apple().entity(), code=item.code)
     with pytest.raises(ExistsError) as cm:
@@ -71,11 +86,7 @@ def test_should_not_not_duplicate_many_fields(
     forge: Forge, repository: Subject
 ) -> None:
     item = forge.apple().entity()
-    (
-        repository.with_key(function=lambda entry: f"code<{entry.code}>")
-        .and_key(function=lambda entry: f"name<{entry.name}>")
-        .and_seeded(item)
-    )
+    repository.with_seeded(item)
 
     duplicate = replace(forge.apple().entity(), name=item.name, code=item.code)
     with pytest.raises(ExistsError) as cm:
