@@ -1,29 +1,23 @@
 import pytest
-from faker import Faker
 from fastapi.testclient import TestClient
 from pypebbles.http.drivers import Httpx
 
-from apexdevkit.fastapi import RestfulResource
-from apexdevkit.fastapi.dependable import DependableBuilder
+from apexdevkit.fastapi import RestfulRepository
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.service import RestfulService
+from apexdevkit.repository import InMemoryRepository, Repository
 from apexdevkit.testing import RestTransport
-from tests.fastapi.sample_api import (
-    Apple,
-    AppleFormatter,
-    FakeApple,
-    SuccessfulService,
-    setup,
-)
+from tests.appler.cli import setup
+from tests.entities import Apple
 
 
 @pytest.fixture
-def transport(dependency: DependableBuilder) -> RestTransport:
+def transport(service: RestfulService[Apple]) -> RestTransport:
     return RestTransport(
         resource=RestfulName("apple"),
         transport=Httpx(
             TestClient(
-                app=setup(dependency),
+                app=setup(service),
                 base_url="http://testserver/apples",
             )
         ),
@@ -31,23 +25,10 @@ def transport(dependency: DependableBuilder) -> RestTransport:
 
 
 @pytest.fixture
-def dependency(
-    username: str,
-    builder: RestfulResource.Builder[Apple],
-) -> DependableBuilder:
-    return DependableBuilder.from_builder(builder).with_user(lambda: username)
+def service(storage: Repository[Apple]) -> RestfulService[Apple]:
+    return RestfulRepository(repository=storage)
 
 
 @pytest.fixture
-def username(faker: Faker) -> str:
-    return faker.word()
-
-
-@pytest.fixture
-def builder(service: RestfulService[Apple]) -> RestfulResource.Builder[Apple]:
-    return RestfulResource.PreBuilt(instance=service, formatter=AppleFormatter())
-
-
-@pytest.fixture
-def service() -> RestfulService[Apple]:
-    return SuccessfulService(always_return=FakeApple().entity())
+def storage() -> Repository[Apple]:
+    return InMemoryRepository[Apple]()

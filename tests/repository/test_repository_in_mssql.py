@@ -4,44 +4,42 @@ import pytest
 from pymssql.exceptions import DatabaseError
 
 from apexdevkit.error import DoesNotExistError, ExistsError
-from apexdevkit.formatter import DataclassFormatter
 from apexdevkit.repository import Database, MsSqlRepository
 from apexdevkit.repository.mssql import AutoMsSqlTable
 from apexdevkit.repository.sql import SqlField
+from tests.entities import Apple
+from tests.forge import Forge
+from tests.forgers import ForgerOf
 
-from .data import AppleItem
+Object = Apple
+Subject = MsSqlRepository[Apple]
 
 TABLE = (
     AutoMsSqlTable()
     .with_schema("test")
-    .with_table("apples")
+    .with_table("table")
     .with_a(sql_field=SqlField("id").as_id())
-    .with_a(sql_field=SqlField("color"))
-    .build(with_a=DataclassFormatter(AppleItem))
+    .with_a(sql_field=SqlField("name"))
+    .build(with_a=Object.formatter())
 )
 
 
 @pytest.fixture
-def apple() -> AppleItem:
-    return AppleItem(color="red")
+def item(forge: Forge) -> ForgerOf[Object]:
+    return forge.apple().cached()  # type: ignore[return-value]
 
 
-def test_should_retrieve_all(apple: AppleItem) -> None:
+def test_should_retrieve_all(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    executor.fetch_all.return_value = [
-        {
-            "id": apple.id,
-            "color": apple.color,
-        }
-    ]
-    result = list(iter(MsSqlRepository[AppleItem](db=db, table=TABLE)))
+    executor.fetch_all.return_value = [item.json()]
+    result = list(iter(Subject(db=db, table=TABLE)))
 
     db.execute.assert_called_once_with(TABLE.select_all())
     executor.fetch_all.assert_called_once()
-    assert result == [apple]
+    assert result == [item.entity()]
 
 
 def test_should_count_all() -> None:
@@ -50,21 +48,21 @@ def test_should_count_all() -> None:
     db.execute.return_value = executor
 
     executor.fetch_one.return_value = {"n_items": 1}
-    result = len(MsSqlRepository[AppleItem](db=db, table=TABLE))
+    result = len(Subject(db=db, table=TABLE))
 
     db.execute.assert_called_once_with(TABLE.count_all())
     executor.fetch_one.assert_called_once()
     assert result == 1
 
 
-def test_should_delete(apple: AppleItem) -> None:
+def test_should_delete(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    MsSqlRepository[AppleItem](db=db, table=TABLE).delete(apple.id)
+    Subject(db=db, table=TABLE).delete(item.entity().id)
 
-    db.execute.assert_called_once_with(TABLE.delete(apple.id))
+    db.execute.assert_called_once_with(TABLE.delete(item.entity().id))
     executor.fetch_none.assert_called_once()
 
 
@@ -73,30 +71,27 @@ def test_should_delete_all() -> None:
     executor = MagicMock()
     db.execute.return_value = executor
 
-    MsSqlRepository[AppleItem](db=db, table=TABLE).delete_all()
+    Subject(db=db, table=TABLE).delete_all()
 
     db.execute.assert_called_once_with(TABLE.delete_all())
     executor.fetch_none.assert_called_once()
 
 
-def test_should_create(apple: AppleItem) -> None:
+def test_should_create(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    executor.fetch_one.return_value = {
-        "id": apple.id,
-        "color": apple.color,
-    }
+    executor.fetch_one.return_value = item.json()
 
-    result = MsSqlRepository[AppleItem](db=db, table=TABLE).create(apple)
+    result = Subject(db=db, table=TABLE).create(item.entity())
 
-    db.execute.assert_called_once_with(TABLE.insert(apple))
+    db.execute.assert_called_once_with(TABLE.insert(item.entity()))
     executor.fetch_one.assert_called_once()
-    assert result == apple
+    assert result == item.entity()
 
 
-def test_should_not_duplicate(apple: AppleItem) -> None:
+def test_should_not_duplicate(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
@@ -104,10 +99,10 @@ def test_should_not_duplicate(apple: AppleItem) -> None:
     db.execute.side_effect = DatabaseError(2627, b"duplication")
 
     with pytest.raises(ExistsError):
-        MsSqlRepository[AppleItem](db=db, table=TABLE).create(apple)
+        Subject(db=db, table=TABLE).create(item.entity())
 
 
-def test_should_not_create(apple: AppleItem) -> None:
+def test_should_not_create(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
@@ -115,27 +110,24 @@ def test_should_not_create(apple: AppleItem) -> None:
     db.execute.side_effect = DatabaseError(0, b"error")
 
     with pytest.raises(DatabaseError):
-        MsSqlRepository[AppleItem](db=db, table=TABLE).create(apple)
+        Subject(db=db, table=TABLE).create(item.entity())
 
 
-def test_should_read(apple: AppleItem) -> None:
+def test_should_read(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    executor.fetch_one.return_value = {
-        "id": apple.id,
-        "color": apple.color,
-    }
+    executor.fetch_one.return_value = item.json()
 
-    result = MsSqlRepository[AppleItem](db=db, table=TABLE).read(apple.id)
+    result = Subject(db=db, table=TABLE).read(item.entity().id)
 
-    db.execute.assert_called_once_with(TABLE.select(apple.id))
+    db.execute.assert_called_once_with(TABLE.select(item.entity().id))
     executor.fetch_one.assert_called_once()
-    assert result == apple
+    assert result == item.entity()
 
 
-def test_should_not_read_unknown(apple: AppleItem) -> None:
+def test_should_not_read_unknown(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
@@ -143,15 +135,15 @@ def test_should_not_read_unknown(apple: AppleItem) -> None:
     executor.fetch_one.return_value = None
 
     with pytest.raises(DoesNotExistError):
-        MsSqlRepository[AppleItem](db=db, table=TABLE).read(apple.id)
+        Subject(db=db, table=TABLE).read(item.unknown_id())
 
 
-def test_should_update(apple: AppleItem) -> None:
+def test_should_update(item: ForgerOf[Object]) -> None:
     db = MagicMock(spec=Database)
     executor = MagicMock()
     db.execute.return_value = executor
 
-    MsSqlRepository[AppleItem](db=db, table=TABLE).update(apple)
+    Subject(db=db, table=TABLE).update(item.entity())
 
-    db.execute.assert_called_once_with(TABLE.update(apple))
+    db.execute.assert_called_once_with(TABLE.update(item.entity()))
     executor.fetch_none.assert_called_once()
