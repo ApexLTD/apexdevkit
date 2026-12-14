@@ -40,6 +40,8 @@ class AppleForger(ForgerOf[Apple]):
             .and_a(code=self.forge.text(length=10))
             .and_a(color=str(self.forge.choice(from_a=Color)))
             .and_a(name=AppleNameForger().json())
+            .and_a(family=self.forge.integer(at_most=20))
+            .and_a(idempotency_id=None)
         )
 
 
@@ -50,6 +52,8 @@ class AppleNameForger(ForgerOf[Name]):
     def json(self) -> JsonDict:
         return (
             JsonDict()
+            .with_a(id=self.forge.uuid())
             .with_a(scientific=self.forge.text(length=10))
             .and_a(common=self.forge.text(length=10))
+            .and_a(idempotency_id=None)
         )
