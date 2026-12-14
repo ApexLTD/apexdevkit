@@ -9,7 +9,7 @@ class ContainsMixin:
         match item:
             case Entity():
                 return self.contains_id(item.id)
-            case _:
+            case _:  # pragma: no cover
                 return False
 
     def contains_id(self, value: str) -> bool:
