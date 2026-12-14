@@ -43,6 +43,19 @@ class RepositoryTester[T](ABC):
         subject.create(item)
 
         assert item in subject
+        assert subject.read(item.id) == item
+
+    def test_should_update(self, subject: Subject) -> None:
+        item = subject.create(self.forge().entity())
+        updated = replace(self.forge().entity(), id=item.id)
+
+        subject.update(updated)
+
+        assert subject.read(item.id) == updated
+
+    def test_should_not_delete_unknown(self, subject: Subject) -> None:
+        with pytest.raises(DoesNotExistError):
+            subject.delete(self.forge().unknown_id())
 
     def test_should_delete(self, subject: Subject) -> None:
         item = subject.create(self.forge().entity())
@@ -95,21 +108,6 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
 
         assert cm.value.id == item.id
         assert str(cm.value) == f"code<{item.code}>,name<{item.name}>"
-
-    def test_should_update(self, subject: Subject) -> None:
-        item = subject.create(self.forge().entity())
-        updated = replace(self.forge().entity(), id=item.id)
-
-        subject.update(updated)
-
-        assert subject.read(item.id) == updated
-
-    def test_should_not_delete_unknown(
-        self,
-        subject: Subject,
-    ) -> None:
-        with pytest.raises(DoesNotExistError):
-            subject.delete(self.forge().unknown_id())
 
     def forge(self) -> ForgerOf[Object]:
         return Forge().apple()
