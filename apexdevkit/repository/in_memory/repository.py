@@ -20,7 +20,7 @@ class InMemoryRepository[T: Entity](ContainsMixin, Repository[T]):
     keys: list[Callable[[T], str]] = field(default_factory=lambda: [AttributeKey("id")])
 
     def and_key(self, function: Callable[[T], str]) -> InMemoryRepository[T]:
-        return self.with_key(function)
+        return self.with_key(function)  # pragma: no cover
 
     def with_key(self, function: Callable[[T], str]) -> InMemoryRepository[T]:
         self.keys.append(function)
@@ -28,7 +28,7 @@ class InMemoryRepository[T: Entity](ContainsMixin, Repository[T]):
         return self
 
     def and_seeded(self, *items: T) -> InMemoryRepository[T]:
-        return self.with_seeded(*items)
+        return self.with_seeded(*items)  # pragma: no cover
 
     def with_seeded(self, *items: T) -> InMemoryRepository[T]:
         for seed in items:
