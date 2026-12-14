@@ -12,9 +12,6 @@ if TYPE_CHECKING:
 class SqlOperation(ABC):
     operands: list[str] = field(default_factory=list)
 
-    def __len__(self) -> int:
-        return len(self.operands)
-
     def add(self, operand: str | SqlOperation) -> Self:
         if isinstance(operand, type(self)):
             return self.add_many(operand.operands)
