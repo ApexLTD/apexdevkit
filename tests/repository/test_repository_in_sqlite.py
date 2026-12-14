@@ -5,16 +5,14 @@ from uuid import uuid4
 import pytest
 
 from apexdevkit.error import DoesNotExistError, ExistsError
-from apexdevkit.repository import (
-    Database,
-    DatabaseCommand,
-    Repository,
-    SqliteRepository,
-)
+from apexdevkit.repository import Database, DatabaseCommand, SqliteRepository
 from apexdevkit.repository.sql import SqlField
 from apexdevkit.repository.sqlite import AutoSqliteTable
 from tests.entities import Animal
 from tests.forge import Forge
+
+Object = Animal
+Subject = SqliteRepository[Animal]
 
 TABLE = f"{Path(__file__).stem}_ITEM"
 
@@ -36,7 +34,7 @@ def setup() -> DatabaseCommand:
 
 
 @pytest.fixture
-def repository(sqlite_db: Database) -> SqliteRepository[Animal]:
+def repository(sqlite_db: Database) -> Subject:
     sqlite_db.execute(setup()).fetch_none()
 
     return SqliteRepository(
@@ -48,34 +46,28 @@ def repository(sqlite_db: Database) -> SqliteRepository[Animal]:
             .and_a(SqlField("name"))
             .and_a(SqlField("age"))
             .and_a(SqlField("parent"))
-            .build(with_a=Animal.formatter())
+            .build(with_a=Object.formatter())
         ),
     )
 
 
-def test_should_list_nothing_when_empty(repository: Repository[Animal]) -> None:
+def test_should_list_nothing_when_empty(repository: Subject) -> None:
     assert len(repository) == 0
     assert list(repository) == []
 
 
-def test_should_not_read_unknown(repository: Repository[Animal]) -> None:
+def test_should_not_read_unknown(repository: Subject) -> None:
     with pytest.raises(DoesNotExistError):
         repository.read(str(uuid4()))
 
 
-def test_should_create(
-    forge: Forge,
-    repository: Repository[Animal],
-) -> None:
+def test_should_create(forge: Forge, repository: Subject) -> None:
     item = forge.animal().entity()
 
     assert repository.create(item) == item
 
 
-def test_should_not_duplicate_on_create(
-    forge: Forge,
-    repository: Repository[Animal],
-) -> None:
+def test_should_not_duplicate_on_create(forge: Forge, repository: Subject) -> None:
     item = forge.animal().entity()
     repository.create(item)
 
@@ -83,7 +75,7 @@ def test_should_not_duplicate_on_create(
         repository.create(item)
 
 
-def test_should_persist(forge: Forge, repository: Repository[Animal]) -> None:
+def test_should_persist(forge: Forge, repository: Subject) -> None:
     item = forge.animal().entity()
     repository.create(item)
 
@@ -92,7 +84,7 @@ def test_should_persist(forge: Forge, repository: Repository[Animal]) -> None:
     assert list(repository) == [item]
 
 
-def test_should_persist_update(forge: Forge, repository: Repository[Animal]) -> None:
+def test_should_persist_update(forge: Forge, repository: Subject) -> None:
     old_item = forge.animal().entity()
     repository.create(old_item)
 
@@ -102,7 +94,7 @@ def test_should_persist_update(forge: Forge, repository: Repository[Animal]) -> 
     assert repository.read(item.id) == item
 
 
-def test_should_persist_delete(forge: Forge, repository: Repository[Animal]) -> None:
+def test_should_persist_delete(forge: Forge, repository: Subject) -> None:
     item = repository.create(forge.animal().entity())
 
     repository.delete(item.id)
