@@ -1,19 +1,19 @@
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import pytest
 
 from apexdevkit.key_fn import AttributeKey
 from apexdevkit.repository import (
+    Database,
+    DatabaseCommand,
     InMemoryRepository,
     Repository,
     SqliteRepository,
-    Database,
-    DatabaseCommand,
 )
 from apexdevkit.repository.sql import SqlField
 from apexdevkit.repository.sqlite import AutoSqliteTable, SqliteFileConnector
-from tests.entities import Apple, Animal
+from tests.entities import Animal, Apple
 from tests.forge import Forge
 from tests.forgers import ForgerOf
 from tests.repository.tester import RepositoryTester
@@ -45,7 +45,7 @@ class TestSqlite(RepositoryTester[Animal]):
     def table(self) -> str:
         return f"{self.__class__.__name__}_ITEM"
 
-    def db(self):
+    def db(self) -> Database:
         return Database(SqliteFileConnector("test.db"))
 
     def forge(self) -> ForgerOf[Animal]:

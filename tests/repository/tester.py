@@ -5,11 +5,11 @@ from functools import cached_property
 import pytest
 
 from apexdevkit.error import DoesNotExistError, ExistsError
-from apexdevkit.repository import Repository
+from apexdevkit.repository import Entity, Repository
 from tests.forgers import ForgerOf
 
 
-class RepositoryTester[T](ABC):
+class RepositoryTester[T: Entity](ABC):
     def test_should_list_nothing_when_empty(self) -> None:
         assert len(self.subject) == 0
         assert list(self.subject) == []
