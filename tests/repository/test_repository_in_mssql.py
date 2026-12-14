@@ -10,6 +10,9 @@ from apexdevkit.repository.sql import SqlField
 from tests.entities import Animal
 from tests.forge import Forge
 
+Object = Animal
+Subject = MsSqlRepository[Animal]
+
 TABLE = (
     AutoMsSqlTable()
     .with_schema("test")
@@ -17,7 +20,7 @@ TABLE = (
     .with_a(sql_field=SqlField("id").as_id())
     .with_a(sql_field=SqlField("name"))
     .with_a(sql_field=SqlField("age"))
-    .build(with_a=Animal.formatter())
+    .build(with_a=Object.formatter())
 )
 
 
@@ -28,7 +31,7 @@ def test_should_retrieve_all(forge: Forge) -> None:
     db.execute.return_value = executor
 
     executor.fetch_all.return_value = [animal.json()]
-    result = list(iter(MsSqlRepository[Animal](db=db, table=TABLE)))
+    result = list(iter(Subject(db=db, table=TABLE)))
 
     db.execute.assert_called_once_with(TABLE.select_all())
     executor.fetch_all.assert_called_once()
@@ -41,7 +44,7 @@ def test_should_count_all() -> None:
     db.execute.return_value = executor
 
     executor.fetch_one.return_value = {"n_items": 1}
-    result = len(MsSqlRepository[Animal](db=db, table=TABLE))
+    result = len(Subject(db=db, table=TABLE))
 
     db.execute.assert_called_once_with(TABLE.count_all())
     executor.fetch_one.assert_called_once()
@@ -54,7 +57,7 @@ def test_should_delete(forge: Forge) -> None:
     executor = MagicMock()
     db.execute.return_value = executor
 
-    MsSqlRepository[Animal](db=db, table=TABLE).delete(animal.id)
+    Subject(db=db, table=TABLE).delete(animal.id)
 
     db.execute.assert_called_once_with(TABLE.delete(animal.id))
     executor.fetch_none.assert_called_once()
@@ -65,7 +68,7 @@ def test_should_delete_all() -> None:
     executor = MagicMock()
     db.execute.return_value = executor
 
-    MsSqlRepository[Animal](db=db, table=TABLE).delete_all()
+    Subject(db=db, table=TABLE).delete_all()
 
     db.execute.assert_called_once_with(TABLE.delete_all())
     executor.fetch_none.assert_called_once()
@@ -79,7 +82,7 @@ def test_should_create(forge: Forge) -> None:
 
     executor.fetch_one.return_value = animal.json()
 
-    result = MsSqlRepository[Animal](db=db, table=TABLE).create(animal.entity())
+    result = Subject(db=db, table=TABLE).create(animal.entity())
 
     db.execute.assert_called_once_with(TABLE.insert(animal.entity()))
     executor.fetch_one.assert_called_once()
@@ -95,7 +98,7 @@ def test_should_not_duplicate(forge: Forge) -> None:
     db.execute.side_effect = DatabaseError(2627, b"duplication")
 
     with pytest.raises(ExistsError):
-        MsSqlRepository[Animal](db=db, table=TABLE).create(animal)
+        Subject(db=db, table=TABLE).create(animal)
 
 
 def test_should_not_create(forge: Forge) -> None:
@@ -107,7 +110,7 @@ def test_should_not_create(forge: Forge) -> None:
     db.execute.side_effect = DatabaseError(0, b"error")
 
     with pytest.raises(DatabaseError):
-        MsSqlRepository[Animal](db=db, table=TABLE).create(animal)
+        Subject(db=db, table=TABLE).create(animal)
 
 
 def test_should_read(forge: Forge) -> None:
@@ -118,7 +121,7 @@ def test_should_read(forge: Forge) -> None:
 
     executor.fetch_one.return_value = animal.json()
 
-    result = MsSqlRepository[Animal](db=db, table=TABLE).read(animal.id)
+    result = Subject(db=db, table=TABLE).read(animal.id)
 
     db.execute.assert_called_once_with(TABLE.select(animal.id))
     executor.fetch_one.assert_called_once()
@@ -134,7 +137,7 @@ def test_should_not_read_unknown(forge: Forge) -> None:
     executor.fetch_one.return_value = None
 
     with pytest.raises(DoesNotExistError):
-        MsSqlRepository[Animal](db=db, table=TABLE).read(animal.id)
+        Subject(db=db, table=TABLE).read(animal.id)
 
 
 def test_should_update(forge: Forge) -> None:
@@ -143,7 +146,7 @@ def test_should_update(forge: Forge) -> None:
     executor = MagicMock()
     db.execute.return_value = executor
 
-    MsSqlRepository[Animal](db=db, table=TABLE).update(animal)
+    Subject(db=db, table=TABLE).update(animal)
 
     db.execute.assert_called_once_with(TABLE.update(animal))
     executor.fetch_none.assert_called_once()
