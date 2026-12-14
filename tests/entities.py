@@ -32,6 +32,7 @@ class CompanyAddress(Entity):
 
 @dataclass(frozen=True)
 class Apple(Entity):
+    code: str
     name: Name
     color: Color
 

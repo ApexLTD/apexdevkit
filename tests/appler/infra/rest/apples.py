@@ -10,6 +10,7 @@ class AppleFields(SchemaFields):
         return (
             JsonDict()
             .with_a(id=str)
+            .and_a(code=str)
             .and_a(name=JsonDict().with_a(common=str).and_a(scientific=str))
             .and_a(color=str)
         )
