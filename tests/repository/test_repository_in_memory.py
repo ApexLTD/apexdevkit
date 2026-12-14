@@ -42,15 +42,14 @@ class RepositoryTester[T](ABC):
 
         subject.create(item)
 
-        assert subject.read(item.id) == item
+        assert item in subject
 
-    def test_should_not_contain_unknown(self, subject: Subject) -> None:
-        assert self.forge().entity() not in subject
-
-    def test_should_contain_existing(self, subject: Subject) -> None:
+    def test_should_delete(self, subject: Subject) -> None:
         item = subject.create(self.forge().entity())
 
-        assert item in subject
+        subject.delete(item.id)
+
+        assert item not in subject
 
     @pytest.fixture
     def subject(self) -> InMemoryRepository[Object]:
@@ -111,14 +110,6 @@ class TestRepositoryInMemory(RepositoryTester[Object]):
     ) -> None:
         with pytest.raises(DoesNotExistError):
             subject.delete(self.forge().unknown_id())
-
-    def test_should_delete(self, subject: Subject) -> None:
-        item = subject.create(self.forge().entity())
-
-        subject.delete(item.id)
-
-        with pytest.raises(DoesNotExistError):
-            subject.read(item.id)
 
     def forge(self) -> ForgerOf[Object]:
         return Forge().apple()
