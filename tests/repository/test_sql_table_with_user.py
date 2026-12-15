@@ -54,7 +54,7 @@ def table() -> Subject:
     return TableWithUser[Object](name="Blake", inner=FakeTable())
 
 
-def test_should_reject_empty_username():
+def test_should_reject_empty_username() -> None:
     with pytest.raises(ValueError, match="Username must be provided"):
         TableWithUser[Object](name="", inner=FakeTable())
 
