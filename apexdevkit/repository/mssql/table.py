@@ -82,7 +82,7 @@ class TableWithUser[T](SqlTableWrapper[T]):
 
     def __post_init__(self) -> None:
         if not self.name:
-            raise ValueError("username must be provided")
+            raise ValueError("Username must be provided!")
 
     def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
         return DatabaseCommand(

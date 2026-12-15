@@ -51,3 +51,27 @@ def test_should_not_prune_missing(forge: Forge) -> None:
 
     assert list(pruned) == []
     assert list(batch) == [replace(item) for item in current]
+
+
+def test_should_renew_existing(forge: Forge) -> None:
+    current = forge.apple().collection()
+    updated = [replace(forge.apple().entity(), id=item.id) for item in current]
+    storage = InMemoryRepository[Apple]().with_seeded(*current)
+    batch = BruteForceBatch[Apple](inner=storage)
+
+    renewed = batch.renew(source=updated)
+
+    assert list(renewed) == updated
+    assert list(batch) == [replace(item) for item in updated]
+
+
+def test_should_not_renew_missing(forge: Forge) -> None:
+    current = forge.apple().collection()
+    updated = forge.apple().collection()
+    storage = InMemoryRepository[Apple]().with_seeded(*current)
+    batch = BruteForceBatch[Apple](inner=storage)
+
+    renewed = batch.renew(source=updated)
+
+    assert list(renewed) == []
+    assert list(batch) == [replace(item) for item in current]

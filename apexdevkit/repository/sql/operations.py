@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
@@ -9,20 +8,16 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, kw_only=True)
-class SqlOperation(ABC):
-    operands: list[str] = field(default_factory=list)
+class SqlOperation:
+    formatter: Callable[[Iterable[Any]], str]
 
-    def __len__(self) -> int:
-        return len(self.operands)
+    operands: list[str] = field(default_factory=list)
 
     def add(self, operand: str | SqlOperation) -> Self:
         if isinstance(operand, type(self)):
             return self.add_many(operand.operands)
 
-        compiled = str(operand)
-
-        if compiled:
-            self.operands.append(compiled)
+        self.operands.append(str(operand))
 
         return self
 
@@ -35,33 +30,24 @@ class SqlOperation(ABC):
     def __str__(self) -> str:
         return self.compile()
 
-    @abstractmethod
     def compile(self) -> str:
-        pass
+        match len(self.operands):
+            case 0:
+                return ""
+            case 1:
+                return self.operands[0]
+            case _:
+                return "(" + self.formatter(self.operands) + ")"
 
 
 @dataclass(frozen=True)
 class SqlOr(SqlOperation):
-    def compile(self) -> str:
-        match len(self.operands):
-            case 0:
-                return ""
-            case 1:
-                return self.operands[0]
-            case _:
-                return "(" + " OR ".join(self.operands) + ")"
+    formatter: Callable[[Iterable[Any]], str] = " OR ".join
 
 
 @dataclass(frozen=True)
 class SqlAnd(SqlOperation):
-    def compile(self) -> str:
-        match len(self.operands):
-            case 0:
-                return ""
-            case 1:
-                return self.operands[0]
-            case _:
-                return "(" + " AND ".join(self.operands) + ")"
+    formatter: Callable[[Iterable[Any]], str] = " AND ".join
 
 
 @dataclass(frozen=True)

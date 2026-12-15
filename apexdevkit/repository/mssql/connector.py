@@ -59,9 +59,6 @@ class MsSqlCursorAdapter:
     def execute(self, *args: Any, **kwargs: Any) -> Any:
         self.cursor.execute(*args, **kwargs)
 
-    def executemany(self, *args: Any, **kwargs: Any) -> Any:
-        self.cursor.executemany(*args, **kwargs)
-
     def fetchone(self, *_: Any, **__: Any) -> Any:
         return self.cursor.fetchone()
 
