@@ -17,10 +17,7 @@ class SqlOperation:
         if isinstance(operand, type(self)):
             return self.add_many(operand.operands)
 
-        compiled = str(operand)
-
-        if compiled:
-            self.operands.append(compiled)
+        self.operands.append(str(operand))
 
         return self
 
