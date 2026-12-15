@@ -32,7 +32,12 @@ On push to `main`, `package.yml` bumps the patch version, publishes to PyPI and 
 "Bump Version". Never bump `version` in `pyproject.toml` manually, and never edit it in PRs.
 The `[tool.ruff]` and `[tool.mypy]` sections of `pyproject.toml` are injected by `codex sync`
 ("Inject standards into pyproject TOML file"; running it on a copy of the current file changes
-nothing, so the file is in sync), so avoid hand-editing them without asking.
+nothing, so the file is in sync). `codex sync` merges the shared standards into the project's
+config instead of overwriting it: project-specific additions survive (tested on a copy with extra
+`select` rules `S102` and `S307`, now in `pyproject.toml`). So a project-only rule can live in
+`pyproject.toml` until it moves to the shared standards. Still ask before hand-editing these
+sections, and test any new addition with `codex sync -p <copy of the file>` first. Untested:
+changing or removing a rule the standards already set.
 
 ## Conventions
 
@@ -44,6 +49,11 @@ nothing, so the file is in sync), so avoid hand-editing them without asking.
   When adding a public class, export it there.
 - Untestable glue is marked `# pragma: no cover`; coverage uses branch mode.
 - Deprecate with `apexdevkit.annotation.deprecated(warning=...)` rather than deleting.
+- Never use `exec`, `eval` or similar to run text from docs, data or other non-code files, in
+  code or in tests (a README edit must not be able to run code). Keep such code as real modules,
+  where ruff and mypy check it, and compare text instead of executing it, as
+  `tests/test_readme.py` does. Ruff enforces it through `S102` (exec) and `S307` (eval), which
+  are added to `select` in `pyproject.toml`.
 - Ruff ignores: PGH, PLR2004, PYI, TCH, TRY003. `N803` is allowed in `fastapi/endpoints.py` and
   `N806` in `fastapi/dependable.py`.
 - mypy excludes `fastapi/dependable.py`, `fastapi/endpoints.py`, `fastapi/schema.py`.

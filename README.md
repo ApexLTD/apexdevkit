@@ -198,6 +198,8 @@ set `PYTHONUTF8=1` if `codex` fails with a `UnicodeEncodeError` when its output 
 - Follow the existing style: dataclasses (often `frozen=True, kw_only=True`), fluent `with_*`
   builders that return `Self`, and explicit `__all__` exports in each package's `__init__.py`.
 - Deprecate public APIs with `@deprecated` instead of removing them.
+- Do not use `exec` or `eval` to run text from documentation or data files, not even in tests.
+  Keep examples as real, type-checked modules and compare their text instead.
 - Some tests are approval tests (`tests/approvals/`), which compare generated SQL and schemas
   with files in `tests/approvals/approved/`. If your change alters that output on purpose,
   review the diff, then run `approve` once and rerun the tests.
