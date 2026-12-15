@@ -64,7 +64,8 @@ changing or removing a rule the standards already set.
   `tests/formatter`, plus top-level `test_*.py`.
 - README examples live twice: in `README.md` and as real modules in `tests/readme_examples/`
   (checked by ruff and mypy, so API drift fails `codex lint`). `tests/test_readme.py` asserts
-  each README block appears verbatim in its module and imports the modules to run them. Nothing
+  each README block appears verbatim in its module and imports the modules to run them (the
+  SQL Server example runs against a mocked `pymssql.connect`, no server needed). Nothing
   executes README text. When you change an example, edit both.
 - `codex test unit` runs pytest with `--lf`: after a failing run it reruns only the failures
   (and shows a tiny test count and low coverage). Run it again once they pass to get the full
@@ -83,8 +84,8 @@ changing or removing a rule the standards already set.
 
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 108 files, including tests). `codex test unit`:
-243 passed, none skipped, about 3.5 s, total coverage 96%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 109 files, including tests). `codex test unit`:
+245 passed, none skipped, about 3.5 s, total coverage 96%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo

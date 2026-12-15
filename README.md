@@ -91,9 +91,40 @@ books.read(book.id)
 ```
 
 `SqliteFileConnector` reads its path from the `DSN` environment variable unless you pass one.
-For tests or prototypes, use `InMemoryRepository[Book]()` instead. `MsSqlRepository` follows
-the same pattern with `pymssql`. See `tests/repository/` for field options such as parents,
-fixed values and composite ids.
+For tests or prototypes, use `InMemoryRepository[Book]()` instead. See `tests/repository/` for
+field options such as parents, fixed values and composite ids.
+
+### Use SQL Server
+
+`MsSqlRepository` takes the same table description, with a schema and table name, and talks to
+SQL Server through `pymssql`:
+
+```python
+from apexdevkit.repository import MsSqlRepository
+from apexdevkit.repository.mssql import AutoMsSqlTable
+from apexdevkit.repository.sql import SqlField
+
+books = MsSqlRepository[Book](
+    table=AutoMsSqlTable()
+    .with_schema("library")
+    .with_table("book")
+    .and_a(SqlField("id").as_id())
+    .and_a(SqlField("title"))
+    .and_a(SqlField("pages"))
+    .build(with_a=Book.formatter()),
+)
+
+book = books.create(Book(title="Dune", pages=412))
+books.read(book.id)
+```
+
+By default the connection comes from the `DB_HOST`, `DB_USER`, `DB_PASSWORD` and `DB_NAME`
+environment variables, plus `DB_PORT` (default `1433`). To pass them in code, give the
+repository `db=Database(MsSqlConnector(db_host=..., db_user=..., db_password=..., db_name=...))`.
+The table must already exist. A duplicate key raises `ExistsError`, and an id that SQL Server
+cannot convert (for example a non-UUID for a `UNIQUEIDENTIFIER` column) raises
+`DoesNotExistError`. Use `.derive_on_insert()` on a field the database generates, such as an
+identity column. `tests/approvals/approved/mssql_*` shows the SQL that gets generated.
 
 ### Expose it as a REST API
 
