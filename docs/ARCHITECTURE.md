@@ -63,7 +63,9 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 `tests/fastapi/resource/` (REST resource scenarios: success, exists, does-not-exist, forbidden,
 user dependency), `tests/repository/` (in-memory, sqlite, mssql, field/statement units),
 `tests/formatter/`, `tests/approvals/` (golden-file SQL/schema output), `tests/appler/` (sample
-"apples/prices" app used as a fixture domain). Fake-data helpers: `tests/forge.py`.
+"apples/prices" app used as a fixture domain; it enables `with_read_many`, not `with_read_all`,
+and `tests/fastapi/resource/conftest.py` overrides `read_many` to filter by color). Fake-data
+helpers: `tests/forge.py`.
 
 ## Gotchas
 
