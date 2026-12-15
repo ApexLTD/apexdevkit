@@ -9,6 +9,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class SqlOperation:
+    """SQL operands joined by a formatter, such as AND, OR or a column list.
+
+    `compile` gives an empty string for no operands, the operand itself for one, and a
+    parenthesized join for several. Adding an operation of the same type flattens it.
+    """
+
     formatter: Callable[[Iterable[Any]], str]
 
     operands: list[str] = field(default_factory=list)
@@ -42,16 +48,22 @@ class SqlOperation:
 
 @dataclass(frozen=True)
 class SqlOr(SqlOperation):
+    """Operands joined with OR."""
+
     formatter: Callable[[Iterable[Any]], str] = " OR ".join
 
 
 @dataclass(frozen=True)
 class SqlAnd(SqlOperation):
+    """Operands joined with AND."""
+
     formatter: Callable[[Iterable[Any]], str] = " AND ".join
 
 
 @dataclass(frozen=True)
 class SqlColumnSet(SqlOperation):
+    """Operands joined as a column list: one per line (`vertical`) or inline."""
+
     formatter: Callable[[Iterable[Any]], str] = ", ".join
 
     def vertical(self) -> Self:

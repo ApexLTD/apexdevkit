@@ -21,6 +21,14 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class AutoSqlTable[T](SqlTable[T]):
+    """SqlTable generated from field declarations.
+
+    `templates` produce the SQL text, `fields` supply parameters for parent, fixed and
+    filter values, and `formatter` converts between entities and rows. For commands that
+    carry an item, the parameters are the dumped item merged with the fields'
+    parameters, and the latter win on a clash.
+    """
+
     fields: SqlFieldSet
     templates: SqlTemplate
     formatter: Formatter[Mapping[str, Any], T]
@@ -29,6 +37,7 @@ class AutoSqlTable[T](SqlTable[T]):
         return FluentDict(self.formatter.dump(item))
 
     def dump_id(self, item_id: str) -> FluentDict[str]:
+        """Parameters for a lookup by id, keyed by the id field's name."""
         return FluentDict({self.fields.id_field.name: item_id})
 
     def count_all(self) -> DatabaseCommand:
@@ -83,6 +92,7 @@ class AutoSqlTable[T](SqlTable[T]):
         return self.formatter.load(data)
 
     def exists(self, duplicate: T) -> ExistsError:
+        """Describe a duplicate by its composite fields, such as `code<abc>,name<x>`."""
         return ExistsError(duplicate).with_duplicate(
             lambda _: ",".join(
                 f"{key}<{value}>"

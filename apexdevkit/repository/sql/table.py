@@ -13,6 +13,12 @@ if TYPE_CHECKING:
 
 
 class SqlTable[T]:  # pragma: no cover
+    """Builds one `DatabaseCommand` (SQL text plus parameters) per repository operation.
+
+    The methods raise `NotImplementedError`. `AutoSqlTable` implements them from field
+    declarations; `SqlTableDecorator` and `SqlTableWrapper` wrap another table.
+    """
+
     def count_all(self) -> DatabaseCommand:
         raise NotImplementedError
 
@@ -46,6 +52,8 @@ class SqlTable[T]:  # pragma: no cover
 
 @dataclass(frozen=True, kw_only=True)
 class SqlTableDecorator[T](SqlTable[T]):  # pragma: no cover
+    """SqlTable that forwards every call to `inner`. Subclass it to change some."""
+
     inner: SqlTable[T]
 
     def count_all(self) -> DatabaseCommand:
@@ -81,6 +89,11 @@ class SqlTableDecorator[T](SqlTable[T]):  # pragma: no cover
 
 @dataclass(frozen=True, kw_only=True)
 class SqlTableWrapper[T](SqlTableDecorator[T], ABC):
+    """SqlTableDecorator that passes every command it builds through `wrap`.
+
+    Use it to add something around each statement, as `TableWithUser` does for MSSQL.
+    """
+
     @abstractmethod
     def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
         pass
