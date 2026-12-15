@@ -1,0 +1,74 @@
+# apexdevkit architecture
+
+Roughly 3.7k lines in `apexdevkit/`. Two halves: a **REST layer** (`fastapi/`) and a **repository
+layer** (`repository/`), joined by `Formatter`s and `Entity`. This map was written by reading the
+code. If you change structure, update it.
+
+## Core concepts
+
+- **`Entity`** (`repository/core/interface.py`): frozen dataclass with `id` (uuid str) and
+  `idempotency_id`. Subclass it for domain objects. `Entity.load(raw)` / `.formatter()` use
+  `DataclassFormatter`.
+- **`Repository[T]`** (Protocol, also a `Collection`): `create/read/update/delete`, plus iteration,
+  `len` and `in`. `BatchRepository` adds `load/prune/renew`.
+- **`Formatter[Source, Target]`** (`formatter.py`): `load` (raw -> object) and `dump` (object -> raw).
+  Implementations: `DataclassFormatter`, `AliasFormatter` and `AliasMapping`, `ListFormatter`,
+  `EnumFormatter`, `PickleFormatter`, `PreSetFormatter`, `NoFormatter`.
+- **Errors** (`error.py`): `ExistsError` (fluent `.with_duplicate(criteria)`, `.fire()`),
+  `DoesNotExistError`, `ForbiddenError`, `ApiError(code, data)`. `FastApiBuilder.build()` maps
+  `ApiError` to a JSON response.
+
+## repository/
+
+| Path | Role |
+|---|---|
+| `core/interface.py` | `Entity`, `Repository`, `BatchRepository` protocols |
+| `core/decorator.py` | `NoRepository` (raises NotImplementedError), `RepositoryDecorator` (delegates to `inner`), `BruteForceBatch` (batch ops built on single ops) |
+| `core/database.py` | `Database(connector)`, `DatabaseCommand(value, payload)`; `.execute(cmd).fetch_none/one/all()`; `Connector`, `Connection`, `Cursor` protocols |
+| `core/mixin.py` | `ContainsMixin` (`__contains__` via iteration) |
+| `in_memory/` | `InMemoryRepository`, `InMemoryByteStore` / `KeyValueStore`, `CacheMixin` |
+| `sql/` | Backend-neutral SQL building. `SqlRepository(table, db)` talks to a `SqlTable` which returns `DatabaseCommand`s. `AutoSqlTable` builds commands from `SqlFieldSet` (`field.py`), `SqlTemplate`, `statements.py` (where/clause/compile), `filters.py`, `operations.py` (`SqlAnd`/`SqlOr`), `placeholders.py`, `target.py` |
+| `sqlite/` | `SqliteRepository`, table, template, placeholders, `AutoSqliteTable`, `SqliteFileConnector` (file-based only) |
+| `mssql/` | `MsSqlRepository`, table (parent/user/db-generated id variants), template, placeholders, `pymssql` connector |
+
+Flow: `Repository.create(item)` -> `SqlTable.insert(item)` -> `DatabaseCommand` ->
+`Database.execute(...).fetch_*()` -> `Connector.connect()` -> cursor.
+Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table, then a thin
+`*Repository`. Mirror `sqlite/`, the smallest.
+
+## fastapi/
+
+| File | Role |
+|---|---|
+| `builder.py` | `FastApiBuilder`: fluent app setup (`with_title/with_route(s)/with_mounted/with_swagger`, CORS applicator, `ApiError` handler) |
+| `router.py` | `RestfulRouter` (largest file, about 320 lines): generates CRUD routes for a resource. `RouterWithHiddenUnderscoreRoutes` adds hidden `_` aliases for `-` paths |
+| `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`) |
+| `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
+| `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency` (mypy-excluded) |
+| `schema.py` | `RestfulSchema`, `Schema`, `SchemaFields` for OpenAPI models (mypy-excluded) |
+| `response.py`, `name.py` | `RestfulResponse` and `RestfulName` (`as_plural` naming) |
+
+## Top-level helpers
+
+- `server.py`: `UvicornServer` (`from_env` loads `.env` via `pypebbles.Environment`), `Sentry`,
+  `LoggingConfig`.
+- `testing.py`: `RestRequest`, `RestResponse`, `RestDispatcher`, `StatusProbe`, `ResponseProbe`.
+  A fluent HTTP test client for FastAPI apps (built on `pypebbles.http`).
+- `observer.py`: `Publisher[T]` and a subscriber protocol with `notify_create/update/delete`.
+- `date.py` (`DateTime`), `key_fn.py` (`AttributeKey`), `annotation/deprecate.py` (`deprecated`).
+- `apexdevkit/__init__.py` re-exports `APIRouter`, `FastAPI`, `HTTPException`.
+
+## Test map
+
+`tests/fastapi/resource/` (REST resource scenarios: success, exists, does-not-exist, forbidden,
+user dependency), `tests/repository/` (in-memory, sqlite, mssql, field/statement units),
+`tests/formatter/`, `tests/approvals/` (golden-file SQL/schema output), `tests/appler/` (sample
+"apples/prices" app used as a fixture domain). Fake-data helpers: `tests/forge.py`.
+
+## Gotchas
+
+- Version in `pyproject.toml` is bumped by CI after merge, do not touch it.
+- `SqlTable` methods raise `NotImplementedError` by default (`# pragma: no cover`), override what
+  you need or wrap with `SqlTableDecorator` / `SqlTableWrapper`.
+- Approved files under `tests/approvals/approved/` must be updated deliberately when SQL output
+  changes.
