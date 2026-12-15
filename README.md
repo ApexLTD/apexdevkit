@@ -1,1 +1,203 @@
 # apexdevkit
+
+Apex Development Tools for Python: a small library of shared building blocks for FastAPI
+services. It gives you two things that normally get rewritten in every service:
+
+- **A repository layer.** One `Repository` interface with in-memory, SQLite and MSSQL
+  backends. SQL is generated from field declarations, so you don't hand-write CRUD queries.
+- **A REST layer.** Fluent builders that turn a service plus a field schema into a full set of
+  CRUD routes with OpenAPI models, consistent JSON responses and error handling.
+
+Around those sit helpers for running the service (Uvicorn, Sentry, logging), formatting data
+between raw dicts and dataclasses, and testing REST APIs.
+
+Requires Python 3.13 or later. Maintained by Apex Dev (<dev@apex.ge>), licensed under the terms
+in [LICENSE](LICENSE).
+
+## Installation
+
+```shell
+pip install apexdevkit
+# or
+poetry add apexdevkit
+```
+
+## Overview
+
+| Package / module | What it provides |
+|---|---|
+| `apexdevkit.repository` | `Entity`, the `Repository` protocol, `Database` and `DatabaseCommand`, plus `InMemoryRepository`, `SqliteRepository` and `MsSqlRepository`. SQL building blocks are in `apexdevkit.repository.sql` |
+| `apexdevkit.fastapi` | `FastApiBuilder`, `RestfulRouter`, `RestfulService` / `RestfulRepository` / `RestfulResource`, plus `dependable` and `schema` helpers |
+| `apexdevkit.formatter` | `Formatter` implementations that convert between raw mappings and objects (dataclass, enum, list, alias, pickle) |
+| `apexdevkit.error` | `ExistsError`, `DoesNotExistError`, `ForbiddenError` and `ApiError`, mapped to HTTP responses by the builder |
+| `apexdevkit.server` | `UvicornServer`, `Sentry` and `LoggingConfig`, configured from environment variables |
+| `apexdevkit.testing` | A fluent REST test client (`RestRequest`, `RestDispatcher` and response probes) |
+| `apexdevkit.observer` | A small `Publisher` for create, update and delete notifications |
+
+For a file-by-file map of the code, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Usage
+
+### Define an entity
+
+Entities are frozen dataclasses that extend `Entity`, which supplies a generated `id`:
+
+```python
+from dataclasses import dataclass
+
+from apexdevkit.repository import Entity
+
+
+@dataclass(frozen=True, kw_only=True)
+class Book(Entity):
+    title: str
+    pages: int
+```
+
+### Store it with a repository
+
+All backends implement the same interface (`create`, `read`, `update`, `delete`, iteration,
+`len`, `in`). Missing items raise `DoesNotExistError` and duplicates raise `ExistsError`.
+
+```python
+from apexdevkit.repository import Database, DatabaseCommand
+from apexdevkit.repository.sql import SqlField
+from apexdevkit.repository.sqlite import (
+    AutoSqliteTable,
+    SqliteFileConnector,
+    SqliteRepository,
+)
+
+db = Database(SqliteFileConnector("books.db"))
+db.execute(
+    DatabaseCommand(
+        "CREATE TABLE IF NOT EXISTS book "
+        "(id TEXT PRIMARY KEY, title TEXT NOT NULL, pages INT NOT NULL)"
+    )
+).fetch_none()
+
+books = SqliteRepository[Book](
+    db=db,
+    table=AutoSqliteTable()
+    .with_name("book")
+    .and_a(SqlField("id").as_id())
+    .and_a(SqlField("title"))
+    .and_a(SqlField("pages"))
+    .build(with_a=Book.formatter()),
+)
+
+book = books.create(Book(title="Dune", pages=412))
+books.read(book.id)
+```
+
+`SqliteFileConnector` reads its path from the `DSN` environment variable unless you pass one.
+For tests or prototypes, use `InMemoryRepository[Book]()` instead. `MsSqlRepository` follows
+the same pattern with `pymssql`. See `tests/repository/` for field options such as parents,
+fixed values and composite ids.
+
+### Expose it as a REST API
+
+```python
+from pypebbles import JsonDict
+
+from apexdevkit.fastapi import (
+    FastApiBuilder,
+    RestfulRepository,
+    RestfulResource,
+    RestfulRouter,
+)
+from apexdevkit.fastapi.dependable import DependableBuilder
+from apexdevkit.fastapi.schema import SchemaFields
+from apexdevkit.repository import InMemoryRepository
+
+
+class BookFields(SchemaFields):
+    def readable(self) -> JsonDict:
+        return JsonDict().with_a(id=str).and_a(title=str).and_a(pages=int)
+
+
+dependency = DependableBuilder.from_builder(
+    RestfulResource.PreBuilt(
+        instance=RestfulRepository(InMemoryRepository[Book]()),
+        formatter=Book.formatter(),
+    )
+)
+
+app = (
+    FastApiBuilder()
+    .with_title("Library")
+    .with_route(
+        books=RestfulRouter.named("book")
+        .with_fields(BookFields())
+        .with_default_dependency(dependency)
+        .default()
+        .build()
+    )
+    .build()
+)
+```
+
+`.default()` registers the standard CRUD routes. You can also pick them one at a time with
+`.with_create_one()`, `.with_read_one()`, `.with_read_all()`, `.with_update_one()`,
+`.with_replace_one()` and `.with_delete_one()`. `.with_sub_resource(...)` nests a child router.
+
+Responses use a consistent envelope, for example `POST /books` returns status 201 with:
+
+```json
+{"status": "success", "code": 201, "data": {"book": {"id": "...", "title": "Dune", "pages": 412}}}
+```
+
+Run the app with any ASGI server, or use `UvicornServer` from `apexdevkit.server`. A complete
+example with nested resources, users and error cases lives in `tests/appler/`.
+
+### Other helpers
+
+- **Errors:** raise `ExistsError`, `DoesNotExistError` or `ForbiddenError` from a service and
+  the API answers with the matching status. `ApiError(code, data)` returns a custom response.
+- **Deprecation:** mark old APIs with `apexdevkit.annotation.deprecated(warning=...)`.
+- **Server setup:** `Sentry` and `LoggingConfig` read `SENTRY_DSN`, `RELEASE`,
+  `SENTRY_TRACE_SAMPLE_RATE`, `SENTRY_PROFILE_SAMPLE_RATE` and `LOGGING_LEVEL`.
+
+## Contributing
+
+### Setup
+
+```shell
+git clone <repository-url>
+cd apexdevkit
+poetry install
+```
+
+Use Python 3.13 or later.
+
+### Workflow
+
+1. Branch from `main`. Do not push directly to `main`.
+2. Make a small, focused change and add or update tests in the matching folder under `tests/`.
+3. Run the checks below. All of them must pass.
+4. Open a pull request against `main`. CI runs lint and unit tests on every pull request.
+
+```shell
+poetry run pytest
+poetry run ruff check .
+poetry run ruff format --check .
+poetry run mypy apexdevkit
+```
+
+### Guidelines
+
+- Add type hints everywhere. mypy runs in strict mode.
+- Start modules with `from __future__ import annotations` and put type-only imports under
+  `if TYPE_CHECKING:`.
+- Follow the existing style: dataclasses (often `frozen=True, kw_only=True`), fluent `with_*`
+  builders that return `Self`, and explicit `__all__` exports in each package's `__init__.py`.
+- Deprecate public APIs with `@deprecated` instead of removing them.
+- Some tests are approval tests (`tests/approvals/`), which compare generated SQL and schemas
+  with files in `tests/approvals/approved/`. If your change alters that output on purpose,
+  review the diff and update the approved files.
+- Do not edit `.github/workflows/check_code.yml`, which is generated by apexcodexpy.
+
+### Releases
+
+Every merge to `main` publishes a new patch version to PyPI automatically and adds a
+"Bump Version" commit. Don't change the `version` in `pyproject.toml` by hand.
