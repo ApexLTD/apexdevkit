@@ -16,9 +16,6 @@ class MsSqlKeyPlaceholder:
 
 @dataclass(frozen=True)
 class MsSqlValuePlaceholder:
-    def with_alias(self, value: str = "") -> PlaceHolder:
-        return AliasPlaceholder(self, value)
-
     def compile(self, value: str) -> str:
         if value == "SCOPE_IDENTITY()":
             return value

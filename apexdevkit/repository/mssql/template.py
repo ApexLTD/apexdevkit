@@ -24,31 +24,17 @@ class MsSqlTemplates(SqlTemplate):
             ]
         )
 
-        try:
-            _ = self.fields.id_name
-            output = SqlColumnSet(
-                operands=[
-                    MsSqlKeyPlaceholder().with_alias().compile(f.name)
-                    for f in self.fields
-                ]
-            )
-            where_statement = self.combine(
-                f"FROM {self.target}",
-                self.fields.where().with_inserted_id(),
-            )
-        except ValueError:
-            output = SqlColumnSet(
-                operands=[
-                    MsSqlValuePlaceholder().with_alias().compile(f.name)
-                    for f in self.fields
-                ]
-            )
-            where_statement = ""
+        output = SqlColumnSet(
+            operands=[
+                MsSqlKeyPlaceholder().with_alias().compile(f.name) for f in self.fields
+            ]
+        )
 
         return self.combine(
             *self.target.insert(),
             f"\n(\n{columns.vertical()}\n)",
             f"VALUES (\n{placeholders.vertical()}\n);",
             f"SELECT\n{output.vertical()}",
-            where_statement,
+            f"FROM {self.target}",
+            self.fields.where().with_inserted_id(),
         )
