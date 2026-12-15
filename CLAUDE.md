@@ -52,6 +52,13 @@ nothing, so the file is in sync), so avoid hand-editing them without asking.
 
 - Plain pytest, test files mirror the package: `tests/fastapi`, `tests/repository`,
   `tests/formatter`, plus top-level `test_*.py`.
+- README examples live twice: in `README.md` and as real modules in `tests/readme_examples/`
+  (checked by ruff and mypy, so API drift fails `codex lint`). `tests/test_readme.py` asserts
+  each README block appears verbatim in its module and imports the modules to run them. Nothing
+  executes README text. When you change an example, edit both.
+- `codex test unit` runs pytest with `--lf`: after a failing run it reruns only the failures
+  (and shows a tiny test count and low coverage). Run it again once they pass to get the full
+  suite and the real summary.
 - Approval tests live in `tests/approvals/` with expected output in `tests/approvals/approved/`.
   When generated SQL or a schema changes on purpose:
   1. Run the tests and read the diff of the changed approved files. Make sure it is intended.
@@ -66,8 +73,8 @@ nothing, so the file is in sync), so avoid hand-editing them without asking.
 
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 103 files, including tests). `codex test unit`:
-237 passed, none skipped, about 3.5 s, total coverage 95%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 108 files, including tests). `codex test unit`:
+243 passed, none skipped, about 3.5 s, total coverage 96%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo
