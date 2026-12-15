@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 
 import pytest
-from pymssql.exceptions import DatabaseError
+from pymssql.exceptions import DatabaseError, OperationalError
 
 from apexdevkit.error import DoesNotExistError, ExistsError
 from apexdevkit.repository import Database, MsSqlRepository
@@ -135,6 +135,28 @@ def test_should_not_read_unknown(item: ForgerOf[Object]) -> None:
     executor.fetch_one.return_value = None
 
     with pytest.raises(DoesNotExistError):
+        Subject(db=db, table=TABLE).read(item.unknown_id())
+
+
+def test_should_not_read_when_id_type_missmatch(item: ForgerOf[Object]) -> None:
+    db = MagicMock(spec=Database)
+    executor = MagicMock()
+    db.execute.return_value = executor
+
+    db.execute.side_effect = OperationalError(0, b"Conversion failed")
+
+    with pytest.raises(DoesNotExistError):
+        Subject(db=db, table=TABLE).read(item.unknown_id())
+
+
+def test_should_fail_to_read_when_operational_error(item: ForgerOf[Object]) -> None:
+    db = MagicMock(spec=Database)
+    executor = MagicMock()
+    db.execute.return_value = executor
+
+    db.execute.side_effect = OperationalError(0, b"")
+
+    with pytest.raises(OperationalError):
         Subject(db=db, table=TABLE).read(item.unknown_id())
 
 
