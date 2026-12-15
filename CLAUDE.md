@@ -49,6 +49,8 @@ changing or removing a rule the standards already set.
   When adding a public class, export it there.
 - Untestable glue is marked `# pragma: no cover`; coverage uses branch mode.
 - Deprecate with `apexdevkit.annotation.deprecated(warning=...)` rather than deleting.
+- `fastapi/router.py` and `repository/sql/` have docstrings (short, factual, within 88 columns,
+  which ruff checks). Keep them true when you change behavior; elsewhere docstrings are rare.
 - Never use `exec`, `eval` or similar to run text from docs, data or other non-code files, in
   code or in tests (a README edit must not be able to run code). Keep such code as real modules,
   where ruff and mypy check it, and compare text instead of executing it, as

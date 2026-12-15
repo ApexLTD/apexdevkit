@@ -4,6 +4,10 @@ Roughly 3.7k lines in `apexdevkit/`. Two halves: a **REST layer** (`fastapi/`) a
 layer** (`repository/`), joined by `Formatter`s and `Entity`. This map was written by reading the
 code. If you change structure, update it.
 
+`fastapi/router.py` and everything in `repository/sql/` also carry docstrings that say what each
+class does, which routes `RestfulRouter` adds, and what each `SqlField` role means. Read them
+before the code, and update them when behavior changes.
+
 ## Core concepts
 
 - **`Entity`** (`repository/core/interface.py`): frozen dataclass with `id` (uuid str) and
