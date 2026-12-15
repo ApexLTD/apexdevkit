@@ -17,6 +17,13 @@ RawItem = Mapping[str, Any]
 
 
 class RouterWithHiddenUnderscoreRoutes(APIRouter):
+    """APIRouter that also serves hyphenated paths under an underscore alias.
+
+    Every route whose path contains `-` is registered a second time with `-` replaced
+    by `_`, pointing at the same endpoint. The alias is left out of the OpenAPI schema
+    and gets the operation id `<operation>_alias`.
+    """
+
     def add_api_route(
         self,
         path: str,
@@ -51,12 +58,37 @@ _Response = JSONResponse | dict[str, Any]
 
 
 class Dependency[T](Protocol):  # pragma: no cover
+    """Provides the `RestfulResource` type that route handlers resolve per request."""
+
     def as_dependable(self) -> type[RestfulResource[T]]:
         pass
 
 
 @dataclass
 class RestfulRouter[T]:
+    """Fluent builder of the REST routes of one resource.
+
+    Call `with_fields` first, and set a default dependency with
+    `with_default_dependency` (or pass a dependency to each route). Then add routes with
+    the `with_*` methods, or `default()`, and finish with `build()` to get the
+    `APIRouter`.
+
+    Routes (`<name>_id` is the singular name with `-` replaced by `_`):
+
+        with_create_one     POST    ""
+        with_read_one       GET     "/{<name>_id}"
+        with_read_all       GET     ""
+        with_read_many      GET     ""            optional query parameters
+        with_update_one     PATCH   "/{<name>_id}"
+        with_replace_one    PUT     ""            the item, with its id, is in the body
+        with_delete_one     DELETE  "/{<name>_id}"
+
+    `with_read_all` and `with_read_many` share `GET ""`: enable only one of them.
+    `default()` adds create, read one, read all, update and delete, but not replace or
+    read many. Every route accepts `is_documented=False` to hide it from the OpenAPI
+    schema.
+    """
+
     name: RestfulName
 
     parent: RestfulName | None = None
@@ -67,12 +99,17 @@ class RestfulRouter[T]:
 
     @classmethod
     def named(cls, singular: str, *, plural: str | None = None) -> "RestfulRouter[T]":
+        """Create a router for `singular`. `plural` defaults to the pluralized name."""
         if plural:
             return cls(RestfulName(singular, plural))
 
         return cls(RestfulName(singular))
 
     def child_of(self, singular: str, *, plural: str | None = None) -> Self:
+        """Mark this router as nested under the `singular` resource.
+
+        The parent name is used to prefix the generated OpenAPI model names.
+        """
         self.parent = RestfulName(singular)
 
         if plural:
@@ -82,17 +119,21 @@ class RestfulRouter[T]:
 
     @property
     def endpoints(self) -> RestfulEndpoints:
+        """The route handler factory for this resource."""
         return RestfulEndpoints(RestfulResponse(self.name))
 
     @property
     def id_alias(self) -> str:
+        """Name of the path parameter that carries the item id."""
         return self.name.singular.replace("-", "_") + "_id"
 
     @property
     def item_path(self) -> str:
+        """Path of a single item, such as `/{apple_id}`."""
         return "/{" + self.id_alias + "}"
 
     def with_fields(self, value: SchemaFields) -> Self:
+        """Set the schema fields. Required before any route is added."""
         self._schema = RestfulSchema(
             name=self.name,
             fields=value,
@@ -111,11 +152,13 @@ class RestfulRouter[T]:
         return Schema(self.name.singular.capitalize())
 
     def with_tag(self, value: list[str | Enum]) -> Self:
+        """Set the OpenAPI tags of every route in this router."""
         self.router.tags = value
 
         return self
 
     def with_default_dependency(self, value: Dependency[T]) -> Self:
+        """Set the dependency used by every route that is not given its own."""
         self._dependency = value
 
         return self
@@ -126,6 +169,7 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `POST` to create an item. Answers 201, and 409 if it already exists."""
         self.router.add_api_route(
             "",
             self.endpoints.create_one_endpoint(
@@ -151,6 +195,7 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `GET /{id}` to read one item. Answers 404 if it does not exist."""
         self.router.add_api_route(
             self.item_path,
             self.endpoints.read_one_endpoint(
@@ -177,6 +222,11 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `GET` with the optional `query` fields as query parameters.
+
+        The service receives them in `RestfulService.read_many`, which must be
+        overridden; parameters that were not sent arrive as `None`.
+        """
         self.router.add_api_route(
             "",
             self.endpoints.read_many_endpoint(
@@ -205,6 +255,7 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `GET` to read every item."""
         self.router.add_api_route(
             "",
             self.endpoints.read_all_endpoint(
@@ -226,6 +277,7 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `PATCH /{id}` to update some fields of an item. 404 if missing."""
         self.router.add_api_route(
             self.item_path,
             self.endpoints.update_one_endpoint(
@@ -255,6 +307,10 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `PUT` to replace an item, identified by the id in the body.
+
+        Answers 404 if it does not exist.
+        """
         self.router.add_api_route(
             "",
             self.endpoints.replace_one_endpoint(
@@ -280,6 +336,7 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
+        """Add `DELETE /{id}` to delete an item. Answers 404 if it does not exist."""
         self.router.add_api_route(
             self.item_path,
             self.endpoints.delete_one_endpoint(
@@ -300,12 +357,14 @@ class RestfulRouter[T]:
         return self
 
     def with_sub_resource(self, **names: APIRouter) -> Self:
+        """Mount child routers under `/{<name>_id}/<key>` for each keyword argument."""
         for name, router in names.items():
             self.router.include_router(router, prefix=f"{self.item_path}/{name}")
 
         return self
 
     def default(self) -> Self:
+        """Add the standard routes: create, read one, read all, update and delete."""
         return (
             self.with_create_one()
             .with_read_one()
@@ -315,9 +374,14 @@ class RestfulRouter[T]:
         )
 
     def build(self) -> APIRouter:
+        """Return the finished `APIRouter`."""
         return self.router
 
     def _resolve(self, dependency: Dependency[T] | None) -> type[RestfulResource[T]]:
+        """Pick the route's own dependency, else the default one.
+
+        Fails an assertion if neither is set.
+        """
         resolved = dependency or self._dependency
         assert resolved, "One of default or endpoint dependency must be specified"
 

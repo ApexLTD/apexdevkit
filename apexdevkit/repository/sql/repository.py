@@ -9,6 +9,13 @@ from .table import SqlTable
 
 @dataclass(frozen=True, kw_only=True)
 class SqlRepository[T: Entity](ContainsMixin, Repository[T]):
+    """Repository that runs the commands of a `SqlTable` on a `Database`.
+
+    It implements iteration, `len`, `update`, `delete` and `delete_all`. `create` and
+    `read` are left to the backend subclasses (`SqliteRepository`, `MsSqlRepository`),
+    which translate database errors into `ExistsError` and `DoesNotExistError`.
+    """
+
     table: SqlTable[T]
     db: Database
 

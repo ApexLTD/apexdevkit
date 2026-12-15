@@ -10,10 +10,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class NotNone:
-    pass
+    """Marker for a filter value: match rows where the column is not NULL."""
 
 
 class OrderDirection(StrEnum):
+    """Sort direction of a field; `NONE` leaves it out of ORDER BY."""
+
     NONE = "NONE"
     ASCENDING = "ASC"
     DESCENDING = "DESC"
@@ -24,6 +26,22 @@ class OrderDirection(StrEnum):
 
 @dataclass(frozen=True)
 class SqlField:
+    """One column and the roles it plays. Each method returns a modified copy.
+
+    as_id()            the id column; exactly one per table
+    selectable()       also matched against the item id on lookups, so an alternative
+                       key such as a uuid can find the row
+    composite()        part of what identifies a duplicate (the id if none is marked)
+    order_by()         ORDER BY this column, `descending=True` for DESC
+    derive_on_insert() left out of INSERT because the database generates it
+    read_only()        left out of UPDATE
+    parent(value)      scopes every query to rows where the column equals `value`
+                       (IS NULL for None); excluded from UPDATE; one per table
+    filter(values)     keeps rows matching any of `values` (None means IS NULL,
+                       `NotNone()` means IS NOT NULL)
+    fixed(value)       always sends `value` as this column's parameter
+    """
+
     name: str
 
     is_id: bool = False
@@ -80,6 +98,11 @@ class SqlField:
 
 @dataclass(frozen=True)
 class SqlFieldSet:
+    """The fields of a table, validated as they are added.
+
+    Allows one id field and one parent field, and only filter fields may be `NotNone`.
+    """
+
     items: list[SqlField] = field(default_factory=list)
 
     def __iter__(self) -> Iterator[SqlField]:
@@ -135,6 +158,11 @@ class SqlFieldSet:
         )
 
     def as_payload(self) -> Mapping[str, Any]:
+        """Parameters the fields contribute: parent, fixed and filter values.
+
+        Filter values are named `<column>_filter_<index>`; `None` and `NotNone` need
+        no parameter.
+        """
         payload = {}
 
         for item in self.items:
@@ -152,6 +180,7 @@ class SqlFieldSet:
         return payload
 
     def composites(self) -> Iterable[str]:
+        """Column names that identify a duplicate; the id column if none is marked."""
         names = [key.name for key in self.items if key.is_composite]
 
         return [self.id_field.name] if len(names) == 0 else names

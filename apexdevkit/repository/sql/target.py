@@ -9,6 +9,8 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class SqlTarget:
+    """The table a statement works on, plus the fixed opening lines of statements."""
+
     name: str
 
     def __str__(self) -> str:

@@ -23,6 +23,11 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class SqlFieldManager:
+    """Renders the pieces of a statement from the fields: columns, SET, ORDER BY, WHERE.
+
+    Build it with `SqlFieldManager.Builder`, which requires an id field.
+    """
+
     fields: SqlFieldSet
     filters: ComboFilter
     placeholder: SqlPlaceHolder
@@ -116,6 +121,11 @@ class SqlFieldManager:
 
 @dataclass(frozen=True)
 class WhereStatement:
+    """The WHERE clause: by id, without id, for the inserted row, or for duplicates.
+
+    Parent, custom and filter conditions are included in all but `duplicate`.
+    """
+
     fields: SqlFieldSet
     filters: ComboFilter
     placeholder: SqlPlaceHolder
@@ -158,6 +168,8 @@ class WhereStatement:
 
 @dataclass(frozen=True)
 class Clause:
+    """A statement keyword. `compile` gives an empty result without an argument."""
+
     name: str
 
     @classmethod
@@ -172,6 +184,8 @@ class Clause:
 
 @dataclass(frozen=True)
 class Compiled:
+    """A piece of SQL text that has been rendered."""
+
     value: Any
 
     def __str__(self) -> str:

@@ -8,6 +8,14 @@ from apexdevkit.repository.sql import NotNone
 
 @dataclass(frozen=True)
 class SqlPlaceHolder:
+    """Renders `key = value` for a column: the column side and the parameter side.
+
+    `bare()` leaves names unchanged. Backends set the syntax: `[col] = %(col)s` for
+    MSSQL and `col = :col` for SQLite. `filter` suffixes the parameter name with
+    `_filter_<index>`, `named` fixes the key, and `with_condition` turns None and
+    `NotNone` into IS NULL and IS NOT NULL.
+    """
+
     key: PlaceHolder
     value: PlaceHolder
 
@@ -37,17 +45,23 @@ class SqlPlaceHolder:
 
 
 class PlaceHolder(Protocol):
+    """Turns a name into its SQL form."""
+
     def compile(self, value: str) -> str:
         pass
 
 
 class NoPlaceHolder:
+    """Leaves the name unchanged."""
+
     def compile(self, value: str) -> str:
         return value
 
 
 @dataclass(frozen=True)
 class PreSetPlaceholder:
+    """Ignores the name and always gives the preset text."""
+
     value: str
 
     def compile(self, value: str) -> str:
@@ -58,6 +72,8 @@ class PreSetPlaceholder:
 
 @dataclass(frozen=True)
 class FilterPlaceHolder:
+    """Renames the parameter to `<name>_filter_<index>`."""
+
     index: int
     inner: PlaceHolder
 
@@ -70,6 +86,8 @@ class FilterPlaceHolder:
 
 @dataclass(frozen=True)
 class ConditionalPlaceholder:
+    """Gives IS NULL or IS NOT NULL for None or `NotNone`, else defers to `inner`."""
+
     condition: Any
     inner: PlaceHolder
 
@@ -85,6 +103,8 @@ class ConditionalPlaceholder:
 
 @dataclass(frozen=True)
 class AliasPlaceholder:
+    """Appends `AS <alias>`; the alias defaults to the name."""
+
     inner: PlaceHolder
 
     alias: str = ""

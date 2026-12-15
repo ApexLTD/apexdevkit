@@ -58,6 +58,8 @@ select = [
     "RET",
     "RSE",
     "RUF",
+    "S102",
+    "S307",
     "SIM",
     "SLF",
     "T20",

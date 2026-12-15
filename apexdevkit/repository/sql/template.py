@@ -7,6 +7,12 @@ from .target import SqlTarget
 
 @dataclass(frozen=True, kw_only=True)
 class SqlTemplate:
+    """Assembles the SQL text of each operation from a target and a field manager.
+
+    `insert` depends on the database, so it raises `NotImplementedError` here and is
+    provided by `SqliteTemplate` and `MsSqlTemplates`.
+    """
+
     target: SqlTarget
     fields: SqlFieldManager
 

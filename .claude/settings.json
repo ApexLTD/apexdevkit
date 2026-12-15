@@ -1,0 +1,32 @@
+{
+  "env": {
+    "PYTHONUTF8": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/pytest:*)",
+      "Bash(.venv/Scripts/ruff check:*)",
+      "Bash(.venv/Scripts/ruff format --check:*)",
+      "Bash(.venv/Scripts/mypy:*)",
+      "Bash(.venv/Scripts/codex lint:*)",
+      "Bash(.venv/Scripts/codex test:*)",
+      "Bash(.venv/Scripts/approve:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch --list:*)",
+      "Bash(git branch --show-current)"
+    ],
+    "deny": [
+      "Read(./.venv/**)",
+      "Read(./**/__pycache__/**)",
+      "Read(./.mypy_cache/**)",
+      "Read(./.pytest_cache/**)",
+      "Read(./.ruff_cache/**)",
+      "Read(./.idea/**)",
+      "Read(./.approval_tests_temp/**)",
+      "Read(./.coverage)"
+    ]
+  }
+}

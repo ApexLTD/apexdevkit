@@ -15,6 +15,8 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class ComboFilter:
+    """Filter links combined with AND. `prepend` and `append` return new filters."""
+
     items: list[FilterLink] = field(default_factory=list)
 
     def append(self, item: FilterLink) -> Self:
@@ -31,12 +33,16 @@ class ComboFilter:
 
 
 class FilterLink(Protocol):
+    """One piece of a WHERE condition."""
+
     def compile(self) -> SqlOperation:
         pass
 
 
 @dataclass(frozen=True, kw_only=True)
 class ParentFilter:
+    """Restrict to the parent's value (`IS NULL` for None); empty without a parent."""
+
     parent: SqlField | None
     placeholder: SqlPlaceHolder
 
@@ -53,6 +59,8 @@ class ParentFilter:
 
 @dataclass(frozen=True, kw_only=True)
 class StandardFilter:
+    """OR together the values of each filter field, then AND the fields."""
+
     fields: Iterable[SqlField]
     placeholder: SqlPlaceHolder
 
@@ -70,6 +78,8 @@ class StandardFilter:
 
 @dataclass(frozen=True, kw_only=True)
 class CustomFilter:
+    """Raw SQL conditions supplied by the table builder, combined with AND."""
+
     items: Iterable[str] = field(default_factory=list)
 
     def compile(self) -> SqlOperation:
@@ -78,6 +88,8 @@ class CustomFilter:
 
 @dataclass(frozen=True, kw_only=True)
 class InsertedIdFilter:
+    """Match the inserted row: by id, or by `SCOPE_IDENTITY()` if generated."""
+
     id_field: SqlField
     placeholder: SqlPlaceHolder
 
@@ -93,6 +105,8 @@ class InsertedIdFilter:
 
 @dataclass(frozen=True, kw_only=True)
 class IdFilter:
+    """Match the item id against the id column and every selectable field."""
+
     fields: SqlFieldSet
     placeholder: SqlPlaceHolder
 
