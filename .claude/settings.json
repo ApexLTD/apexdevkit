@@ -1,4 +1,7 @@
 {
+  "env": {
+    "PYTHONUTF8": "1"
+  },
   "permissions": {
     "allow": [
       "Bash(.venv/Scripts/pytest:*)",
@@ -12,7 +15,8 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
-      "Bash(git branch:*)"
+      "Bash(git branch --list:*)",
+      "Bash(git branch --show-current)"
     ],
     "deny": [
       "Read(./.venv/**)",
