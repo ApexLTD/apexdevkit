@@ -54,6 +54,11 @@ def table() -> Subject:
     return TableWithUser[Object](name="Blake", inner=FakeTable())
 
 
+def test_should_reject_empty_username():
+    with pytest.raises(ValueError, match="Username must be provided"):
+        TableWithUser[Object](name="", inner=FakeTable())
+
+
 def test_count_all(table: Subject) -> None:
     assert table.count_all().sql == WRAPPER
 
