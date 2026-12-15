@@ -1,13 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from unittest.mock import ANY
-
-import pytest
 
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.repository import Repository
 from apexdevkit.testing import RestRequest, RestTransport
-from tests.entities import Apple
+from tests.entities import Apple, Color
 from tests.forge import Forge
 
 
@@ -46,19 +45,24 @@ def test_should_read_one(
     )
 
 
-@pytest.mark.skip("Broken, needs override for RestfulRepository.read_many")
-def test_should_read_many(forge: Forge, transport: RestTransport) -> None:
-    apple = forge.apple().json()
+def test_should_read_many(
+    forge: Forge,
+    storage: Repository[Apple],
+    transport: RestTransport,
+) -> None:
+    apple = forge.apple().cached()
+    storage.create(apple.entity())
+    storage.create(replace(forge.apple().entity(), color=Color.gold))
 
     (
         RestRequest()
-        .with_params(color="red")
+        .with_params(color=apple.json()["color"])
         .using(transport)
         .read()
         .ensure(http_code=200)
         .and_api_success()
         .with_code(200)
-        .and_collection([apple.with_a(id=ANY)])
+        .and_collection([apple.json().with_a(id=ANY)])
     )
 
 

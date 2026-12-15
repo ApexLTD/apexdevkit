@@ -66,9 +66,8 @@ The `[tool.ruff]` and `[tool.mypy]` sections of `pyproject.toml` are probably in
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
 `codex lint`: ruff and mypy pass (mypy checks 103 files, including tests). `codex test unit`:
-236 passed, 1 skipped, about 3.5 s, total coverage 95%. The skip is
-`tests/fastapi/resource/test_success.py:49`, marked broken: it needs an override for
-`RestfulRepository.read_many`. Anything failing now is a regression from your change.
+237 passed, none skipped, about 3.5 s, total coverage 95%. Anything failing now is a
+regression from your change.
 
 ## Working rules for this repo
 

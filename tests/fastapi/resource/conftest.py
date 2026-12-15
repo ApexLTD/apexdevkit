@@ -1,5 +1,9 @@
+from collections.abc import Iterable
+from dataclasses import dataclass
+
 import pytest
 from fastapi.testclient import TestClient
+from pypebbles import JsonDict
 from pypebbles.http.drivers import Httpx
 
 from apexdevkit.fastapi import RestfulRepository
@@ -24,9 +28,17 @@ def transport(service: RestfulService[Apple]) -> RestTransport:
     )
 
 
+@dataclass(frozen=True)
+class AppleService(RestfulRepository[Apple]):
+    def read_many(self, query: JsonDict) -> Iterable[Apple]:
+        color = query.get("color")
+
+        return [a for a in self.repository if color is None or a.color == color]
+
+
 @pytest.fixture
 def service(storage: Repository[Apple]) -> RestfulService[Apple]:
-    return RestfulRepository(repository=storage)
+    return AppleService(repository=storage)
 
 
 @pytest.fixture
