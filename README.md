@@ -171,8 +171,9 @@ app = (
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
 `.with_create_one()`, `.with_read_one()`, `.with_read_all()`, `.with_update_one()`,
 `.with_replace_one()` and `.with_delete_one()`. `.with_read_many(query_fields)` is an
-alternative to `.with_read_all()` (both use `GET /books`, so enable only one): it accepts optional
-query parameters and calls `RestfulService.read_many`, which you must override.
+alternative to `.with_read_all()`: it accepts optional query parameters and calls
+`RestfulService.read_many`, which you must override. Both use `GET /books`, so adding the second
+one (or `.with_read_many(...)` after `.default()`) raises `ValueError`.
 `.with_sub_resource(...)` nests a child router.
 
 Responses use a consistent envelope, for example `POST /books` returns status 201 with:

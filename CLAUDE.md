@@ -86,8 +86,8 @@ changing or removing a rule the standards already set.
 
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 109 files, including tests). `codex test unit`:
-245 passed, none skipped, about 3.5 s, total coverage 96%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 110 files, including tests). `codex test unit`:
+250 passed, none skipped, about 3.5 s, total coverage 96%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo

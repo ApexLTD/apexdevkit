@@ -5,6 +5,7 @@ from typing import Annotated, Any, Protocol, Self
 
 from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from pypebbles import FluentDict
 
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
@@ -83,10 +84,10 @@ class RestfulRouter[T]:
         with_replace_one    PUT     ""            the item, with its id, is in the body
         with_delete_one     DELETE  "/{<name>_id}"
 
-    `with_read_all` and `with_read_many` share `GET ""`: enable only one of them.
-    `default()` adds create, read one, read all, update and delete, but not replace or
-    read many. Every route accepts `is_documented=False` to hide it from the OpenAPI
-    schema.
+    `with_read_all` and `with_read_many` share `GET ""`, so adding a second one raises
+    `ValueError`. `default()` adds create, read one, read all, update and delete, but
+    not replace or read many. Every route accepts `is_documented=False` to hide it
+    from the OpenAPI schema.
     """
 
     name: RestfulName
@@ -225,8 +226,12 @@ class RestfulRouter[T]:
         """Add `GET` with the optional `query` fields as query parameters.
 
         The service receives them in `RestfulService.read_many`, which must be
-        overridden; parameters that were not sent arrive as `None`.
+        overridden; parameters that were not sent arrive as `None`. Raises
+        `ValueError` if `GET ""` is already taken, for example by `with_read_all` or
+        `default()`.
         """
+        self._ensure_collection_route_is_free()
+
         self.router.add_api_route(
             "",
             self.endpoints.read_many_endpoint(
@@ -255,7 +260,13 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
-        """Add `GET` to read every item."""
+        """Add `GET` to read every item.
+
+        Raises `ValueError` if `GET ""` is already taken, for example by
+        `with_read_many`.
+        """
+        self._ensure_collection_route_is_free()
+
         self.router.add_api_route(
             "",
             self.endpoints.read_all_endpoint(
@@ -376,6 +387,19 @@ class RestfulRouter[T]:
     def build(self) -> APIRouter:
         """Return the finished `APIRouter`."""
         return self.router
+
+    def _ensure_collection_route_is_free(self) -> None:
+        for route in self.router.routes:
+            if (
+                isinstance(route, APIRoute)
+                and route.path == self.router.prefix
+                and "GET" in (route.methods or set())
+            ):
+                raise ValueError(
+                    f"'GET' on the {self.name.singular} collection is already added "
+                    f"by '{route.summary}', use only one of with_read_all and "
+                    "with_read_many."
+                )
 
     def _resolve(self, dependency: Dependency[T] | None) -> type[RestfulResource[T]]:
         """Pick the route's own dependency, else the default one.
