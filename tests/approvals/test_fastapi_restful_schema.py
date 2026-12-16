@@ -32,7 +32,16 @@ def test(approve: ApprovalCase) -> None:
         generator=Schema("Apple"),
     )
 
-    for model in schema:
+    models = [
+        schema.readable,
+        schema.item,
+        schema.collection,
+        schema.create,
+        schema.update,
+        schema.replace,
+    ]
+
+    for model in models:
         (
             approve.sub_case(model.__name__)
             .json()

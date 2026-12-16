@@ -96,13 +96,13 @@ class CrudRoutes[T]:
                 Service=service,
                 Item=Annotated[
                     RawItem,
-                    Depends(self._body(self.schema.for_create_body())),
+                    Depends(self._body(self.schema.create)),
                 ],
             ),
             methods=["POST"],
             status_code=201,
             responses={409: {}},
-            response_model=self.schema.for_item(),
+            response_model=self.schema.item_response,
             summary="Create One",
             is_documented=is_documented,
         )
@@ -122,7 +122,7 @@ class CrudRoutes[T]:
             methods=["GET"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_item(),
+            response_model=self.schema.item_response,
             summary="Read One",
             is_documented=is_documented,
         )
@@ -146,7 +146,7 @@ class CrudRoutes[T]:
             methods=["GET"],
             status_code=200,
             responses={},
-            response_model=self.schema.for_collection(),
+            response_model=self.schema.collection_response,
             summary="Read Many",
             is_documented=is_documented,
         )
@@ -163,7 +163,7 @@ class CrudRoutes[T]:
             methods=["GET"],
             status_code=200,
             responses={},
-            response_model=self.schema.for_collection(),
+            response_model=self.schema.collection_response,
             summary="Read All",
             is_documented=is_documented,
         )
@@ -181,13 +181,13 @@ class CrudRoutes[T]:
                 ItemId=self._routing.item_id,
                 Updates=Annotated[
                     RawItem,
-                    Depends(self._body(self.schema.for_update_body())),
+                    Depends(self._body(self.schema.update)),
                 ],
             ),
             methods=["PATCH"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_no_data(),
+            response_model=self.schema.no_data_response,
             summary="Update One",
             is_documented=is_documented,
         )
@@ -204,13 +204,13 @@ class CrudRoutes[T]:
                 Service=service,
                 Item=Annotated[
                     RawItem,
-                    Depends(self._body(self.schema.for_replace_body())),
+                    Depends(self._body(self.schema.replace)),
                 ],
             ),
             methods=["PUT"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_no_data(),
+            response_model=self.schema.no_data_response,
             summary="Replace One",
             is_documented=is_documented,
         )
@@ -230,7 +230,7 @@ class CrudRoutes[T]:
             methods=["DELETE"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_no_data(),
+            response_model=self.schema.no_data_response,
             summary="Delete One",
             is_documented=is_documented,
         )

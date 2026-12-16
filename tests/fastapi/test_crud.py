@@ -74,21 +74,20 @@ def test_should_describe_route(
 
 
 @pytest.mark.parametrize(
-    ("operation", "position"),
-    [("create_one", 3), ("update_one", 4), ("replace_one", 5)],
+    ("operation", "model"),
+    [("create_one", "create"), ("update_one", "update"), ("replace_one", "replace")],
 )
 def test_should_parse_the_body_into_its_own_model(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
     operation: str,
-    position: int,
+    model: str,
 ) -> None:
     route = getattr(crud, operation)(service)
 
     parse = _body_dependency(route)
-    assert (
-        inspect.signature(parse).parameters["request"].annotation
-        is (list(crud.schema)[position])
+    assert inspect.signature(parse).parameters["request"].annotation is getattr(
+        crud.schema, model
     )
 
 
@@ -97,7 +96,7 @@ def test_should_dump_the_parsed_body_to_a_dict(
     service: type[RestfulResource[Apple]],
 ) -> None:
     parse = _body_dependency(crud.create_one(service))
-    create: type[BaseModel] = list(crud.schema)[3]
+    create: type[BaseModel] = crud.schema.create
 
     assert parse(create.model_construct(code="A1", family=7)) == {
         "code": "A1",

@@ -1,5 +1,6 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
 from types import GenericAlias
@@ -42,62 +43,49 @@ class RestfulSchema:
 
     name: RestfulName
     fields: SchemaFields
-    generator: "Schema"
-
-    def __iter__(self) -> Iterator[type[BaseModel]]:
-        """The models of the resource itself, not the response envelopes."""
-        return iter(
-            [
-                self._readable,
-                self._item,
-                self._collection,
-                self._create,
-                self._update,
-                self._replace,
-            ]
-        )
+    generator: Schema
 
     @cached_property
-    def _readable(self) -> type[BaseModel]:
+    def readable(self) -> type[BaseModel]:
         return self.generator.schema_for("", self.fields.readable())
 
     @cached_property
-    def _item(self) -> type[BaseModel]:
-        return self.generator.schema_for("Item", {self.name.singular: self._readable})
+    def item(self) -> type[BaseModel]:
+        return self.generator.schema_for("Item", {self.name.singular: self.readable})
 
     @cached_property
-    def _collection(self) -> type[BaseModel]:
+    def collection(self) -> type[BaseModel]:
         return self.generator.schema_for(
             "Collection",
             {
                 # list[model], which cannot be written as a type for a variable
-                self.name.plural: GenericAlias(list, (self._readable,)),
+                self.name.plural: GenericAlias(list, (self.readable,)),
                 "count": int,
             },
         )
 
     @cached_property
-    def _create(self) -> type[BaseModel]:
+    def create(self) -> type[BaseModel]:
         return self.generator.schema_for("Create", self.fields.writable())
 
     @cached_property
-    def _update(self) -> type[BaseModel]:
+    def update(self) -> type[BaseModel]:
         return self.generator.schema_for("Update", self.fields.editable())
 
     @cached_property
-    def _replace(self) -> type[BaseModel]:
+    def replace(self) -> type[BaseModel]:
         return self.generator.schema_for("Replace", self.fields.readable())
 
     @cached_property
-    def _item_response(self) -> type[BaseModel]:
-        return self._response("ItemResponse", self._item)
+    def item_response(self) -> type[BaseModel]:
+        return self._response("ItemResponse", self.item)
 
     @cached_property
-    def _collection_response(self) -> type[BaseModel]:
-        return self._response("CollectionResponse", self._collection)
+    def collection_response(self) -> type[BaseModel]:
+        return self._response("CollectionResponse", self.collection)
 
     @cached_property
-    def _no_data_response(self) -> type[BaseModel]:
+    def no_data_response(self) -> type[BaseModel]:
         return self._response("NoDataResponse", NoData)
 
     def _response(self, action: str, data: type[BaseModel]) -> type[BaseModel]:
@@ -106,25 +94,8 @@ class RestfulSchema:
             FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=data),
         )
 
-    def for_no_data(self) -> type[BaseModel]:
-        return self._no_data_response
-
-    def for_item(self) -> type[BaseModel]:
-        return self._item_response
-
-    def for_collection(self) -> type[BaseModel]:
-        return self._collection_response
-
-    def for_create_body(self) -> type[BaseModel]:
-        return self._create
-
-    def for_update_body(self) -> type[BaseModel]:
-        return self._update
-
-    def for_replace_body(self) -> type[BaseModel]:
-        return self._replace
-
     def for_read_many(self, fields: dict[str, Any]) -> type[BaseModel]:
+        """The query model of one read many route, built anew for the given fields."""
         return self.generator.optional_schema_for("ReadMany", fields)
 
 

@@ -16,12 +16,15 @@ def schema() -> RestfulSchema:
     )
 
 
-def names(models: object) -> list[str]:
-    return [model.__name__ for model in models]  # type: ignore[attr-defined]
-
-
-def test_should_iterate_the_models_of_the_resource(schema: RestfulSchema) -> None:
-    assert names(schema) == [
+def test_should_name_the_models_of_the_resource(schema: RestfulSchema) -> None:
+    assert [
+        schema.readable.__name__,
+        schema.item.__name__,
+        schema.collection.__name__,
+        schema.create.__name__,
+        schema.update.__name__,
+        schema.replace.__name__,
+    ] == [
         "Apple",
         "AppleItem",
         "AppleCollection",
@@ -31,42 +34,35 @@ def test_should_iterate_the_models_of_the_resource(schema: RestfulSchema) -> Non
     ]
 
 
-def test_should_iterate_the_same_models_whatever_was_asked_before(
-    schema: RestfulSchema,
-) -> None:
-    schema.for_no_data()
-    schema.for_item()
-    schema.for_collection()
-
-    assert names(schema)[1:3] == ["AppleItem", "AppleCollection"]
-    assert len(list(schema)) == 6
-
-
 def test_should_name_the_response_envelopes(schema: RestfulSchema) -> None:
-    assert schema.for_item().__name__ == "AppleItemResponse"
-    assert schema.for_collection().__name__ == "AppleCollectionResponse"
-    assert schema.for_no_data().__name__ == "AppleNoDataResponse"
+    assert schema.item_response.__name__ == "AppleItemResponse"
+    assert schema.collection_response.__name__ == "AppleCollectionResponse"
+    assert schema.no_data_response.__name__ == "AppleNoDataResponse"
 
 
-@pytest.mark.parametrize("envelope", ["for_item", "for_collection", "for_no_data"])
+@pytest.mark.parametrize(
+    "envelope",
+    ["item_response", "collection_response", "no_data_response"],
+)
 def test_should_wrap_the_data_in_a_status_and_a_code(
     schema: RestfulSchema,
     envelope: str,
 ) -> None:
-    assert list(getattr(schema, envelope)().model_fields) == ["status", "code", "data"]
+    assert list(getattr(schema, envelope).model_fields) == ["status", "code", "data"]
 
 
 def test_should_put_the_models_of_the_resource_in_the_envelopes(
     schema: RestfulSchema,
 ) -> None:
-    models = list(schema)
+    item = schema.item_response.model_fields["data"].annotation
+    collection = schema.collection_response.model_fields["data"].annotation
 
-    assert schema.for_item().model_fields["data"].annotation is models[1]
-    assert schema.for_collection().model_fields["data"].annotation is models[2]
+    assert item is schema.item
+    assert collection is schema.collection
 
 
 def test_should_carry_no_data_in_the_empty_envelope(schema: RestfulSchema) -> None:
-    assert schema.for_no_data().model_fields["data"].annotation is NoData
+    assert schema.no_data_response.model_fields["data"].annotation is NoData
 
 
 def test_should_not_describe_the_empty_data_model() -> None:
@@ -74,25 +70,26 @@ def test_should_not_describe_the_empty_data_model() -> None:
     assert "description" not in NoData.model_json_schema()
 
 
-def test_should_build_each_model_once(schema: RestfulSchema) -> None:
-    assert list(schema) == list(schema)
-    assert all(a is b for a, b in zip(schema, schema, strict=True))
-    assert schema.for_item() is schema.for_item()
-    assert schema.for_collection() is schema.for_collection()
-    assert schema.for_no_data() is schema.for_no_data()
-
-
 @pytest.mark.parametrize(
-    ("body", "position"),
+    "model",
     [
-        ("for_create_body", 3),
-        ("for_update_body", 4),
-        ("for_replace_body", 5),
+        "readable",
+        "item",
+        "collection",
+        "create",
+        "update",
+        "replace",
+        "item_response",
+        "collection_response",
+        "no_data_response",
     ],
 )
-def test_should_give_the_model_of_the_body(
-    schema: RestfulSchema,
-    body: str,
-    position: int,
-) -> None:
-    assert getattr(schema, body)() is list(schema)[position]
+def test_should_build_each_model_once(schema: RestfulSchema, model: str) -> None:
+    assert getattr(schema, model) is getattr(schema, model)
+
+
+def test_should_not_build_a_model_nobody_asked_for(schema: RestfulSchema) -> None:
+    assert schema.item is not None
+
+    assert "create" not in vars(schema)
+    assert "item_response" not in vars(schema)
