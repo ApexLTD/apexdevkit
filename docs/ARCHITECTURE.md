@@ -51,7 +51,7 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 | `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`) |
 | `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
 | `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency` (mypy-excluded) |
-| `schema.py` | `RestfulSchema`, `Schema`, `SchemaFields` for OpenAPI models (mypy-excluded) |
+| `schema.py` | `RestfulSchema`, `Schema`, `SchemaFields` for OpenAPI models, and `EmptyFields`, which a router uses until `with_fields` is called (mypy-excluded) |
 | `response.py`, `name.py` | `RestfulResponse` and `RestfulName` (`as_plural` naming) |
 
 ## Top-level helpers

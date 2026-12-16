@@ -17,7 +17,7 @@ from apexdevkit.fastapi.routes import (
     Routes,
     UniqueRoutes,
 )
-from apexdevkit.fastapi.schema import RestfulSchema, Schema, SchemaFields
+from apexdevkit.fastapi.schema import EmptyFields, RestfulSchema, Schema, SchemaFields
 from apexdevkit.fastapi.service import RestfulResource
 
 _Response = JSONResponse | dict[str, Any]
@@ -37,7 +37,7 @@ class _Router[T](ABC):
     This is what `RestfulRouter` and `ChildRouter` share. They differ only in how
     the OpenAPI model names are built.
 
-    Call `with_fields` first, and set a default dependency with
+    Say what an item looks like with `with_fields`, and set a default dependency with
     `with_default_dependency` (or pass a dependency to each route). Then add routes with
     the `with_*` methods, or `default()`, and finish with `build()` to get the
     `APIRouter`.
@@ -64,7 +64,7 @@ class _Router[T](ABC):
 
     router: APIRouter = field(default_factory=APIRouter)
 
-    _fields: SchemaFields = field(init=False)
+    _fields: SchemaFields = field(init=False, default_factory=EmptyFields)
     _dependency: Dependency[T] | None = field(init=False, default=None)
 
     @property
@@ -92,7 +92,7 @@ class _Router[T](ABC):
         return RoutingName(self.name).item_path
 
     def with_fields(self, value: SchemaFields) -> Self:
-        """Set the schema fields. Required before any route is added."""
+        """Set the schema fields. Until then the models have no fields."""
         self._fields = value
         vars(self).pop("_schema", None)
 
@@ -284,8 +284,7 @@ class RestfulRouter[T](_Router[T]):
         if self._dependency:
             child.with_default_dependency(self._dependency)
 
-        if hasattr(self, "_fields"):
-            child.with_fields(self._fields)
+        child.with_fields(self._fields)
 
         return child
 

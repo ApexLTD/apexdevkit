@@ -22,6 +22,13 @@ class SchemaFields(ABC):
         pass
 
 
+class EmptyFields(SchemaFields):
+    """Schema fields with no field at all, which is what a router starts with."""
+
+    def readable(self) -> FluentDict[type]:
+        return FluentDict[type]()
+
+
 @dataclass(frozen=True)
 class RestfulSchema:
     name: RestfulName

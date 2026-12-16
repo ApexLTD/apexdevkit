@@ -11,6 +11,7 @@ from pypebbles import JsonDict
 
 from apexdevkit.fastapi import (
     ChildRouter,
+    FastApiBuilder,
     RestfulResource,
     RestfulRouter,
     RestfulService,
@@ -169,20 +170,55 @@ def test_should_name_item_id_after_resource(router: RestfulRouter[Apple]) -> Non
     assert isinstance(router.endpoints, RestfulEndpoints)
 
 
-def test_should_require_a_dependency_before_fields() -> None:
+def test_should_require_a_dependency() -> None:
     router = RestfulRouter[Apple].named("apple")
 
     with pytest.raises(AssertionError, match="dependency must be specified"):
         router.with_read_all()
 
 
-def test_should_require_fields_when_there_is_a_dependency(
+def test_should_add_routes_without_fields(dependency: Dependency[Apple]) -> None:
+    built = (
+        RestfulRouter[Apple]
+        .named("apple")
+        .with_default_dependency(dependency)
+        .with_read_one()
+        .build()
+    )
+
+    assert _item_fields(built.routes[0]) == []
+
+
+def test_should_add_routes_to_a_child_without_fields(
     dependency: Dependency[Apple],
 ) -> None:
-    router = RestfulRouter[Apple].named("apple").with_default_dependency(dependency)
+    built = (
+        RestfulRouter[Apple]
+        .named("price")
+        .with_default_dependency(dependency)
+        .child_of("apple")
+        .default()
+        .build()
+    )
 
-    with pytest.raises(AttributeError, match="_fields"):
-        router.with_read_all()
+    assert len(built.routes) == 5
+
+
+def test_should_document_a_router_without_fields(
+    dependency: Dependency[Apple],
+) -> None:
+    router = (
+        RestfulRouter[Apple]
+        .named("apple")
+        .with_default_dependency(dependency)
+        .default()
+        .build()
+    )
+
+    schemas = FastApiBuilder().with_route(apples=router).build().openapi()
+    assert {"AppleItem", "AppleCreate", "AppleUpdate"} <= set(
+        schemas["components"]["schemas"]
+    )
 
 
 def test_should_prefix_read_many_query_with_the_parent(
@@ -215,6 +251,22 @@ def test_should_prefix_models_of_fields_set_before_the_parent(
     )
 
     assert _query_model_name(prices) == "ApplePriceReadMany"
+
+
+def test_should_keep_the_fields_set_before_the_parent(
+    dependency: Dependency[Apple],
+) -> None:
+    prices = (
+        RestfulRouter[Apple]
+        .named("price")
+        .with_fields(PriceFields())
+        .with_default_dependency(dependency)
+        .child_of("apple")
+        .with_read_one()
+        .build()
+    )
+
+    assert _item_fields(prices.routes[0]) == ["id", "value"]
 
 
 def test_should_keep_the_tags_set_before_the_parent(
@@ -347,7 +399,7 @@ def _item_model(route: object) -> type[BaseModel]:
     assert isinstance(route, APIRoute)
     assert route.response_model is not None
     item = route.response_model.model_fields["data"].annotation
-    model = item.model_fields["apple"].annotation
+    model = next(iter(item.model_fields.values())).annotation
 
     assert isinstance(model, type)
     assert issubclass(model, BaseModel)
