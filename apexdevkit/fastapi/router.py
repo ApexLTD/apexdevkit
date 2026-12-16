@@ -6,13 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pypebbles import FluentDict
 
-from apexdevkit.fastapi.crud import (
-    CrudRoute,
-    CrudRoutes,
-    endpoints,
-    id_alias,
-    item_path,
-)
+from apexdevkit.fastapi.crud import CrudRoute, CrudRoutes, RoutingName
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.routes import (
@@ -92,7 +86,7 @@ class RestfulRouter[T]:
     @property
     def endpoints(self) -> RestfulEndpoints:
         """The route handler factory for this resource."""
-        return endpoints(self.name)
+        return RoutingName(self.name).endpoints
 
     @property
     def _routes(self) -> Routes:
@@ -106,12 +100,12 @@ class RestfulRouter[T]:
     @property
     def id_alias(self) -> str:
         """Name of the path parameter that carries the item id."""
-        return id_alias(self.name)
+        return RoutingName(self.name).id_alias
 
     @property
     def item_path(self) -> str:
         """Path of a single item, such as `/{apple_id}`."""
-        return item_path(self.name)
+        return RoutingName(self.name).item_path
 
     def with_fields(self, value: SchemaFields) -> Self:
         """Set the schema fields. Required before any route is added."""

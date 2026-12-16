@@ -6,8 +6,9 @@ from fastapi.routing import APIRoute
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulService
-from apexdevkit.fastapi.crud import CrudRoutes, id_alias, item_path
+from apexdevkit.fastapi.crud import CrudRoutes, RoutingName
 from apexdevkit.fastapi.dependable import DependableBuilder
+from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.routes import PlainRoutes
 from apexdevkit.fastapi.schema import RestfulSchema, Schema
@@ -119,7 +120,8 @@ def test_should_add_nothing_when_describing(
 
 
 def test_should_name_item_id_after_resource() -> None:
-    name = RestfulName("apple-pie")
+    routing = RoutingName(RestfulName("apple-pie"))
 
-    assert id_alias(name) == "apple_pie_id"
-    assert item_path(name) == "/{apple_pie_id}"
+    assert routing.id_alias == "apple_pie_id"
+    assert routing.item_path == "/{apple_pie_id}"
+    assert isinstance(routing.endpoints, RestfulEndpoints)

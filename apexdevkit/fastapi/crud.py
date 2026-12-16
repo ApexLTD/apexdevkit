@@ -21,19 +21,26 @@ if TYPE_CHECKING:
 RawItem = Mapping[str, Any]
 
 
-def id_alias(name: RestfulName) -> str:
-    """Name of the path parameter that carries the id of an item of `name`."""
-    return name.singular.replace("-", "_") + "_id"
+@dataclass(frozen=True)
+class RoutingName:
+    """What the routes of a resource need from its `RestfulName`."""
 
+    name: RestfulName
 
-def item_path(name: RestfulName) -> str:
-    """Path of a single item of `name`, such as `/{apple_id}`."""
-    return "/{" + id_alias(name) + "}"
+    @property
+    def id_alias(self) -> str:
+        """Name of the path parameter that carries the id of an item."""
+        return self.name.singular.replace("-", "_") + "_id"
 
+    @property
+    def item_path(self) -> str:
+        """Path of a single item, such as `/{apple_id}`."""
+        return "/{" + self.id_alias + "}"
 
-def endpoints(name: RestfulName) -> RestfulEndpoints:
-    """The route handler factory for the resource `name`."""
-    return RestfulEndpoints(RestfulResponse(name))
+    @property
+    def endpoints(self) -> RestfulEndpoints:
+        """The route handler factory for the resource."""
+        return RestfulEndpoints(RestfulResponse(self.name))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -81,7 +88,7 @@ class CrudRoutes[T]:
     ) -> CrudRoute:
         return CrudRoute(
             path="",
-            endpoint=endpoints(self.name).create_one_endpoint(
+            endpoint=self._routing.endpoints.create_one_endpoint(
                 Service=service,
                 Item=Annotated[
                     RawItem,
@@ -103,8 +110,8 @@ class CrudRoutes[T]:
         is_documented: bool = True,
     ) -> CrudRoute:
         return CrudRoute(
-            path=item_path(self.name),
-            endpoint=endpoints(self.name).read_one_endpoint(
+            path=self._routing.item_path,
+            endpoint=self._routing.endpoints.read_one_endpoint(
                 Service=service,
                 ItemId=self._item_id,
             ),
@@ -125,7 +132,7 @@ class CrudRoutes[T]:
     ) -> CrudRoute:
         return CrudRoute(
             path="",
-            endpoint=endpoints(self.name).read_many_endpoint(
+            endpoint=self._routing.endpoints.read_many_endpoint(
                 Service=service,
                 QueryParams=Annotated[
                     Schema(self.name.singular).optional_schema_for(
@@ -151,7 +158,7 @@ class CrudRoutes[T]:
     ) -> CrudRoute:
         return CrudRoute(
             path="",
-            endpoint=endpoints(self.name).read_all_endpoint(Service=service),
+            endpoint=self._routing.endpoints.read_all_endpoint(Service=service),
             methods=["GET"],
             status_code=200,
             responses={},
@@ -167,8 +174,8 @@ class CrudRoutes[T]:
         is_documented: bool = True,
     ) -> CrudRoute:
         return CrudRoute(
-            path=item_path(self.name),
-            endpoint=endpoints(self.name).update_one_endpoint(
+            path=self._routing.item_path,
+            endpoint=self._routing.endpoints.update_one_endpoint(
                 Service=service,
                 ItemId=self._item_id,
                 Updates=Annotated[
@@ -192,7 +199,7 @@ class CrudRoutes[T]:
     ) -> CrudRoute:
         return CrudRoute(
             path="",
-            endpoint=endpoints(self.name).replace_one_endpoint(
+            endpoint=self._routing.endpoints.replace_one_endpoint(
                 Service=service,
                 Item=Annotated[
                     RawItem,
@@ -214,8 +221,8 @@ class CrudRoutes[T]:
         is_documented: bool = True,
     ) -> CrudRoute:
         return CrudRoute(
-            path=item_path(self.name),
-            endpoint=endpoints(self.name).delete_one_endpoint(
+            path=self._routing.item_path,
+            endpoint=self._routing.endpoints.delete_one_endpoint(
                 Service=service,
                 ItemId=self._item_id,
             ),
@@ -228,5 +235,9 @@ class CrudRoutes[T]:
         )
 
     @property
+    def _routing(self) -> RoutingName:
+        return RoutingName(self.name)
+
+    @property
     def _item_id(self) -> Any:
-        return Annotated[str, Path(alias=id_alias(self.name))]
+        return Annotated[str, Path(alias=self._routing.id_alias)]
