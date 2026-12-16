@@ -75,7 +75,11 @@ helpers: `tests/forge.py`.
 
 ## Gotchas
 
-- Version in `pyproject.toml` is bumped by CI after merge, do not touch it.
+- Version in `pyproject.toml` is bumped by CI after merge, do not touch it. A breaking change is
+  the exception: it gets one `poetry version minor` in its own PR (see `CLAUDE.md`).
+- FastAPI is not pinned (`fastapi = "*"`), the lockfile has 0.168. There `include_router` stores one
+  `_IncludedRouter` object instead of flat routes, so `UniqueRoutes` only sees routes added
+  directly to the router. Mounting the same sub-resource twice is not caught.
 - `SqlTable` methods raise `NotImplementedError` by default (`# pragma: no cover`), override what
   you need or wrap with `SqlTableDecorator` / `SqlTableWrapper`.
 - Approved files under `tests/approvals/approved/` must be updated deliberately when SQL output

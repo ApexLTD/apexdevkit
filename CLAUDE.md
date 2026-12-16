@@ -67,6 +67,24 @@ changing or removing a rule the standards already set.
 
 - Plain pytest, test files mirror the package: `tests/fastapi`, `tests/repository`,
   `tests/formatter`, plus top-level `test_*.py`.
+- Test style (follow it, a REST scenario that builds its own app or client gets rejected):
+  - Names are `test_should_<behavior>`. Take fixtures as parameters, never construct them inline.
+  - REST scenarios (`tests/fastapi/resource/`) use the `transport`, `storage` and `service`
+    fixtures from that folder's `conftest.py` (the `tests/appler` sample app over an
+    `InMemoryRepository[Apple]`) and the session `forge`. Arrange with
+    `apple = forge.apple().cached()` and `storage.create(apple.entity())`, act and assert with one
+    fluent chain: `RestRequest()...using(transport).read().ensure(http_code=200)`
+    `.and_api_success().with_code(200).and_item(apple.json().with_a(id=ANY))`.
+  - Need different behavior? Change `tests/appler/cli.py` or override in a `conftest.py` (as
+    `AppleService` does for `read_many`). Do not stand up a second app, client or service in a
+    test.
+  - Unit tests of the builders themselves (`tests/fastapi/test_router.py`, `test_routes.py`) are the
+    exception: they create the `RestfulRouter` or wrapper under test, and `test_routes.py` mounts
+    it on a bare `FastAPI` to prove it serves.
+  - SQL repositories are tested with `MagicMock(spec=Database)`, no server. Generated SQL is
+    covered by approval tests.
+  - Forged entities hold `color` as a `str` at runtime (for example `"Color.red"`) although it is
+    typed `Color`. Compare with `apple.json()["color"]`.
 - README examples live twice: in `README.md` and as real modules in `tests/readme_examples/`
   (checked by ruff and mypy, so API drift fails `codex lint`). `tests/test_readme.py` asserts
   each README block appears verbatim in its module and imports the modules to run them (the
@@ -86,6 +104,16 @@ changing or removing a rule the standards already set.
   `tests/entities.py`, `tests/repository/tester.py`, and the `tests/appler/` sample app.
 - `tests/repository/conftest.py` creates `test.db` (SQLite file) and removes it afterwards.
 - MSSQL tests are mostly SQL-generation checks, no live server is needed.
+- Check that a new test can fail: copy the file under test to the scratchpad, break the line it
+  covers (`sed -i`), run the test, restore the copy and `diff` it. A test that passes with the
+  code removed proves nothing.
+
+## Shipping
+
+Branch from fresh `main`, then `git push -u origin <branch>` and `gh pr create`. Wait with
+`gh pr checks <n> --watch`, then squash-merge (`gh pr merge <n> --squash`). GitHub deletes the
+remote branch by itself. CI then adds a "Bump Version" commit, so `git pull --ff-only` on `main`
+and rebase any unmerged local branch onto it. `poetry` is the global install, it is not in `.venv`.
 
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
@@ -99,5 +127,9 @@ regression from your change.
   done.
 - `README.md` covers purpose, usage and contributing; the module map is in `docs/`. Keep both
   in step with code changes.
+- Files are LF: `.gitattributes` (`text=auto eol=lf`) makes git normalize them and `.editorconfig`
+  matches it, so a CRLF file you meet is a stale checkout, not a convention. Run `git blame -w`:
+  `.git-blame-ignore-revs` hides only part of the normalization commit. A formatting-only change
+  gets its own PR, and its squash SHA goes into `.git-blame-ignore-revs` in a follow-up.
 - Ignore `.venv`, caches, `__pycache__`, `.idea`, `.coverage` and `.approval_tests_temp` when
   searching. Prefer scoping Grep/Glob to `apexdevkit/` and `tests/`.
