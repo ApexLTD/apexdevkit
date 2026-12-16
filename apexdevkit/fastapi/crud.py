@@ -81,7 +81,6 @@ class CrudRoutes[T]:
     `CrudRoute` for one operation.
     """
 
-    name: RestfulName
     schema: RestfulSchema
 
     def create_one(
@@ -237,4 +236,4 @@ class CrudRoutes[T]:
 
     @property
     def _routing(self) -> RoutingName:
-        return RoutingName(self.name)
+        return RoutingName(self.schema.name)

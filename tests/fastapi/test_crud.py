@@ -31,12 +31,9 @@ def service() -> type[RestfulResource[Apple]]:
 
 @pytest.fixture
 def crud() -> CrudRoutes[Apple]:
-    name = RestfulName("apple")
-
     return CrudRoutes(
-        name=name,
         schema=RestfulSchema(
-            name=name,
+            name=RestfulName("apple"),
             fields=AppleFields(),
             generator=Schema("Apple"),
         ),

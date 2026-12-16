@@ -254,7 +254,7 @@ class RestfulRouter[T]:
 
     @property
     def _crud(self) -> CrudRoutes[T]:
-        return CrudRoutes(name=self.name, schema=self._schema)
+        return CrudRoutes(schema=self._schema)
 
     def _add(self, route: CrudRoute) -> Self:
         route.add_to(self._routes)
