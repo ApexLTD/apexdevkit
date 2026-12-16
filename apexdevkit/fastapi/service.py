@@ -28,11 +28,6 @@ class RestfulResource[T]:
 
         return self.formatter.dump(result)
 
-    def read_all(self) -> Iterable[Mapping[str, Any]]:
-        result = self.service.read_all()
-
-        return [self.formatter.dump(item) for item in result]
-
     def read_many(self, **params: Any) -> Iterable[Mapping[str, Any]]:
         result = self.service.read_many(JsonDict(params))
 
@@ -99,7 +94,15 @@ class RestfulService[T]:
         raise NotImplementedError
 
     def read_many(self, query: JsonDict) -> Iterable[T]:
-        raise NotImplementedError
+        """Read the items the `query` selects; override it to support a filter.
+
+        Without a filter, which is every value of `query` being `None`, this reads
+        every item through `read_all`.
+        """
+        if any(value is not None for value in query.values()):
+            raise NotImplementedError
+
+        return self.read_all()
 
     def update_one(self, item: T) -> T:
         raise NotImplementedError
@@ -120,9 +123,6 @@ class RestfulRepository[T: Entity](RestfulService[T]):
 
     def read_all(self) -> Iterable[T]:
         yield from self.repository
-
-    def read_many(self, query: JsonDict) -> Iterable[T]:
-        raise NotImplementedError
 
     def update_one(self, item: T) -> T:
         self.repository.update(item)

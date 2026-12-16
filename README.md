@@ -169,13 +169,13 @@ app = (
 ```
 
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
-`.with_create_one()`, `.with_read_one()`, `.with_read_all()`, `.with_update_one()`,
-`.with_replace_one()` and `.with_delete_one()`. `.with_read_many()` is an
-alternative to `.with_read_all()`: it accepts the fields of `SchemaFields.queryable()` as optional
-query parameters (none unless you override it) and calls `RestfulService.read_many`, which you must
-override. Both use `GET /books`, so adding the second
-one raises `ValueError`. So does adding any route twice, such as `.with_read_one(...)` after
-`.default()`, because only the first route for a method and path is ever used.
+`.with_create_one()`, `.with_read_one()`, `.with_read_many()`, `.with_update_one()`,
+`.with_replace_one()` and `.with_delete_one()`. `.with_read_many()` is `GET /books`: it accepts the
+fields of `SchemaFields.queryable()` as optional query parameters (none unless you override it) and
+calls `RestfulService.read_many`. Without a filter, that reads every item through `read_all`; to
+filter, override `read_many`. Adding any route twice raises `ValueError`, such as
+`.with_read_one(...)` after `.default()`, because only the first route for a method and path is
+ever used.
 `.with_sub_resource(...)` nests a child router.
 
 Responses use a consistent envelope, for example `POST /books` returns status 201 with:

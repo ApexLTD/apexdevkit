@@ -146,23 +146,6 @@ class CrudRoutes[T]:
             is_documented=is_documented,
         )
 
-    def read_all(
-        self,
-        service: type[RestfulResource[T]],
-        *,
-        is_documented: bool = True,
-    ) -> CrudRoute:
-        return CrudRoute(
-            path="",
-            endpoint=self._routing.endpoints.read_all_endpoint(Service=service),
-            methods=["GET"],
-            status_code=200,
-            responses={},
-            response_model=self.schema.collection_response,
-            summary="Read All",
-            is_documented=is_documented,
-        )
-
     def update_one(
         self,
         service: type[RestfulResource[T]],

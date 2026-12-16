@@ -43,24 +43,10 @@ def router(dependency: Dependency[Apple]) -> RestfulRouter[Apple]:
     )
 
 
-def test_should_not_add_read_many_after_read_all(router: RestfulRouter[Apple]) -> None:
-    router.with_read_all()
-
-    with pytest.raises(ValueError, match="GET '' is already added by 'Read All'"):
-        router.with_read_many()
-
-
-def test_should_not_add_read_all_after_read_many(router: RestfulRouter[Apple]) -> None:
-    router.with_read_many()
-
-    with pytest.raises(ValueError, match="GET '' is already added by 'Read Many'"):
-        router.with_read_all()
-
-
 def test_should_not_add_read_many_after_default(router: RestfulRouter[Apple]) -> None:
     router.default()
 
-    with pytest.raises(ValueError, match="already added by 'Read All'"):
+    with pytest.raises(ValueError, match="already added by 'Read Many'"):
         router.with_read_many()
 
 
@@ -79,7 +65,7 @@ def test_should_not_override_default_route_dependency(
     [
         "with_create_one",
         "with_read_one",
-        "with_read_all",
+        "with_read_many",
         "with_update_one",
         "with_replace_one",
         "with_delete_one",
@@ -99,7 +85,7 @@ def test_should_add_replace_one_after_default(router: RestfulRouter[Apple]) -> N
     router.default().with_replace_one()
 
 
-def test_should_add_read_all_to_sub_resource(
+def test_should_add_read_many_to_sub_resource(
     router: RestfulRouter[Apple],
     dependency: Dependency[Apple],
 ) -> None:
@@ -109,10 +95,10 @@ def test_should_add_read_all_to_sub_resource(
         .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_all()
+        .with_read_many()
     )
 
-    router.with_read_all().with_sub_resource(prices=prices.build())
+    router.with_read_many().with_sub_resource(prices=prices.build())
 
 
 def test_should_add_sub_resource_with_dash_in_name(
@@ -160,7 +146,7 @@ def test_should_not_add_a_route_the_given_router_already_has(
     )
 
     with pytest.raises(ValueError, match="GET '' is already added by 'Custom'"):
-        router.with_read_all()
+        router.with_read_many()
 
 
 def test_should_name_item_id_after_resource(router: RestfulRouter[Apple]) -> None:
@@ -173,7 +159,7 @@ def test_should_require_a_dependency() -> None:
     router = RestfulRouter[Apple].named("apple")
 
     with pytest.raises(AssertionError, match="dependency must be specified"):
-        router.with_read_all()
+        router.with_read_many()
 
 
 def test_should_add_routes_without_fields(dependency: Dependency[Apple]) -> None:
@@ -310,7 +296,7 @@ def test_should_keep_the_dependency_set_before_the_parent(
 ) -> None:
     RestfulRouter[Apple].named("price").with_default_dependency(dependency).child_of(
         "apple"
-    ).with_fields(PriceFields()).with_read_all()
+    ).with_fields(PriceFields()).with_read_many()
 
 
 def test_should_build_the_given_router_for_a_child(
@@ -373,7 +359,7 @@ def test_should_mount_a_sub_resource_on_a_child_router(
         .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_all()
+        .with_read_many()
     )
 
     grandchild = (
@@ -382,7 +368,7 @@ def test_should_mount_a_sub_resource_on_a_child_router(
         .child_of("price")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_all()
+        .with_read_many()
     )
 
     child.with_sub_resource(histories=grandchild.build())

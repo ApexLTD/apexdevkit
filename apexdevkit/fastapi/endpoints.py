@@ -52,17 +52,6 @@ class RestfulEndpoints:
 
         return endpoint
 
-    def read_all_endpoint(self, Service) -> _Endpoint:
-        def endpoint(service: Service) -> _Response:
-            try:
-                result = list(service.read_all())
-            except ForbiddenError as e:
-                return JSONResponse(self.response.forbidden(e), 403)
-
-            return self.response.found_many(result)
-
-        return endpoint
-
     def update_one_endpoint(self, Service, ItemId, Updates) -> _Endpoint:
         def endpoint(service: Service, item_id: ItemId, updates: Updates) -> _Response:
             try:

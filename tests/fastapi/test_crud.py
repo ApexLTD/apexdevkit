@@ -47,7 +47,6 @@ def crud() -> CrudRoutes[Apple]:
     [
         ("create_one", ("", "POST", 201, {409}, "Create One")),
         ("read_one", ("/{apple_id}", "GET", 200, {404}, "Read One")),
-        ("read_all", ("", "GET", 200, set(), "Read All")),
         ("update_one", ("/{apple_id}", "PATCH", 200, {404}, "Update One")),
         ("replace_one", ("", "PUT", 200, {404}, "Replace One")),
         ("delete_one", ("/{apple_id}", "DELETE", 200, {404}, "Delete One")),
@@ -134,7 +133,7 @@ def test_should_describe_route_as_not_documented(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
 ) -> None:
-    assert not crud.read_all(service, is_documented=False).is_documented
+    assert not crud.read_many(service, is_documented=False).is_documented
 
 
 def test_should_add_route_to_routes(

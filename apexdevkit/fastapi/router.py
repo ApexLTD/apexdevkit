@@ -45,17 +45,15 @@ class _Router[T](ABC):
 
         with_create_one     POST    ""
         with_read_one       GET     "/{<name>_id}"
-        with_read_all       GET     ""
         with_read_many      GET     ""            optional query parameters
         with_update_one     PATCH   "/{<name>_id}"
         with_replace_one    PUT     ""            the item, with its id, is in the body
         with_delete_one     DELETE  "/{<name>_id}"
 
     A method and path can only have one route, so adding a second one raises
-    `ValueError`. That includes `with_read_all` and `with_read_many`, which share
-    `GET ""`, and any `with_*` call after `default()` for a route it already added.
-    `default()` adds create, read one, read all, update and delete, but not replace or
-    read many. Every route accepts `is_documented=False` to hide it from the OpenAPI
+    `ValueError`, including any `with_*` call after `default()` for a route it already
+    added. `default()` adds create, read one, read many, update and delete, but not
+    replace. Every route accepts `is_documented=False` to hide it from the OpenAPI
     schema.
     """
 
@@ -155,32 +153,17 @@ class _Router[T](ABC):
         *,
         is_documented: bool = True,
     ) -> Self:
-        """Add `GET` with the `queryable` fields as optional query parameters.
+        """Add `GET` to read items, filtered by the `queryable` fields if it has any.
 
-        The fields come from `SchemaFields.queryable`, none unless it is overridden.
-        The service receives them in `RestfulService.read_many`, which must be
-        overridden; parameters that were not sent arrive as `None`. Raises
-        `ValueError` if `GET ""` is already taken, for example by `with_read_all` or
-        `default()`.
+        The fields come from `SchemaFields.queryable`, none unless it is overridden,
+        and are optional query parameters. The service receives them in
+        `RestfulService.read_many`; parameters that were not sent arrive as `None`.
+        Without a filter that default reads every item through `read_all`. Raises
+        `ValueError` if `GET ""` is already taken, for example by `default()`.
         """
         service = self._resolve(dependency)
 
         return self._add(self._crud.read_many(service, is_documented=is_documented))
-
-    def with_read_all(
-        self,
-        dependency: Dependency[T] | None = None,
-        *,
-        is_documented: bool = True,
-    ) -> Self:
-        """Add `GET` to read every item.
-
-        Raises `ValueError` if `GET ""` is already taken, for example by
-        `with_read_many`.
-        """
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.read_all(service, is_documented=is_documented))
 
     def with_update_one(
         self,
@@ -226,11 +209,11 @@ class _Router[T](ABC):
         return self
 
     def default(self) -> Self:
-        """Add the standard routes: create, read one, read all, update and delete."""
+        """Add the standard routes: create, read one, read many, update and delete."""
         return (
             self.with_create_one()
             .with_read_one()
-            .with_read_all()
+            .with_read_many()
             .with_update_one()
             .with_delete_one()
         )
