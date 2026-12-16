@@ -45,7 +45,8 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 | File | Role |
 |---|---|
 | `builder.py` | `FastApiBuilder`: fluent app setup (`with_title/with_route(s)/with_mounted/with_swagger`, CORS applicator, `ApiError` handler) |
-| `router.py` | `RestfulRouter` (largest file, about 320 lines): generates CRUD routes for a resource. `RouterWithHiddenUnderscoreRoutes` adds hidden `_` aliases for `-` paths |
+| `router.py` | `RestfulRouter` (largest file, about 320 lines): generates CRUD routes for a resource. `RestfulRouter` takes a plain `APIRouter` and adds every route through the wrappers in `routes.py` |
+| `routes.py` | One concern per class, each wraps another: `PlainRoutes` (adds to the `APIRouter`), `UniqueRoutes` (rejects a second route for a method and path), `HiddenUnderscoreRoutes` (also serves `-` paths with `_`). Callers never see them |
 | `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`) |
 | `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
 | `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency` (mypy-excluded) |

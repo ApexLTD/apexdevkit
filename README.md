@@ -171,8 +171,10 @@ app = (
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
 `.with_create_one()`, `.with_read_one()`, `.with_read_all()`, `.with_update_one()`,
 `.with_replace_one()` and `.with_delete_one()`. `.with_read_many(query_fields)` is an
-alternative to `.with_read_all()` (both use `GET /books`, so enable only one): it accepts optional
-query parameters and calls `RestfulService.read_many`, which you must override.
+alternative to `.with_read_all()`: it accepts optional query parameters and calls
+`RestfulService.read_many`, which you must override. Both use `GET /books`, so adding the second
+one raises `ValueError`. So does adding any route twice, such as `.with_read_one(...)` after
+`.default()`, because only the first route for a method and path is ever used.
 `.with_sub_resource(...)` nests a child router.
 
 Responses use a consistent envelope, for example `POST /books` returns status 201 with:
@@ -241,4 +243,6 @@ set `PYTHONUTF8=1` if `codex` fails with a `UnicodeEncodeError` when its output 
 ### Releases
 
 Every merge to `main` publishes a new patch version to PyPI automatically and adds a
-"Bump Version" commit. Don't change the `version` in `pyproject.toml` by hand.
+"Bump Version" commit. Don't change the `version` in `pyproject.toml` by hand, except that a
+breaking change bumps the minor version in its own pull request (`poetry version minor`), so that
+users who stay on the current minor are not affected. The release that follows is then `X.Y.1`.

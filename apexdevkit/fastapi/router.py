@@ -1,4 +1,4 @@
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Annotated, Any, Protocol, Self
@@ -10,48 +10,16 @@ from pypebbles import FluentDict
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.response import RestfulResponse
+from apexdevkit.fastapi.routes import (
+    HiddenUnderscoreRoutes,
+    PlainRoutes,
+    Routes,
+    UniqueRoutes,
+)
 from apexdevkit.fastapi.schema import RestfulSchema, Schema, SchemaFields
 from apexdevkit.fastapi.service import RestfulResource
 
 RawItem = Mapping[str, Any]
-
-
-class RouterWithHiddenUnderscoreRoutes(APIRouter):
-    """APIRouter that also serves hyphenated paths under an underscore alias.
-
-    Every route whose path contains `-` is registered a second time with `-` replaced
-    by `_`, pointing at the same endpoint. The alias is left out of the OpenAPI schema
-    and gets the operation id `<operation>_alias`.
-    """
-
-    def add_api_route(
-        self,
-        path: str,
-        endpoint: Callable[..., Any],
-        **kwargs: Any,
-    ) -> None:
-        super().add_api_route(path, endpoint, **kwargs)
-        self._add_underscored_api_route(path, endpoint, kwargs.copy())
-
-    def _add_underscored_api_route(
-        self,
-        path: str,
-        endpoint: Callable[..., Any],
-        kwargs: dict[str, Any],
-    ) -> None:
-        if "-" not in path:
-            return
-
-        op_id = kwargs.get("operation_id", endpoint.__name__) or endpoint.__name__
-        kwargs["operation_id"] = f"{op_id}_alias"
-        kwargs["include_in_schema"] = False
-
-        # Register the underscored route pointing to the same endpoint
-        super().add_api_route(
-            path=path.replace("-", "_"),
-            endpoint=endpoint,
-            **kwargs,
-        )
 
 
 _Response = JSONResponse | dict[str, Any]
@@ -83,7 +51,9 @@ class RestfulRouter[T]:
         with_replace_one    PUT     ""            the item, with its id, is in the body
         with_delete_one     DELETE  "/{<name>_id}"
 
-    `with_read_all` and `with_read_many` share `GET ""`: enable only one of them.
+    A method and path can only have one route, so adding a second one raises
+    `ValueError`. That includes `with_read_all` and `with_read_many`, which share
+    `GET ""`, and any `with_*` call after `default()` for a route it already added.
     `default()` adds create, read one, read all, update and delete, but not replace or
     read many. Every route accepts `is_documented=False` to hide it from the OpenAPI
     schema.
@@ -92,7 +62,7 @@ class RestfulRouter[T]:
     name: RestfulName
 
     parent: RestfulName | None = None
-    router: APIRouter = field(default_factory=RouterWithHiddenUnderscoreRoutes)
+    router: APIRouter = field(default_factory=APIRouter)
 
     _schema: RestfulSchema = field(init=False)
     _dependency: Dependency[T] | None = field(init=False, default=None)
@@ -121,6 +91,15 @@ class RestfulRouter[T]:
     def endpoints(self) -> RestfulEndpoints:
         """The route handler factory for this resource."""
         return RestfulEndpoints(RestfulResponse(self.name))
+
+    @property
+    def _routes(self) -> Routes:
+        return HiddenUnderscoreRoutes(
+            inner=UniqueRoutes(
+                router=self.router,
+                inner=PlainRoutes(router=self.router),
+            )
+        )
 
     @property
     def id_alias(self) -> str:
@@ -170,7 +149,7 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `POST` to create an item. Answers 201, and 409 if it already exists."""
-        self.router.add_api_route(
+        self._routes.add(
             "",
             self.endpoints.create_one_endpoint(
                 Service=self._resolve(dependency),
@@ -196,7 +175,7 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `GET /{id}` to read one item. Answers 404 if it does not exist."""
-        self.router.add_api_route(
+        self._routes.add(
             self.item_path,
             self.endpoints.read_one_endpoint(
                 Service=self._resolve(dependency),
@@ -225,9 +204,11 @@ class RestfulRouter[T]:
         """Add `GET` with the optional `query` fields as query parameters.
 
         The service receives them in `RestfulService.read_many`, which must be
-        overridden; parameters that were not sent arrive as `None`.
+        overridden; parameters that were not sent arrive as `None`. Raises
+        `ValueError` if `GET ""` is already taken, for example by `with_read_all` or
+        `default()`.
         """
-        self.router.add_api_route(
+        self._routes.add(
             "",
             self.endpoints.read_many_endpoint(
                 Service=self._resolve(dependency),
@@ -255,8 +236,12 @@ class RestfulRouter[T]:
         *,
         is_documented: bool = True,
     ) -> Self:
-        """Add `GET` to read every item."""
-        self.router.add_api_route(
+        """Add `GET` to read every item.
+
+        Raises `ValueError` if `GET ""` is already taken, for example by
+        `with_read_many`.
+        """
+        self._routes.add(
             "",
             self.endpoints.read_all_endpoint(
                 Service=self._resolve(dependency),
@@ -278,7 +263,7 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `PATCH /{id}` to update some fields of an item. 404 if missing."""
-        self.router.add_api_route(
+        self._routes.add(
             self.item_path,
             self.endpoints.update_one_endpoint(
                 Service=self._resolve(dependency),
@@ -311,7 +296,7 @@ class RestfulRouter[T]:
 
         Answers 404 if it does not exist.
         """
-        self.router.add_api_route(
+        self._routes.add(
             "",
             self.endpoints.replace_one_endpoint(
                 Service=self._resolve(dependency),
@@ -337,7 +322,7 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `DELETE /{id}` to delete an item. Answers 404 if it does not exist."""
-        self.router.add_api_route(
+        self._routes.add(
             self.item_path,
             self.endpoints.delete_one_endpoint(
                 Service=self._resolve(dependency),
