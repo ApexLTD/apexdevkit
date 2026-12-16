@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import inspect
+from typing import get_args
+
 import pytest
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
@@ -82,6 +85,19 @@ def test_should_describe_read_many(
         200,
         "Read Many",
     )
+
+
+def test_should_name_read_many_query_after_the_schema(
+    crud: CrudRoutes[Apple],
+    service: type[RestfulResource[Apple]],
+) -> None:
+    route = crud.read_many(JsonDict().with_a(color=str), service)
+
+    model = get_args(inspect.signature(route.endpoint).parameters["params"].annotation)[
+        0
+    ]
+    assert model.__name__ == "AppleReadMany"
+    assert model().model_dump() == {"color": None}
 
 
 def test_should_describe_route_as_not_documented(

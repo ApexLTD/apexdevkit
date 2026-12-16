@@ -8,7 +8,6 @@ from fastapi import Depends, Path, Query
 
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.response import RestfulResponse
-from apexdevkit.fastapi.schema import Schema
 
 if TYPE_CHECKING:
     from pypebbles import FluentDict
@@ -140,10 +139,7 @@ class CrudRoutes[T]:
             endpoint=self._routing.endpoints.read_many_endpoint(
                 Service=service,
                 QueryParams=Annotated[
-                    Schema(self.name.singular).optional_schema_for(
-                        action="ReadMany",
-                        fields=query,
-                    ),
+                    self.schema.for_read_many(query),
                     Query(),
                 ],
             ),

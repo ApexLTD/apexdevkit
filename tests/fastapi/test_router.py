@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import inspect
+from typing import get_args
+
 import pytest
 from fastapi import APIRouter
+from fastapi.routing import APIRoute
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulRouter, RestfulService
@@ -173,3 +177,22 @@ def test_should_require_fields_when_there_is_a_dependency(
 
     with pytest.raises(AttributeError, match="_schema"):
         router.with_read_all()
+
+
+def test_should_prefix_read_many_query_with_the_parent(
+    dependency: Dependency[Apple],
+) -> None:
+    prices = (
+        RestfulRouter[Apple]
+        .named("price")
+        .child_of("apple")
+        .with_fields(PriceFields())
+        .with_default_dependency(dependency)
+        .with_read_many(JsonDict().with_a(amount=int))
+        .build()
+    )
+
+    [route] = prices.routes
+    assert isinstance(route, APIRoute)
+    parameter = inspect.signature(route.endpoint).parameters["params"]
+    assert get_args(parameter.annotation)[0].__name__ == "ApplePriceReadMany"

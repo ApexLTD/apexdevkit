@@ -111,6 +111,9 @@ class RestfulSchema:
 
         return _
 
+    def for_read_many(self, fields: dict[str, Any]) -> type[BaseModel]:
+        return self.generator.optional_schema_for("ReadMany", fields)
+
 
 @dataclass(frozen=True)
 class Schema:
