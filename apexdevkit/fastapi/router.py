@@ -1,15 +1,14 @@
-from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Annotated, Any, Protocol, Self
+from typing import Any, Protocol, Self
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pypebbles import FluentDict
 
+from apexdevkit.fastapi.crud import CrudRoute, CrudRoutes, RoutingName
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
-from apexdevkit.fastapi.response import RestfulResponse
 from apexdevkit.fastapi.routes import (
     HiddenUnderscoreRoutes,
     PlainRoutes,
@@ -18,9 +17,6 @@ from apexdevkit.fastapi.routes import (
 )
 from apexdevkit.fastapi.schema import RestfulSchema, Schema, SchemaFields
 from apexdevkit.fastapi.service import RestfulResource
-
-RawItem = Mapping[str, Any]
-
 
 _Response = JSONResponse | dict[str, Any]
 
@@ -90,7 +86,7 @@ class RestfulRouter[T]:
     @property
     def endpoints(self) -> RestfulEndpoints:
         """The route handler factory for this resource."""
-        return RestfulEndpoints(RestfulResponse(self.name))
+        return RoutingName(self.name).endpoints
 
     @property
     def _routes(self) -> Routes:
@@ -104,12 +100,12 @@ class RestfulRouter[T]:
     @property
     def id_alias(self) -> str:
         """Name of the path parameter that carries the item id."""
-        return self.name.singular.replace("-", "_") + "_id"
+        return RoutingName(self.name).id_alias
 
     @property
     def item_path(self) -> str:
         """Path of a single item, such as `/{apple_id}`."""
-        return "/{" + self.id_alias + "}"
+        return RoutingName(self.name).item_path
 
     def with_fields(self, value: SchemaFields) -> Self:
         """Set the schema fields. Required before any route is added."""
@@ -149,24 +145,9 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `POST` to create an item. Answers 201, and 409 if it already exists."""
-        self._routes.add(
-            "",
-            self.endpoints.create_one_endpoint(
-                Service=self._resolve(dependency),
-                Item=Annotated[
-                    RawItem,
-                    Depends(self._schema.for_create_one()),
-                ],
-            ),
-            methods=["POST"],
-            status_code=201,
-            responses={409: {}},
-            response_model=self._schema.for_item(),
-            include_in_schema=is_documented,
-            summary="Create One",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(self._crud.create_one(service, is_documented=is_documented))
 
     def with_read_one(
         self,
@@ -175,24 +156,9 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `GET /{id}` to read one item. Answers 404 if it does not exist."""
-        self._routes.add(
-            self.item_path,
-            self.endpoints.read_one_endpoint(
-                Service=self._resolve(dependency),
-                ItemId=Annotated[
-                    str,
-                    Path(alias=self.id_alias),
-                ],
-            ),
-            methods=["GET"],
-            status_code=200,
-            responses={404: {}},
-            response_model=self._schema.for_item(),
-            include_in_schema=is_documented,
-            summary="Read One",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(self._crud.read_one(service, is_documented=is_documented))
 
     def with_read_many(
         self,
@@ -208,27 +174,11 @@ class RestfulRouter[T]:
         `ValueError` if `GET ""` is already taken, for example by `with_read_all` or
         `default()`.
         """
-        self._routes.add(
-            "",
-            self.endpoints.read_many_endpoint(
-                Service=self._resolve(dependency),
-                QueryParams=Annotated[
-                    Schema(self.name.singular).optional_schema_for(
-                        action="ReadMany",
-                        fields=query,
-                    ),
-                    Query(),
-                ],
-            ),
-            methods=["GET"],
-            status_code=200,
-            responses={},
-            response_model=self._schema.for_collection(),
-            include_in_schema=is_documented,
-            summary="Read Many",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(
+            self._crud.read_many(query, service, is_documented=is_documented)
+        )
 
     def with_read_all(
         self,
@@ -241,20 +191,9 @@ class RestfulRouter[T]:
         Raises `ValueError` if `GET ""` is already taken, for example by
         `with_read_many`.
         """
-        self._routes.add(
-            "",
-            self.endpoints.read_all_endpoint(
-                Service=self._resolve(dependency),
-            ),
-            methods=["GET"],
-            status_code=200,
-            responses={},
-            response_model=self._schema.for_collection(),
-            include_in_schema=is_documented,
-            summary="Read All",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(self._crud.read_all(service, is_documented=is_documented))
 
     def with_update_one(
         self,
@@ -263,28 +202,9 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `PATCH /{id}` to update some fields of an item. 404 if missing."""
-        self._routes.add(
-            self.item_path,
-            self.endpoints.update_one_endpoint(
-                Service=self._resolve(dependency),
-                ItemId=Annotated[
-                    str,
-                    Path(alias=self.id_alias),
-                ],
-                Updates=Annotated[
-                    RawItem,
-                    Depends(self._schema.for_update_one()),
-                ],
-            ),
-            methods=["PATCH"],
-            status_code=200,
-            responses={404: {}},
-            response_model=self._schema.for_no_data(),
-            include_in_schema=is_documented,
-            summary="Update One",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(self._crud.update_one(service, is_documented=is_documented))
 
     def with_replace_one(
         self,
@@ -296,24 +216,9 @@ class RestfulRouter[T]:
 
         Answers 404 if it does not exist.
         """
-        self._routes.add(
-            "",
-            self.endpoints.replace_one_endpoint(
-                Service=self._resolve(dependency),
-                Item=Annotated[
-                    RawItem,
-                    Depends(self._schema.for_replace_one()),
-                ],
-            ),
-            methods=["PUT"],
-            status_code=200,
-            responses={404: {}},
-            response_model=self._schema.for_no_data(),
-            include_in_schema=is_documented,
-            summary="Replace One",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(self._crud.replace_one(service, is_documented=is_documented))
 
     def with_delete_one(
         self,
@@ -322,24 +227,9 @@ class RestfulRouter[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `DELETE /{id}` to delete an item. Answers 404 if it does not exist."""
-        self._routes.add(
-            self.item_path,
-            self.endpoints.delete_one_endpoint(
-                Service=self._resolve(dependency),
-                ItemId=Annotated[
-                    str,
-                    Path(alias=self.id_alias),
-                ],
-            ),
-            methods=["DELETE"],
-            status_code=200,
-            responses={404: {}},
-            response_model=self._schema.for_no_data(),
-            include_in_schema=is_documented,
-            summary="Delete One",
-        )
+        service = self._resolve(dependency)
 
-        return self
+        return self._add(self._crud.delete_one(service, is_documented=is_documented))
 
     def with_sub_resource(self, **names: APIRouter) -> Self:
         """Mount child routers under `/{<name>_id}/<key>` for each keyword argument."""
@@ -361,6 +251,15 @@ class RestfulRouter[T]:
     def build(self) -> APIRouter:
         """Return the finished `APIRouter`."""
         return self.router
+
+    @property
+    def _crud(self) -> CrudRoutes[T]:
+        return CrudRoutes(schema=self._schema)
+
+    def _add(self, route: CrudRoute) -> Self:
+        route.add_to(self._routes)
+
+        return self
 
     def _resolve(self, dependency: Dependency[T] | None) -> type[RestfulResource[T]]:
         """Pick the route's own dependency, else the default one.

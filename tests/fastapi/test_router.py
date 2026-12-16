@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import inspect
+from typing import get_args
+
 import pytest
 from fastapi import APIRouter
+from fastapi.routing import APIRoute
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulRouter, RestfulService
 from apexdevkit.fastapi.dependable import DependableBuilder
+from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.router import Dependency
 from tests.appler.infra.rest import AppleFields, PriceFields
@@ -150,3 +155,44 @@ def test_should_not_add_a_route_the_given_router_already_has(
 
     with pytest.raises(ValueError, match="GET '' is already added by 'Custom'"):
         router.with_read_all()
+
+
+def test_should_name_item_id_after_resource(router: RestfulRouter[Apple]) -> None:
+    assert router.id_alias == "apple_id"
+    assert router.item_path == "/{apple_id}"
+    assert isinstance(router.endpoints, RestfulEndpoints)
+
+
+def test_should_require_a_dependency_before_fields() -> None:
+    router = RestfulRouter[Apple].named("apple")
+
+    with pytest.raises(AssertionError, match="dependency must be specified"):
+        router.with_read_all()
+
+
+def test_should_require_fields_when_there_is_a_dependency(
+    dependency: Dependency[Apple],
+) -> None:
+    router = RestfulRouter[Apple].named("apple").with_default_dependency(dependency)
+
+    with pytest.raises(AttributeError, match="_schema"):
+        router.with_read_all()
+
+
+def test_should_prefix_read_many_query_with_the_parent(
+    dependency: Dependency[Apple],
+) -> None:
+    prices = (
+        RestfulRouter[Apple]
+        .named("price")
+        .child_of("apple")
+        .with_fields(PriceFields())
+        .with_default_dependency(dependency)
+        .with_read_many(JsonDict().with_a(amount=int))
+        .build()
+    )
+
+    [route] = prices.routes
+    assert isinstance(route, APIRoute)
+    parameter = inspect.signature(route.endpoint).parameters["params"]
+    assert get_args(parameter.annotation)[0].__name__ == "ApplePriceReadMany"
