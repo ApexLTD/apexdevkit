@@ -6,6 +6,7 @@ from typing import get_args
 import pytest
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
+from pydantic import BaseModel
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import (
@@ -180,7 +181,7 @@ def test_should_require_fields_when_there_is_a_dependency(
 ) -> None:
     router = RestfulRouter[Apple].named("apple").with_default_dependency(dependency)
 
-    with pytest.raises(AttributeError, match="_schema"):
+    with pytest.raises(AttributeError, match="_fields"):
         router.with_read_all()
 
 
@@ -314,6 +315,48 @@ def test_should_mount_a_sub_resource_on_a_child_router(
     )
 
     child.with_sub_resource(histories=grandchild.build())
+
+
+def test_should_use_the_latest_fields_for_the_next_route(
+    dependency: Dependency[Apple],
+) -> None:
+    router = (
+        RestfulRouter[Apple]
+        .named("apple")
+        .with_fields(AppleFields())
+        .with_default_dependency(dependency)
+        .with_read_one()
+        .with_fields(PriceFields())
+        .with_create_one()
+        .build()
+    )
+
+    assert _item_fields(router.routes[0]) != _item_fields(router.routes[1])
+    assert _item_fields(router.routes[1]) == ["id", "value"]
+
+
+def test_should_share_the_models_between_routes(
+    router: RestfulRouter[Apple],
+) -> None:
+    built = router.with_create_one().with_read_one().build()
+
+    assert _item_model(built.routes[0]) is _item_model(built.routes[1])
+
+
+def _item_model(route: object) -> type[BaseModel]:
+    assert isinstance(route, APIRoute)
+    assert route.response_model is not None
+    item = route.response_model.model_fields["data"].annotation
+    model = item.model_fields["apple"].annotation
+
+    assert isinstance(model, type)
+    assert issubclass(model, BaseModel)
+
+    return model
+
+
+def _item_fields(route: object) -> list[str]:
+    return list(_item_model(route).model_fields)
 
 
 def _query_model_name(router: APIRouter) -> str:

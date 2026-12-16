@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
+from functools import cached_property
 from typing import Any, Protocol, Self
 
 from fastapi import APIRouter
@@ -63,7 +64,7 @@ class _Router[T](ABC):
 
     router: APIRouter = field(default_factory=APIRouter)
 
-    _schema: RestfulSchema = field(init=False)
+    _fields: SchemaFields = field(init=False)
     _dependency: Dependency[T] | None = field(init=False, default=None)
 
     @property
@@ -92,13 +93,18 @@ class _Router[T](ABC):
 
     def with_fields(self, value: SchemaFields) -> Self:
         """Set the schema fields. Required before any route is added."""
-        self._schema = RestfulSchema(
-            name=self.name,
-            fields=value,
-            generator=self._schema_generator,
-        )
+        self._fields = value
+        vars(self).pop("_schema", None)
 
         return self
+
+    @cached_property
+    def _schema(self) -> RestfulSchema:
+        return RestfulSchema(
+            name=self.name,
+            fields=self._fields,
+            generator=self._schema_generator,
+        )
 
     @property
     @abstractmethod
@@ -278,8 +284,8 @@ class RestfulRouter[T](_Router[T]):
         if self._dependency:
             child.with_default_dependency(self._dependency)
 
-        if hasattr(self, "_schema"):
-            child.with_fields(self._schema.fields)
+        if hasattr(self, "_fields"):
+            child.with_fields(self._fields)
 
         return child
 
