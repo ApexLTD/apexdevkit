@@ -387,6 +387,31 @@ def test_should_use_the_latest_fields_for_the_next_route(
     assert _item_fields(router.routes[1]) == ["id", "value"]
 
 
+def test_should_take_the_fields_as_an_argument(
+    dependency: Dependency[Apple],
+) -> None:
+    built = (
+        RestfulRouter[Apple](RestfulName("price"), fields=PriceFields())
+        .with_default_dependency(dependency)
+        .with_read_one()
+        .build()
+    )
+
+    assert _item_fields(built.routes[0]) == ["id", "value"]
+
+
+def test_should_use_the_fields_that_were_assigned(
+    router: RestfulRouter[Apple],
+) -> None:
+    router.with_read_one()
+    router.fields = PriceFields()
+    router.with_create_one()
+    built = router.build()
+
+    assert _item_fields(built.routes[0]) != _item_fields(built.routes[1])
+    assert _item_fields(built.routes[1]) == ["id", "value"]
+
+
 def test_should_share_the_models_between_routes(
     router: RestfulRouter[Apple],
 ) -> None:

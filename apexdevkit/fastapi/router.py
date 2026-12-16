@@ -37,10 +37,10 @@ class _Router[T](ABC):
     This is what `RestfulRouter` and `ChildRouter` share. They differ only in how
     the OpenAPI model names are built.
 
-    Say what an item looks like with `with_fields`, and set a default dependency with
-    `with_default_dependency` (or pass a dependency to each route). Then add routes with
-    the `with_*` methods, or `default()`, and finish with `build()` to get the
-    `APIRouter`.
+    Say what an item looks like with `with_fields` or the `fields` argument, and set a
+    default dependency with `with_default_dependency` (or pass a dependency to each
+    route). Then add routes with the `with_*` methods, or `default()`, and finish with
+    `build()` to get the `APIRouter`.
 
     Routes (`<name>_id` is the singular name with `-` replaced by `_`):
 
@@ -63,8 +63,8 @@ class _Router[T](ABC):
     name: RestfulName
 
     router: APIRouter = field(default_factory=APIRouter)
+    fields: SchemaFields = field(default_factory=EmptyFields)
 
-    _fields: SchemaFields = field(init=False, default_factory=EmptyFields)
     _dependency: Dependency[T] | None = field(init=False, default=None)
 
     @property
@@ -93,16 +93,21 @@ class _Router[T](ABC):
 
     def with_fields(self, value: SchemaFields) -> Self:
         """Set the schema fields. Until then the models have no fields."""
-        self._fields = value
-        vars(self).pop("_schema", None)
+        self.fields = value
 
         return self
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+
+        if name == "fields":
+            vars(self).pop("_schema", None)
 
     @cached_property
     def _schema(self) -> RestfulSchema:
         return RestfulSchema(
             name=self.name,
-            fields=self._fields,
+            fields=self.fields,
             generator=self._schema_generator,
         )
 
@@ -279,12 +284,11 @@ class RestfulRouter[T](_Router[T]):
             name=self.name,
             parent=RestfulName(singular, plural or ""),
             router=self.router,
+            fields=self.fields,
         )
 
         if self._dependency:
             child.with_default_dependency(self._dependency)
-
-        child.with_fields(self._fields)
 
         return child
 
