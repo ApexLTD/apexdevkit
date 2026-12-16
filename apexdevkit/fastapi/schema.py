@@ -29,94 +29,105 @@ class EmptyFields(SchemaFields):
         return FluentDict[type]()
 
 
+# The `data` of a response that carries none. A docstring here would show up as the
+# description of the model in every OpenAPI document.
+class NoData(BaseModel):
+    pass
+
+
 @dataclass(frozen=True)
 class RestfulSchema:
+    """The OpenAPI models of one resource, each built once when it is first used."""
+
     name: RestfulName
     fields: SchemaFields
     generator: "Schema"
 
-    def __post_init__(self) -> None:
-        schema = self._schema_for("", self.fields.readable())
-        self._schema_for(
-            "Item",
-            {
-                self.name.singular: schema,
-            },
+    def __iter__(self) -> Iterator[type[BaseModel]]:
+        """The models of the resource itself, not the response envelopes."""
+        return iter(
+            [
+                self._readable,
+                self._item,
+                self._collection,
+                self._create,
+                self._update,
+                self._replace,
+            ]
         )
-        self._schema_for(
+
+    @cached_property
+    def _readable(self) -> type[BaseModel]:
+        return self.generator.schema_for("", self.fields.readable())
+
+    @cached_property
+    def _item(self) -> type[BaseModel]:
+        return self.generator.schema_for("Item", {self.name.singular: self._readable})
+
+    @cached_property
+    def _collection(self) -> type[BaseModel]:
+        return self.generator.schema_for(
             "Collection",
             {
-                self.name.plural: list[schema],
+                self.name.plural: list[self._readable],
                 "count": int,
             },
         )
-        self._schema_for("Create", self.fields.writable())
-        self._schema_for("Update", self.fields.editable())
-        self._schema_for("Replace", self.fields.readable())
-
-    def _schema_for(self, action: str, fields: dict[str, Any]) -> type[BaseModel]:
-        if action not in self._models:
-            self._models[action] = self.generator.schema_for(action, fields)
-
-        return self._models[action]
 
     @cached_property
-    def _models(self) -> dict[str, type[BaseModel]]:
-        return {}
+    def _create(self) -> type[BaseModel]:
+        return self.generator.schema_for("Create", self.fields.writable())
 
-    def __iter__(self) -> Iterator[type[BaseModel]]:
-        return iter(self._models.values())
+    @cached_property
+    def _update(self) -> type[BaseModel]:
+        return self.generator.schema_for("Update", self.fields.editable())
+
+    @cached_property
+    def _replace(self) -> type[BaseModel]:
+        return self.generator.schema_for("Replace", self.fields.readable())
+
+    @cached_property
+    def _item_response(self) -> type[BaseModel]:
+        return self._response("ItemResponse", self._item)
+
+    @cached_property
+    def _collection_response(self) -> type[BaseModel]:
+        return self._response("CollectionResponse", self._collection)
+
+    @cached_property
+    def _no_data_response(self) -> type[BaseModel]:
+        return self._response("NoDataResponse", NoData)
+
+    def _response(self, action: str, data: type[BaseModel]) -> type[BaseModel]:
+        return self.generator.schema_for(
+            action,
+            FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=data),
+        )
+
+    @staticmethod
+    def _body(model: type[BaseModel]) -> Callable[[BaseModel], dict[str, Any]]:
+        def _(request: model) -> dict[str, Any]:
+            return request.model_dump()
+
+        return _
 
     def for_no_data(self) -> type[BaseModel]:
-        class NoData(BaseModel):
-            pass
-
-        return self._schema_for(
-            "NoDataResponse",
-            FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=NoData),
-        )
+        return self._no_data_response
 
     def for_item(self) -> type[BaseModel]:
-        return self._schema_for(
-            "ItemResponse",
-            FluentDict[type]()
-            .with_a(status=str)
-            .and_a(code=int)
-            .and_a(data=self._models["Item"]),
-        )
+        return self._item_response
 
     def for_collection(self) -> type[BaseModel]:
-        return self._schema_for(
-            "CollectionResponse",
-            FluentDict[type]()
-            .with_a(status=str)
-            .and_a(code=int)
-            .and_a(data=self._models["Collection"]),
-        )
+        return self._collection_response
 
     def for_create_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        schema = self._models["Create"]
-
-        def _(request: schema) -> dict[str, Any]:
-            return request.model_dump()
-
-        return _
+        return self._body(self._create)
 
     def for_update_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        schema = self._models["Update"]
-
-        def _(request: schema):
-            return request.model_dump()
-
-        return _
+        return self._body(self._update)
 
     def for_replace_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        schema = self._models["Replace"]
-
-        def _(request: schema) -> dict[str, Any]:
-            return request.model_dump()
-
-        return _
+        return self._body(self._replace)
 
     def for_read_many(self, fields: dict[str, Any]) -> type[BaseModel]:
         return self.generator.optional_schema_for("ReadMany", fields)
