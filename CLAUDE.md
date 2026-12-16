@@ -106,6 +106,13 @@ already set.
   `tests/entities.py`, `tests/repository/tester.py`, and the `tests/appler/` sample app.
 - `tests/repository/conftest.py` creates `test.db` (SQLite file) and removes it afterwards.
 - MSSQL tests are mostly SQL-generation checks, no live server is needed.
+- `tests/test_server.py` starts a real `UvicornServer` serving the `tests/appler` sample app
+  (`python -m tests.appler.cli PORT PATH`, which calls `serve` there) in a subprocess in a temporary
+  folder, because the server writes `app.log` to the working directory and reconfigures logging.
+  It runs once per module (about 1 s). Coverage does not follow the subprocess, so the setters and
+  `run` of `UvicornServer` show as missed although the test exercises them. Nothing runs
+  `UvicornServer.from_env`, `Sentry.setup` or `LoggingConfig.setup` (they read `.env` and call
+  `sentry_sdk.init`).
 - Check that a new test can fail: copy the file under test to the scratchpad, break the line it
   covers (`sed -i`), run the test, restore the copy and `diff` it. A test that passes with the
   code removed proves nothing.
@@ -119,8 +126,8 @@ and rebase any unmerged local branch onto it. `poetry` is the global install, it
 
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 118 files, including tests). `codex test unit`:
-347 passed, none skipped, about 3.5 s, total coverage 97%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 119 files, including tests). `codex test unit`:
+351 passed, none skipped, about 4 s, total coverage 98%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo

@@ -683,14 +683,14 @@ tzdata = ["tzdata"]
 
 [[package]]
 name = "fastapi"
-version = "0.168.0"
+version = "0.168.1"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "fastapi-0.168.0-py3-none-any.whl", hash = "sha256:9f16e57ab409c564c4e344bc40630150a37777f68166e83cac170ec23617bc98"},
-    {file = "fastapi-0.168.0.tar.gz", hash = "sha256:7f7f382445916c61eea70106ba4929099f661c17caf63f4e1d05e8013ec4e78d"},
+    {file = "fastapi-0.168.1-py3-none-any.whl", hash = "sha256:8d1c9698383b146ec270dbe27d117371d899e0976f703e2b4c404eadc0308e3e"},
+    {file = "fastapi-0.168.1.tar.gz", hash = "sha256:d1fb01eb0cd91bb28f9363dd7b5f836e51d38df9d03361fe936d968354cb3d28"},
 ]
 
 [package.dependencies]
@@ -1503,42 +1503,42 @@ files = [
 
 [[package]]
 name = "pyproject-fmt"
-version = "2.31.4"
+version = "2.31.6"
 description = "Format pyproject.toml files"
 optional = false
 python-versions = ">=3.11"
 groups = ["dev"]
 files = [
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:68f110c82477ad3cc244215fe5f820214aa98f459c801f7e5f8c6fbabfe55b27"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:10d165f142e186e17fb84029d5b8ceaaa24233114931578148f3dfcdd979b3f2"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:a79d834e9f943635aabe0eab6ab7ee0f5f54113ad71c9be2812166e591075e82"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:168d4b47683eaf563146237a4cd43d9bdb53de30d9aa865ef9d7f00453445ddd"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-manylinux_2_31_riscv64.whl", hash = "sha256:2b9a66e766c17def05ab6a7f05e5076ab01230cd5ce0589c6ee98a69595caac8"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:c15b4788209225f1cd8e2eeb9c875190084c681e8cdd3e3f7b17bb505b51480c"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:db3b0e21d00b4f187021c3234fc27f97a07e7252dec89bc7960f40c93eaa0afb"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-win_amd64.whl", hash = "sha256:099c8a250a6b15d8fb7251b16dc152e38b686beaa1bfc03604f2676414f6d720"},
-    {file = "pyproject_fmt-2.31.4-cp311-abi3-win_arm64.whl", hash = "sha256:573c24fcff58ab1723dc22da48df253ac5d3a4426b2cc36d4c8d4801ff978fe3"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:a2c34626b8e1216d4a85ae211e6973eb574219689d48c0a7db4b142e44fd81c1"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:b5a28bbb8c3bd58e07fdc2cbaf03ffe6cbbeac77289629ecf66a140a9a4f3b03"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:ae05c593341f754657b1af403e3ee525a7142fc89301df9b84235617af24a3be"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:b03cab067c2ff506a011431f03f51afcd16581cd5010e1b4caed9ccc10afa5fe"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:ff102e2391451b2c0e261ed8d08ce90fde6c219020bc1793885207707b4e849d"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:376c7d0b995acaad1d817517a2d7324e773dc819f9e85fdfd9c4d5801ee31c01"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-win_amd64.whl", hash = "sha256:869f30c5cda71aa8dab57c3d45d9fdb3b74fa931dfa9e1d6ca637703e0b3cf07"},
-    {file = "pyproject_fmt-2.31.4-cp314-cp314t-win_arm64.whl", hash = "sha256:4db8198e61c8cfc99af94af204e136f073b993edafa35ab107709aecd8f2c1be"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-macosx_10_12_x86_64.whl", hash = "sha256:c2b98e1492b8d8356b007b9963f484ecc90fb991ab663afe38d6f181c27985ec"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:de98445231ec4efe7b1581cd0904322a196cdea3fa8701274ad5a99c24951f7b"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-manylinux_2_28_aarch64.whl", hash = "sha256:ee1832240aa910422fd407f2443f483ec556dab270c12e746bae4cd04971d299"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:a071438c6e582472375e024fd7c4d7d47dae9da0cfc10082ca3158653a7c4e2d"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:6bd3cb919e3cbc0bcb406ee1533c05f6c44817a2984a9e7bd410368a25b30964"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:9496bcaf9a48f70a694c9e0821d92333734b1fd47c952b1b4b62ae575ef8ec10"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-win_amd64.whl", hash = "sha256:06655433bbe28f03cdc7d501c5d3e46cfcecaa845c7e8839686f8110cc2c175a"},
-    {file = "pyproject_fmt-2.31.4-cp315-cp315t-win_arm64.whl", hash = "sha256:2bfd2abfc87d7a3bbff94ae6471f4f58dbf3736b5dc3997aa6623f4a93215ea8"},
-    {file = "pyproject_fmt-2.31.4-pp311-pypy311_pp73-macosx_10_12_x86_64.whl", hash = "sha256:bcadffa615c7ade263bcf94b796b997bee87a87c60eaf09c963dc06b52702d0a"},
-    {file = "pyproject_fmt-2.31.4-pp311-pypy311_pp73-macosx_11_0_arm64.whl", hash = "sha256:dbadc9a8196e64f5764d41d8d8917fbf5363b8f4fb03a43bec03a247007b2428"},
-    {file = "pyproject_fmt-2.31.4-pp311-pypy311_pp73-manylinux_2_28_x86_64.whl", hash = "sha256:cdf9307cea1bd252b4505081e2dbc0917301dcfbb98a3af709f59fa12836b63e"},
-    {file = "pyproject_fmt-2.31.4-pp311-pypy311_pp80-manylinux_2_28_x86_64.whl", hash = "sha256:d445c31fe74d3333f0fe289f9d4341b60088925eb3b2173ed3341be18367a98a"},
-    {file = "pyproject_fmt-2.31.4.tar.gz", hash = "sha256:72d04825035e5f555e05e47aee3757fdef20511161f2ef20fcfdde32a6a06724"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:bb632f3c2c2148e90341035be27be355ea2dd0c8ded014cd4ff91d82721faf94"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:038bd88619195d5f36d76a6d2e4e580c7f4aca331858eff0996b74ebc9276fd5"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:16bbfe136f004989e7b036d25aa436086904280f4b54e729f4d8f3189c067f87"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:18a0cd59a1b79bc7362fd458042594bb87ee9f7b331f6fd0ac5dd9e41b03537f"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-manylinux_2_31_riscv64.whl", hash = "sha256:1a5d75e5ddc5b32503b12db3a91da46bc3aea66be3fcd762b34c8402a68b0b06"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:c17c5ab8b1a620dc64578dacb643e0182535e90909bc1b9474f3b75dfa5c42c4"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:7b10cb2e4296356fe88ba32ba86e77ab7b9f0e917f2e5f3ba1d0dff7737bcea6"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-win_amd64.whl", hash = "sha256:10daca515e18d8b236c39fc0e90a0eb521d0849edd079e370f0cad4c643fcce9"},
+    {file = "pyproject_fmt-2.31.6-cp311-abi3-win_arm64.whl", hash = "sha256:a79f2383bf2992577e820aa70f86e56c1fcdac1685649d603e2b9ea3c19e710b"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:e26b1f3db2559d01a408389ccdbd7ffcfdc849dccfb8135ab5db9f85a9544812"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:193d2e2553bcbdc4b5be42347dcaa3147b589f969e365d1f03434db5016562f7"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:e14079e07c6558ce8d8c12f20a3fe35ee4780e1d98aec0a434f38aa20908cc35"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:d434dd234fabd60e957f36d5af3e3bba379a725e19a5c7a0542cf6b256e95fed"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:d73b28985b4e970a3b2653e2a658cb3e9df436128b5a96f6c1af89dce7970a17"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:69336d2b56e1a0ca9a0c1de0b461e03ea75096a237396e642157ff2702f64ff9"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-win_amd64.whl", hash = "sha256:997080930b9de87e2f5f2920a652707c8bbe281089d3b165f762e81023967f2e"},
+    {file = "pyproject_fmt-2.31.6-cp314-cp314t-win_arm64.whl", hash = "sha256:89a31540b272ebf5e01f8f8147a8bf4959e0dd62e877ee714491fd78beb9a40a"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-macosx_10_12_x86_64.whl", hash = "sha256:f1fc4730db312b00d582b0df787ecc026f3a87a71104c9195411f81081e8dbe2"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:6a09683ab9c350ec24e98e35fe3e8c8523915112881a0840f24421e931c392f1"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-manylinux_2_28_aarch64.whl", hash = "sha256:6fa622e341bf35b6274baa7efabd46a1b7ac4e686406fe0956f5eca85a4b5802"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:dd05d2ee80d5901402830d783d2ff45de6395171eacd4a75432e9ebd3931166d"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:4a0ae89e0956fb07eedb9f7d104409d3f217a2ce3cdec950246c4e12982ec9fb"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:7e1eb2201a565de3963b587907a320c7ff06e54399ddf95df6ead0f1d2425336"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-win_amd64.whl", hash = "sha256:6c7f8251ac704a1b9a2ff0ea27424dcde50f59c1a4801639a1d79ab1d29828f7"},
+    {file = "pyproject_fmt-2.31.6-cp315-cp315t-win_arm64.whl", hash = "sha256:1b42d8a6e60cb20db79c706c3a8aa5b96b2b4999b37027234bb0f46320a0b68d"},
+    {file = "pyproject_fmt-2.31.6-pp311-pypy311_pp73-macosx_10_12_x86_64.whl", hash = "sha256:e1691d57b119e34e2c8ecd2b63d5c4edd1268ea8d2683566b2f60e12dd282b41"},
+    {file = "pyproject_fmt-2.31.6-pp311-pypy311_pp73-macosx_11_0_arm64.whl", hash = "sha256:b085a67f522003ed767df5e91819be356442fef8fd9ef30706a56f775cd5c6a2"},
+    {file = "pyproject_fmt-2.31.6-pp311-pypy311_pp73-manylinux_2_28_x86_64.whl", hash = "sha256:e8ad8caa8f7d1a51a0f3a6c7972e745ba57dd7d422c1bdf4547396b5b6b8d4ed"},
+    {file = "pyproject_fmt-2.31.6-pp311-pypy311_pp80-manylinux_2_28_x86_64.whl", hash = "sha256:00238182c6be05d6e3bebde6f5d77ee9ff0549c7fa72ac52a13560c8b511100f"},
+    {file = "pyproject_fmt-2.31.6.tar.gz", hash = "sha256:7d597732de1ea04b02526373f32071b2c5b367250e38fb33deeeb69d26a2dbf9"},
 ]
 
 [[package]]
@@ -1623,14 +1623,14 @@ testing = ["process-tests", "pytest-xdist", "virtualenv"]
 
 [[package]]
 name = "pytest-env"
-version = "1.11.0"
+version = "1.11.1"
 description = "Set environment variables for pytest sessions."
 optional = false
 python-versions = ">=3.11"
 groups = ["dev"]
 files = [
-    {file = "pytest_env-1.11.0-py3-none-any.whl", hash = "sha256:02e7293099b82510d764c3f63351c50d4e2cd6dadafa987ad6dc5668596b2c14"},
-    {file = "pytest_env-1.11.0.tar.gz", hash = "sha256:b81ca08112684f94f2220638ed1c3799164c352acb6b4c6e22005390e164fc7f"},
+    {file = "pytest_env-1.11.1-py3-none-any.whl", hash = "sha256:398e505db53d938ece71b5662b6b8bc561d2b30aec767e0750c82c80c353144b"},
+    {file = "pytest_env-1.11.1.tar.gz", hash = "sha256:265186129e8dca177d4a0a61807431f8f838316058912dad84fa1bdc60e8bebb"},
 ]
 
 [package.dependencies]
@@ -2038,32 +2038,32 @@ files = [
 
 [[package]]
 name = "urllib3"
-version = "2.8.0"
+version = "2.8.1"
 description = "HTTP library with thread-safe connection pooling, file post, and more."
 optional = false
 python-versions = ">=3.10"
 groups = ["main", "dev"]
 files = [
-    {file = "urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"},
-    {file = "urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"},
+    {file = "urllib3-2.8.1-py3-none-any.whl", hash = "sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435"},
+    {file = "urllib3-2.8.1.tar.gz", hash = "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95"},
 ]
 
 [package.extras]
-brotli = ["brotli (>=1.2.0) ; platform_python_implementation == \"CPython\"", "brotlicffi (>=1.2.0.0) ; platform_python_implementation != \"CPython\""]
+brotli = ["brotli (>=1.2.0) ; platform_python_implementation == \"CPython\"", "brotlicffi (>=1.2.1.0) ; platform_python_implementation != \"CPython\""]
 h2 = ["h2 (>=4,<5)"]
 socks = ["pysocks (>=1.5.6,!=1.5.7,<2.0)"]
 zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 
 [[package]]
 name = "uvicorn"
-version = "0.56.0"
+version = "0.58.0"
 description = "The lightning-fast ASGI server."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "uvicorn-0.56.0-py3-none-any.whl", hash = "sha256:978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d"},
-    {file = "uvicorn-0.56.0.tar.gz", hash = "sha256:060a22a20146effda0dc29a84b500504a5645f357b796f2e53c075b39c3ca440"},
+    {file = "uvicorn-0.58.0-py3-none-any.whl", hash = "sha256:438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e"},
+    {file = "uvicorn-0.58.0.tar.gz", hash = "sha256:fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f"},
 ]
 
 [package.dependencies]
