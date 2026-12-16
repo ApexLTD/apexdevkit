@@ -24,7 +24,7 @@ class RestfulResource[T]:
         return self.formatter.dump(result)
 
     def read_one(self, item_id: str) -> Mapping[str, Any]:
-        result = self.service.read_one(with_id=item_id)
+        result = self.service.read_one(item_id)
 
         return self.formatter.dump(result)
 
@@ -34,7 +34,7 @@ class RestfulResource[T]:
         return [self.formatter.dump(item) for item in result]
 
     def update_one(self, item_id: str, **with_fields: Any) -> Mapping[str, Any]:
-        current = self.service.read_one(with_id=item_id)
+        current = self.service.read_one(item_id)
         updated = {**self.formatter.dump(current), **with_fields}
         result = self.service.update_one(self.formatter.load(updated))
 
@@ -46,7 +46,7 @@ class RestfulResource[T]:
         return self.formatter.dump(result)
 
     def delete_one(self, item_id: str) -> None:
-        self.service.delete_one(with_id=item_id)
+        self.service.delete_one(item_id)
 
     @dataclass(kw_only=True)
     class Builder[BT](ABC):
@@ -84,13 +84,24 @@ class RestfulResource[T]:
 
 
 class RestfulService[T]:
+    """What a REST resource needs from its storage; override what the routes use.
+
+    Every method takes its arguments positionally: `item` is a whole item and
+    `item_id` the id of one. Raise `DoesNotExistError` for an id that is not there,
+    `ExistsError` when creating one that is, and `ForbiddenError` when the caller may
+    not; the routes answer 404, 409 and 403.
+    """
+
     def create_one(self, item: T) -> T:
+        """Store a new item and return it."""
         raise NotImplementedError
 
-    def read_one(self, *, with_id: str) -> T:
+    def read_one(self, item_id: str) -> T:
+        """Return the item with `item_id`."""
         raise NotImplementedError
 
     def read_all(self) -> Iterable[T]:
+        """Return every item."""
         raise NotImplementedError
 
     def read_many(self, query: JsonDict) -> Iterable[T]:
@@ -105,9 +116,11 @@ class RestfulService[T]:
         return self.read_all()
 
     def update_one(self, item: T) -> T:
+        """Store the whole `item` over the one with the same id and return it."""
         raise NotImplementedError
 
-    def delete_one(self, with_id: str) -> T:
+    def delete_one(self, item_id: str) -> T:
+        """Delete the item with `item_id` and return it."""
         raise NotImplementedError
 
 
@@ -118,8 +131,8 @@ class RestfulRepository[T: Entity](RestfulService[T]):
     def create_one(self, item: T) -> T:
         return self.repository.create(item)
 
-    def read_one(self, *, with_id: str) -> T:
-        return self.repository.read(with_id)
+    def read_one(self, item_id: str) -> T:
+        return self.repository.read(item_id)
 
     def read_all(self) -> Iterable[T]:
         yield from self.repository
@@ -129,9 +142,9 @@ class RestfulRepository[T: Entity](RestfulService[T]):
 
         return item
 
-    def delete_one(self, with_id: str) -> T:
-        result = self.repository.read(with_id)
+    def delete_one(self, item_id: str) -> T:
+        result = self.repository.read(item_id)
 
-        self.repository.delete(with_id)
+        self.repository.delete(item_id)
 
         return result

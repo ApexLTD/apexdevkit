@@ -20,8 +20,8 @@ class FailingService(RestfulService[Any]):
 
         raise self.error
 
-    def read_one(self, *, with_id: str) -> Any:
-        _ = with_id
+    def read_one(self, item_id: str) -> Any:
+        _ = item_id
 
         raise self.error
 
@@ -38,7 +38,7 @@ class FailingService(RestfulService[Any]):
 
         raise self.error
 
-    def delete_one(self, with_id: str) -> Any:
-        _ = with_id
+    def delete_one(self, item_id: str) -> Any:
+        _ = item_id
 
         raise self.error
