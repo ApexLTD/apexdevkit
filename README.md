@@ -170,9 +170,10 @@ app = (
 
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
 `.with_create_one()`, `.with_read_one()`, `.with_read_all()`, `.with_update_one()`,
-`.with_replace_one()` and `.with_delete_one()`. `.with_read_many(query_fields)` is an
-alternative to `.with_read_all()`: it accepts optional query parameters and calls
-`RestfulService.read_many`, which you must override. Both use `GET /books`, so adding the second
+`.with_replace_one()` and `.with_delete_one()`. `.with_read_many()` is an
+alternative to `.with_read_all()`: it accepts the fields of `SchemaFields.queryable()` as optional
+query parameters (none unless you override it) and calls `RestfulService.read_many`, which you must
+override. Both use `GET /books`, so adding the second
 one raises `ValueError`. So does adding any route twice, such as `.with_read_one(...)` after
 `.default()`, because only the first route for a method and path is ever used.
 `.with_sub_resource(...)` nests a child router.

@@ -19,6 +19,10 @@ class SchemaFields(ABC):
     def editable(self) -> FluentDict[type]:
         return self.readable().drop("id")
 
+    def queryable(self) -> FluentDict[type]:
+        """The optional query parameters of `read_many`, none unless overridden."""
+        return FluentDict[type]()
+
     @abstractmethod
     def readable(self) -> FluentDict[type]:  # pragma: no cover
         pass
@@ -94,9 +98,9 @@ class RestfulSchema:
             FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=data),
         )
 
-    def for_read_many(self, fields: dict[str, Any]) -> type[BaseModel]:
-        """The query model of one read many route, built anew for the given fields."""
-        return self.generator.optional_schema_for("ReadMany", fields)
+    @cached_property
+    def query(self) -> type[BaseModel]:
+        return self.generator.optional_schema_for("ReadMany", self.fields.queryable())
 
 
 @dataclass(frozen=True)

@@ -9,7 +9,6 @@ from fastapi import APIRouter
 from fastapi.params import Depends
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
-from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulService
 from apexdevkit.fastapi.crud import CrudRoute, CrudRoutes, RoutingName
@@ -108,7 +107,7 @@ def test_should_describe_read_many(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
 ) -> None:
-    route = crud.read_many(JsonDict().with_a(color=str), service)
+    route = crud.read_many(service)
 
     assert (route.path, route.methods, route.status_code, route.summary) == (
         "",
@@ -122,7 +121,7 @@ def test_should_name_read_many_query_after_the_schema(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
 ) -> None:
-    route = crud.read_many(JsonDict().with_a(color=str), service)
+    route = crud.read_many(service)
 
     model = get_args(inspect.signature(route.endpoint).parameters["params"].annotation)[
         0

@@ -6,7 +6,6 @@ from typing import Any, Protocol, Self
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
-from pypebbles import FluentDict
 
 from apexdevkit.fastapi.crud import CrudRoute, CrudRoutes, RoutingName
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
@@ -152,13 +151,13 @@ class _Router[T](ABC):
 
     def with_read_many(
         self,
-        query: FluentDict[Any],
         dependency: Dependency[T] | None = None,
         *,
         is_documented: bool = True,
     ) -> Self:
-        """Add `GET` with the optional `query` fields as query parameters.
+        """Add `GET` with the `queryable` fields as optional query parameters.
 
+        The fields come from `SchemaFields.queryable`, none unless it is overridden.
         The service receives them in `RestfulService.read_many`, which must be
         overridden; parameters that were not sent arrive as `None`. Raises
         `ValueError` if `GET ""` is already taken, for example by `with_read_all` or
@@ -166,9 +165,7 @@ class _Router[T](ABC):
         """
         service = self._resolve(dependency)
 
-        return self._add(
-            self._crud.read_many(query, service, is_documented=is_documented)
-        )
+        return self._add(self._crud.read_many(service, is_documented=is_documented))
 
     def with_read_all(
         self,

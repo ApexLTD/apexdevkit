@@ -7,7 +7,6 @@ import pytest
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
-from pypebbles import JsonDict
 
 from apexdevkit.fastapi import (
     ChildRouter,
@@ -48,11 +47,11 @@ def test_should_not_add_read_many_after_read_all(router: RestfulRouter[Apple]) -
     router.with_read_all()
 
     with pytest.raises(ValueError, match="GET '' is already added by 'Read All'"):
-        router.with_read_many(JsonDict().with_a(color=str))
+        router.with_read_many()
 
 
 def test_should_not_add_read_all_after_read_many(router: RestfulRouter[Apple]) -> None:
-    router.with_read_many(JsonDict().with_a(color=str))
+    router.with_read_many()
 
     with pytest.raises(ValueError, match="GET '' is already added by 'Read Many'"):
         router.with_read_all()
@@ -62,7 +61,7 @@ def test_should_not_add_read_many_after_default(router: RestfulRouter[Apple]) ->
     router.default()
 
     with pytest.raises(ValueError, match="already added by 'Read All'"):
-        router.with_read_many(JsonDict().with_a(color=str))
+        router.with_read_many()
 
 
 def test_should_not_override_default_route_dependency(
@@ -221,6 +220,26 @@ def test_should_document_a_router_without_fields(
     )
 
 
+def test_should_query_by_the_queryable_fields(router: RestfulRouter[Apple]) -> None:
+    built = router.with_read_many().build()
+
+    assert _query_model(built).model_fields.keys() == {"color"}
+
+
+def test_should_not_query_by_anything_without_queryable_fields(
+    dependency: Dependency[Apple],
+) -> None:
+    built = (
+        RestfulRouter[Apple]
+        .named("apple")
+        .with_default_dependency(dependency)
+        .with_read_many()
+        .build()
+    )
+
+    assert _query_model(built).model_fields == {}
+
+
 def test_should_prefix_read_many_query_with_the_parent(
     dependency: Dependency[Apple],
 ) -> None:
@@ -230,7 +249,7 @@ def test_should_prefix_read_many_query_with_the_parent(
         .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_many(JsonDict().with_a(amount=int))
+        .with_read_many()
         .build()
     )
 
@@ -246,7 +265,7 @@ def test_should_prefix_models_of_fields_set_before_the_parent(
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
         .child_of("apple")
-        .with_read_many(JsonDict().with_a(amount=int))
+        .with_read_many()
         .build()
     )
 
@@ -436,9 +455,14 @@ def _item_fields(route: object) -> list[str]:
     return list(_item_model(route).model_fields)
 
 
-def _query_model_name(router: APIRouter) -> str:
+def _query_model(router: APIRouter) -> type[BaseModel]:
     [route] = router.routes
     assert isinstance(route, APIRoute)
     parameter = inspect.signature(route.endpoint).parameters["params"]
+    model: type[BaseModel] = get_args(parameter.annotation)[0]
 
-    return str(get_args(parameter.annotation)[0].__name__)
+    return model
+
+
+def _query_model_name(router: APIRouter) -> str:
+    return _query_model(router).__name__
