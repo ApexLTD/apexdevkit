@@ -45,7 +45,8 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 | File | Role |
 |---|---|
 | `builder.py` | `FastApiBuilder`: fluent app setup (`with_title/with_route(s)/with_mounted/with_swagger`, CORS applicator, `ApiError` handler) |
-| `router.py` | `RestfulRouter` (largest file, about 320 lines): generates CRUD routes for a resource. `RestfulRouter` takes a plain `APIRouter` and adds every route through the wrappers in `routes.py` |
+| `router.py` | `RestfulRouter` (about 280 lines): the fluent builder and the only public entry point. It keeps the state (name, schema, dependency, `APIRouter`), resolves the dependency, and adds each route described by `crud.py` through the wrappers in `routes.py` |
+| `crud.py` | `CrudRoutes` describes the seven CRUD routes of a resource (path, methods, status, responses, summary) as `CrudRoute` values and adds nothing to a router, so it is tested without one. Also `id_alias`, `item_path`, `endpoints` |
 | `routes.py` | One concern per class, each wraps another: `PlainRoutes` (adds to the `APIRouter`), `UniqueRoutes` (rejects a second route for a method and path), `HiddenUnderscoreRoutes` (also serves `-` paths with `_`). Callers never see them |
 | `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`) |
 | `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
