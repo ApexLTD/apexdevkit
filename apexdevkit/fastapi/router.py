@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Protocol, Self
@@ -29,8 +30,11 @@ class Dependency[T](Protocol):  # pragma: no cover
 
 
 @dataclass
-class RestfulRouter[T]:
+class _Router[T](ABC):
     """Fluent builder of the REST routes of one resource.
+
+    This is what `RestfulRouter` and `ChildRouter` share. They differ only in how
+    the OpenAPI model names are built.
 
     Call `with_fields` first, and set a default dependency with
     `with_default_dependency` (or pass a dependency to each route). Then add routes with
@@ -57,31 +61,10 @@ class RestfulRouter[T]:
 
     name: RestfulName
 
-    parent: RestfulName | None = None
     router: APIRouter = field(default_factory=APIRouter)
 
     _schema: RestfulSchema = field(init=False)
     _dependency: Dependency[T] | None = field(init=False, default=None)
-
-    @classmethod
-    def named(cls, singular: str, *, plural: str | None = None) -> "RestfulRouter[T]":
-        """Create a router for `singular`. `plural` defaults to the pluralized name."""
-        if plural:
-            return cls(RestfulName(singular, plural))
-
-        return cls(RestfulName(singular))
-
-    def child_of(self, singular: str, *, plural: str | None = None) -> Self:
-        """Mark this router as nested under the `singular` resource.
-
-        The parent name is used to prefix the generated OpenAPI model names.
-        """
-        self.parent = RestfulName(singular)
-
-        if plural:
-            self.parent = RestfulName(singular, plural)
-
-        return self
 
     @property
     def endpoints(self) -> RestfulEndpoints:
@@ -118,13 +101,9 @@ class RestfulRouter[T]:
         return self
 
     @property
-    def _schema_generator(self) -> Schema:
-        if self.parent:
-            return Schema(
-                self.parent.singular.capitalize() + self.name.singular.capitalize()
-            )
-
-        return Schema(self.name.singular.capitalize())
+    @abstractmethod
+    def _schema_generator(self) -> Schema:  # pragma: no cover
+        """Names the OpenAPI models of this resource."""
 
     def with_tag(self, value: list[str | Enum]) -> Self:
         """Set the OpenAPI tags of every route in this router."""
@@ -270,3 +249,52 @@ class RestfulRouter[T]:
         assert resolved, "One of default or endpoint dependency must be specified"
 
         return resolved.as_dependable()
+
+
+class RestfulRouter[T](_Router[T]):
+    """The router of a top-level resource. Start with `RestfulRouter.named(...)`."""
+
+    @classmethod
+    def named(cls, singular: str, *, plural: str | None = None) -> "RestfulRouter[T]":
+        """Create a router for `singular`. `plural` defaults to the pluralized name."""
+        if plural:
+            return cls(RestfulName(singular, plural))
+
+        return cls(RestfulName(singular))
+
+    def child_of(self, singular: str, *, plural: str | None = None) -> "ChildRouter[T]":
+        """Return the router of a resource nested under the `singular` resource.
+
+        It keeps the router and the default dependency, and it prefixes the OpenAPI
+        model names of schema fields set after this call with the parent name.
+        """
+        child = ChildRouter[T](
+            name=self.name,
+            parent=RestfulName(singular, plural or ""),
+            router=self.router,
+        )
+
+        # The child carries on from this router, so it takes over the state as it is.
+        # Rebuilding the schema through `with_fields` would rename the models.
+        child._dependency = self._dependency  # noqa: SLF001
+        if hasattr(self, "_schema"):
+            child._schema = self._schema  # noqa: SLF001
+
+        return child
+
+    @property
+    def _schema_generator(self) -> Schema:
+        return Schema(self.name.singular.capitalize())
+
+
+@dataclass
+class ChildRouter[T](_Router[T]):
+    """The router of a resource nested under `parent`, from `RestfulRouter.child_of`."""
+
+    parent: RestfulName = field(kw_only=True)
+
+    @property
+    def _schema_generator(self) -> Schema:
+        return Schema(
+            self.parent.singular.capitalize() + self.name.singular.capitalize()
+        )
