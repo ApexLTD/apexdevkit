@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import pytest
+from fastapi import APIRouter
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulRouter, RestfulService
 from apexdevkit.fastapi.dependable import DependableBuilder
-from apexdevkit.fastapi.router import Dependency, RouterWithHiddenUnderscoreRoutes
+from apexdevkit.fastapi.name import RestfulName
+from apexdevkit.fastapi.router import Dependency
 from tests.appler.infra.rest import AppleFields, PriceFields
 from tests.entities import Apple
 
@@ -118,19 +120,33 @@ def test_should_add_sub_resource_with_dash_in_name(
     router.default().with_sub_resource(**{"price-list": prices.build()})
 
 
-def test_should_add_sub_resource_with_dash_in_route(
-    router: RestfulRouter[Apple],
+def test_should_build_the_plain_router_it_was_given(
+    dependency: Dependency[Apple],
 ) -> None:
-    child = RouterWithHiddenUnderscoreRoutes()
-    child.add_api_route("/some-thing", lambda: None, methods=["GET"])
+    plain = APIRouter()
 
-    router.default().with_sub_resource(child=child)
+    built = (
+        RestfulRouter[Apple](RestfulName("apple"), router=plain)
+        .with_fields(AppleFields())
+        .with_default_dependency(dependency)
+        .default()
+        .build()
+    )
+
+    assert built is plain
+    assert type(built) is APIRouter
 
 
-def test_should_ignore_the_same_endpoint_added_again() -> None:
-    # older FastAPI versions re-add the routes of an included router one by one
-    endpoint = lambda: None  # noqa: E731
-    routes = RouterWithHiddenUnderscoreRoutes()
+def test_should_not_add_a_route_the_given_router_already_has(
+    dependency: Dependency[Apple],
+) -> None:
+    plain = APIRouter()
+    plain.add_api_route("", lambda: None, methods=["GET"], summary="Custom")
+    router = (
+        RestfulRouter[Apple](RestfulName("apple"), router=plain)
+        .with_fields(AppleFields())
+        .with_default_dependency(dependency)
+    )
 
-    routes.add_api_route("/some", endpoint, methods=["GET"])
-    routes.add_api_route("/some", endpoint, methods=["GET"])
+    with pytest.raises(ValueError, match="GET '' is already added by 'Custom'"):
+        router.with_read_all()
