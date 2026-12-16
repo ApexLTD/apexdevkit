@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
+from types import GenericAlias
 from typing import Any
 
 from pydantic import BaseModel, create_model
@@ -69,7 +70,8 @@ class RestfulSchema:
         return self.generator.schema_for(
             "Collection",
             {
-                self.name.plural: list[self._readable],
+                # list[model], which cannot be written as a type for a variable
+                self.name.plural: GenericAlias(list, (self._readable,)),
                 "count": int,
             },
         )
@@ -104,13 +106,6 @@ class RestfulSchema:
             FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=data),
         )
 
-    @staticmethod
-    def _body(model: type[BaseModel]) -> Callable[[BaseModel], dict[str, Any]]:
-        def _(request: model) -> dict[str, Any]:
-            return request.model_dump()
-
-        return _
-
     def for_no_data(self) -> type[BaseModel]:
         return self._no_data_response
 
@@ -120,14 +115,14 @@ class RestfulSchema:
     def for_collection(self) -> type[BaseModel]:
         return self._collection_response
 
-    def for_create_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        return self._body(self._create)
+    def for_create_body(self) -> type[BaseModel]:
+        return self._create
 
-    def for_update_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        return self._body(self._update)
+    def for_update_body(self) -> type[BaseModel]:
+        return self._update
 
-    def for_replace_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        return self._body(self._replace)
+    def for_replace_body(self) -> type[BaseModel]:
+        return self._replace
 
     def for_read_many(self, fields: dict[str, Any]) -> type[BaseModel]:
         return self.generator.optional_schema_for("ReadMany", fields)
@@ -143,16 +138,15 @@ class Schema:
     def optional_schema_for(
         self, action: str, fields: dict[str, Any]
     ) -> type[BaseModel]:
-        return create_model(
-            self.resource + action,
-            **{
-                field_name: (field_type | None, None)
-                for field_name, field_type in fields.items()
-            },
-        )
+        definitions: dict[str, Any] = {
+            field_name: (field_type | None, None)
+            for field_name, field_type in fields.items()
+        }
+
+        return create_model(self.resource + action, **definitions)
 
     def _nested_schema_for(self, name: str, fields: dict[str, Any]) -> type[BaseModel]:
-        model_fields = {}
+        model_fields: dict[str, Any] = {}
 
         for field_name, field_type in fields.items():
             if isinstance(field_type, dict):

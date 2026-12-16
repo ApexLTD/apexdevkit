@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import inspect
-
 import pytest
-from pydantic import BaseModel
 
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.schema import NoData, RestfulSchema, Schema
@@ -86,30 +83,16 @@ def test_should_build_each_model_once(schema: RestfulSchema) -> None:
 
 
 @pytest.mark.parametrize(
-    ("dependency", "position"),
+    ("body", "position"),
     [
-        ("for_create_one", 3),
-        ("for_update_one", 4),
-        ("for_replace_one", 5),
+        ("for_create_body", 3),
+        ("for_update_body", 4),
+        ("for_replace_body", 5),
     ],
 )
-def test_should_parse_the_body_into_its_own_model(
+def test_should_give_the_model_of_the_body(
     schema: RestfulSchema,
-    dependency: str,
+    body: str,
     position: int,
 ) -> None:
-    parse = getattr(schema, dependency)()
-
-    assert (
-        inspect.signature(parse).parameters["request"].annotation
-        is (list(schema)[position])
-    )
-
-
-def test_should_dump_the_parsed_body_to_a_dict(schema: RestfulSchema) -> None:
-    create: type[BaseModel] = list(schema)[3]
-
-    assert schema.for_create_one()(create.model_construct(code="A1", family=7)) == {
-        "code": "A1",
-        "family": 7,
-    }
+    assert getattr(schema, body)() is list(schema)[position]

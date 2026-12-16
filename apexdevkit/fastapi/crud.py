@@ -10,6 +10,7 @@ from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.response import RestfulResponse
 
 if TYPE_CHECKING:
+    from pydantic import BaseModel
     from pypebbles import FluentDict
 
     from apexdevkit.fastapi.name import RestfulName
@@ -95,7 +96,7 @@ class CrudRoutes[T]:
                 Service=service,
                 Item=Annotated[
                     RawItem,
-                    Depends(self.schema.for_create_one()),
+                    Depends(self._body(self.schema.for_create_body())),
                 ],
             ),
             methods=["POST"],
@@ -180,7 +181,7 @@ class CrudRoutes[T]:
                 ItemId=self._routing.item_id,
                 Updates=Annotated[
                     RawItem,
-                    Depends(self.schema.for_update_one()),
+                    Depends(self._body(self.schema.for_update_body())),
                 ],
             ),
             methods=["PATCH"],
@@ -203,7 +204,7 @@ class CrudRoutes[T]:
                 Service=service,
                 Item=Annotated[
                     RawItem,
-                    Depends(self.schema.for_replace_one()),
+                    Depends(self._body(self.schema.for_replace_body())),
                 ],
             ),
             methods=["PUT"],
@@ -233,6 +234,19 @@ class CrudRoutes[T]:
             summary="Delete One",
             is_documented=is_documented,
         )
+
+    @staticmethod
+    def _body(model: type[BaseModel]) -> Callable[[BaseModel], dict[str, Any]]:
+        """A dependency that parses the request body into `model` and returns a dict."""
+
+        def parse(request: BaseModel) -> dict[str, Any]:
+            return request.model_dump()
+
+        # FastAPI reads the type of the body from the annotation, and `model` is only
+        # known at runtime, so it cannot be written in the signature.
+        parse.__annotations__["request"] = model
+
+        return parse
 
     @property
     def _routing(self) -> RoutingName:
