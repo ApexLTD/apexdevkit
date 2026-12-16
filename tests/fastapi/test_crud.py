@@ -124,4 +124,5 @@ def test_should_name_item_id_after_resource() -> None:
 
     assert routing.id_alias == "apple_pie_id"
     assert routing.item_path == "/{apple_pie_id}"
+    assert routing.item_id.__metadata__[0].alias == "apple_pie_id"
     assert isinstance(routing.endpoints, RestfulEndpoints)

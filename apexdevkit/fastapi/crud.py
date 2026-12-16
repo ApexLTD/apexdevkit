@@ -38,6 +38,11 @@ class RoutingName:
         return "/{" + self.id_alias + "}"
 
     @property
+    def item_id(self) -> Any:
+        """The path parameter that carries the id of an item, as a handler type."""
+        return Annotated[str, Path(alias=self.id_alias)]
+
+    @property
     def endpoints(self) -> RestfulEndpoints:
         """The route handler factory for the resource."""
         return RestfulEndpoints(RestfulResponse(self.name))
@@ -113,7 +118,7 @@ class CrudRoutes[T]:
             path=self._routing.item_path,
             endpoint=self._routing.endpoints.read_one_endpoint(
                 Service=service,
-                ItemId=self._item_id,
+                ItemId=self._routing.item_id,
             ),
             methods=["GET"],
             status_code=200,
@@ -177,7 +182,7 @@ class CrudRoutes[T]:
             path=self._routing.item_path,
             endpoint=self._routing.endpoints.update_one_endpoint(
                 Service=service,
-                ItemId=self._item_id,
+                ItemId=self._routing.item_id,
                 Updates=Annotated[
                     RawItem,
                     Depends(self.schema.for_update_one()),
@@ -224,7 +229,7 @@ class CrudRoutes[T]:
             path=self._routing.item_path,
             endpoint=self._routing.endpoints.delete_one_endpoint(
                 Service=service,
-                ItemId=self._item_id,
+                ItemId=self._routing.item_id,
             ),
             methods=["DELETE"],
             status_code=200,
@@ -237,7 +242,3 @@ class CrudRoutes[T]:
     @property
     def _routing(self) -> RoutingName:
         return RoutingName(self.name)
-
-    @property
-    def _item_id(self) -> Any:
-        return Annotated[str, Path(alias=self._routing.id_alias)]
