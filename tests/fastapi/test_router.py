@@ -9,7 +9,6 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from apexdevkit.fastapi import (
-    ChildRoutes,
     FastApiBuilder,
     RestfulResource,
     RestfulRouter,
@@ -20,7 +19,6 @@ from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
 from apexdevkit.fastapi.router import Dependency
-from apexdevkit.fastapi.schema import EmptyFields
 from tests.appler.infra.rest import AppleFields, PriceFields
 from tests.entities import Apple
 
@@ -320,24 +318,18 @@ def test_should_not_give_a_top_level_router_a_parent() -> None:
         RestfulRouter[Apple](RestfulName("apple"), parent=RestfulName("fruit"))  # type: ignore[call-arg]
 
 
-def test_should_create_a_child_router_with_its_parent() -> None:
-    child = RestfulRouter[Apple].named("price").child_of("apple", plural="apples")
+def test_should_create_a_child_router_named_after_its_parent() -> None:
+    child = RestfulRouter[Apple].named("price").child_of("apple")
 
-    assert isinstance(child, ChildRoutes)
-    assert (child.name.singular, child.parent.singular, child.parent.plural) == (
-        "price",
-        "apple",
-        "apples",
-    )
+    assert isinstance(child, RestfulRoutes)
+    assert child.schema.name.singular == "price"
+    assert child.schema.generator.resource == "ApplePrice"
 
 
-def test_should_not_create_a_child_router_without_a_parent() -> None:
-    with pytest.raises(TypeError):
-        ChildRoutes[Apple](  # type: ignore[call-arg]
-            name=RestfulName("price"),
-            router=APIRouter(),
-            fields=EmptyFields(),
-        )
+def test_should_not_prefix_the_models_of_a_top_level_router() -> None:
+    routes = RestfulRouter[Apple].named("price").routes()
+
+    assert routes.schema.generator.resource == "Price"
 
 
 def test_should_not_nest_a_child_router_under_itself() -> None:
@@ -346,11 +338,10 @@ def test_should_not_nest_a_child_router_under_itself() -> None:
     assert not hasattr(child, "child_of")
 
 
-def test_should_create_a_top_level_router_from_the_configuration() -> None:
+def test_should_create_the_routes_from_the_configuration() -> None:
     routes = RestfulRouter[Apple].named("apple").routes()
 
     assert isinstance(routes, RestfulRoutes)
-    assert not hasattr(routes, "parent")
 
 
 def test_should_not_add_routes_while_configuring() -> None:
