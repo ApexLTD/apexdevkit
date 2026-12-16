@@ -7,13 +7,12 @@ import pytest
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
-from pypebbles import JsonDict
 
 from apexdevkit.fastapi import (
-    ChildRouter,
     FastApiBuilder,
     RestfulResource,
     RestfulRouter,
+    RestfulRoutes,
     RestfulService,
 )
 from apexdevkit.fastapi.dependable import DependableBuilder
@@ -35,38 +34,25 @@ def dependency() -> Dependency[Apple]:
 
 
 @pytest.fixture
-def router(dependency: Dependency[Apple]) -> RestfulRouter[Apple]:
+def router(dependency: Dependency[Apple]) -> RestfulRoutes[Apple]:
     return (
         RestfulRouter[Apple]
         .named("apple")
         .with_fields(AppleFields())
         .with_default_dependency(dependency)
+        .routes()
     )
 
 
-def test_should_not_add_read_many_after_read_all(router: RestfulRouter[Apple]) -> None:
-    router.with_read_all()
-
-    with pytest.raises(ValueError, match="GET '' is already added by 'Read All'"):
-        router.with_read_many(JsonDict().with_a(color=str))
-
-
-def test_should_not_add_read_all_after_read_many(router: RestfulRouter[Apple]) -> None:
-    router.with_read_many(JsonDict().with_a(color=str))
-
-    with pytest.raises(ValueError, match="GET '' is already added by 'Read Many'"):
-        router.with_read_all()
-
-
-def test_should_not_add_read_many_after_default(router: RestfulRouter[Apple]) -> None:
+def test_should_not_add_read_many_after_default(router: RestfulRoutes[Apple]) -> None:
     router.default()
 
-    with pytest.raises(ValueError, match="already added by 'Read All'"):
-        router.with_read_many(JsonDict().with_a(color=str))
+    with pytest.raises(ValueError, match="already added by 'Read Many'"):
+        router.with_read_many()
 
 
 def test_should_not_override_default_route_dependency(
-    router: RestfulRouter[Apple],
+    router: RestfulRoutes[Apple],
     dependency: Dependency[Apple],
 ) -> None:
     router.default()
@@ -80,14 +66,14 @@ def test_should_not_override_default_route_dependency(
     [
         "with_create_one",
         "with_read_one",
-        "with_read_all",
+        "with_read_many",
         "with_update_one",
         "with_replace_one",
         "with_delete_one",
     ],
 )
 def test_should_not_add_the_same_route_twice(
-    router: RestfulRouter[Apple],
+    router: RestfulRoutes[Apple],
     route: str,
 ) -> None:
     getattr(router, route)()
@@ -96,36 +82,36 @@ def test_should_not_add_the_same_route_twice(
         getattr(router, route)()
 
 
-def test_should_add_replace_one_after_default(router: RestfulRouter[Apple]) -> None:
+def test_should_add_replace_one_after_default(router: RestfulRoutes[Apple]) -> None:
     router.default().with_replace_one()
 
 
-def test_should_add_read_all_to_sub_resource(
-    router: RestfulRouter[Apple],
+def test_should_add_read_many_to_sub_resource(
+    router: RestfulRoutes[Apple],
     dependency: Dependency[Apple],
 ) -> None:
     prices = (
         RestfulRouter[Apple]
         .named("price")
-        .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_all()
+        .child_of("apple")
+        .with_read_many()
     )
 
-    router.with_read_all().with_sub_resource(prices=prices.build())
+    router.with_read_many().with_sub_resource(prices=prices.build())
 
 
 def test_should_add_sub_resource_with_dash_in_name(
-    router: RestfulRouter[Apple],
+    router: RestfulRoutes[Apple],
     dependency: Dependency[Apple],
 ) -> None:
     prices = (
         RestfulRouter[Apple]
         .named("price")
-        .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
+        .child_of("apple")
         .default()
     )
 
@@ -141,6 +127,7 @@ def test_should_build_the_plain_router_it_was_given(
         RestfulRouter[Apple](RestfulName("apple"), router=plain)
         .with_fields(AppleFields())
         .with_default_dependency(dependency)
+        .routes()
         .default()
         .build()
     )
@@ -154,27 +141,36 @@ def test_should_not_add_a_route_the_given_router_already_has(
 ) -> None:
     plain = APIRouter()
     plain.add_api_route("", lambda: None, methods=["GET"], summary="Custom")
-    router = (
+    routes = (
         RestfulRouter[Apple](RestfulName("apple"), router=plain)
         .with_fields(AppleFields())
         .with_default_dependency(dependency)
+        .routes()
     )
 
     with pytest.raises(ValueError, match="GET '' is already added by 'Custom'"):
-        router.with_read_all()
+        routes.with_read_many()
 
 
-def test_should_name_item_id_after_resource(router: RestfulRouter[Apple]) -> None:
+def test_should_name_item_id_after_resource(router: RestfulRoutes[Apple]) -> None:
     assert router.id_alias == "apple_id"
     assert router.item_path == "/{apple_id}"
     assert isinstance(router.endpoints, RestfulEndpoints)
 
 
 def test_should_require_a_dependency() -> None:
-    router = RestfulRouter[Apple].named("apple")
+    routes = RestfulRouter[Apple].named("apple").routes()
 
-    with pytest.raises(AssertionError, match="dependency must be specified"):
-        router.with_read_all()
+    with pytest.raises(ValueError, match="'apple' has no dependency: pass one"):
+        routes.with_read_many()
+
+
+def test_should_use_the_dependency_of_the_route_without_a_default(
+    dependency: Dependency[Apple],
+) -> None:
+    built = RestfulRouter[Apple].named("apple").routes().with_read_one(dependency)
+
+    assert len(built.build().routes) == 1
 
 
 def test_should_add_routes_without_fields(dependency: Dependency[Apple]) -> None:
@@ -182,6 +178,7 @@ def test_should_add_routes_without_fields(dependency: Dependency[Apple]) -> None
         RestfulRouter[Apple]
         .named("apple")
         .with_default_dependency(dependency)
+        .routes()
         .with_read_one()
         .build()
     )
@@ -211,6 +208,7 @@ def test_should_document_a_router_without_fields(
         RestfulRouter[Apple]
         .named("apple")
         .with_default_dependency(dependency)
+        .routes()
         .default()
         .build()
     )
@@ -221,32 +219,37 @@ def test_should_document_a_router_without_fields(
     )
 
 
+def test_should_query_by_the_queryable_fields(router: RestfulRoutes[Apple]) -> None:
+    built = router.with_read_many().build()
+
+    assert _query_model(built).model_fields.keys() == {"color"}
+
+
+def test_should_not_query_by_anything_without_queryable_fields(
+    dependency: Dependency[Apple],
+) -> None:
+    built = (
+        RestfulRouter[Apple]
+        .named("apple")
+        .with_default_dependency(dependency)
+        .routes()
+        .with_read_many()
+        .build()
+    )
+
+    assert _query_model(built).model_fields == {}
+
+
 def test_should_prefix_read_many_query_with_the_parent(
     dependency: Dependency[Apple],
 ) -> None:
     prices = (
         RestfulRouter[Apple]
         .named("price")
-        .child_of("apple")
-        .with_fields(PriceFields())
-        .with_default_dependency(dependency)
-        .with_read_many(JsonDict().with_a(amount=int))
-        .build()
-    )
-
-    assert _query_model_name(prices) == "ApplePriceReadMany"
-
-
-def test_should_prefix_models_of_fields_set_before_the_parent(
-    dependency: Dependency[Apple],
-) -> None:
-    prices = (
-        RestfulRouter[Apple]
-        .named("price")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
         .child_of("apple")
-        .with_read_many(JsonDict().with_a(amount=int))
+        .with_read_many()
         .build()
     )
 
@@ -291,7 +294,7 @@ def test_should_keep_the_dependency_set_before_the_parent(
 ) -> None:
     RestfulRouter[Apple].named("price").with_default_dependency(dependency).child_of(
         "apple"
-    ).with_fields(PriceFields()).with_read_all()
+    ).with_read_many()
 
 
 def test_should_build_the_given_router_for_a_child(
@@ -301,9 +304,9 @@ def test_should_build_the_given_router_for_a_child(
 
     built = (
         RestfulRouter[Apple](RestfulName("price"), router=plain)
-        .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
+        .child_of("apple")
         .default()
         .build()
     )
@@ -323,20 +326,18 @@ def test_should_not_give_a_top_level_router_a_parent() -> None:
         RestfulRouter[Apple](RestfulName("apple"), parent=RestfulName("fruit"))  # type: ignore[call-arg]
 
 
-def test_should_create_a_child_router_with_its_parent() -> None:
-    child = RestfulRouter[Apple].named("price").child_of("apple", plural="apples")
+def test_should_create_a_child_router_named_after_its_parent() -> None:
+    child = RestfulRouter[Apple].named("price").child_of("apple")
 
-    assert isinstance(child, ChildRouter)
-    assert (child.name.singular, child.parent.singular, child.parent.plural) == (
-        "price",
-        "apple",
-        "apples",
-    )
+    assert isinstance(child, RestfulRoutes)
+    assert child.schema.name.singular == "price"
+    assert child.schema.generator.resource == "ApplePrice"
 
 
-def test_should_not_create_a_child_router_without_a_parent() -> None:
-    with pytest.raises(TypeError):
-        ChildRouter[Apple](RestfulName("price"))  # type: ignore[call-arg]
+def test_should_not_prefix_the_models_of_a_top_level_router() -> None:
+    routes = RestfulRouter[Apple].named("price").routes()
+
+    assert routes.schema.generator.resource == "Price"
 
 
 def test_should_not_nest_a_child_router_under_itself() -> None:
@@ -345,46 +346,93 @@ def test_should_not_nest_a_child_router_under_itself() -> None:
     assert not hasattr(child, "child_of")
 
 
+def test_should_create_the_routes_from_the_configuration() -> None:
+    routes = RestfulRouter[Apple].named("apple").routes()
+
+    assert isinstance(routes, RestfulRoutes)
+
+
+def test_should_not_add_routes_while_configuring() -> None:
+    config = RestfulRouter[Apple].named("apple")
+
+    assert not any(hasattr(config, name) for name in ("with_read_one", "default"))
+    assert not any(hasattr(config, name) for name in ("with_sub_resource", "build"))
+
+
+def test_should_not_configure_while_adding_routes(router: RestfulRoutes[Apple]) -> None:
+    assert not any(
+        hasattr(router, name)
+        for name in ("with_fields", "with_default_dependency", "with_tag")
+    )
+
+
 def test_should_mount_a_sub_resource_on_a_child_router(
     dependency: Dependency[Apple],
 ) -> None:
     child = (
         RestfulRouter[Apple]
         .named("price")
-        .child_of("apple")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_all()
+        .child_of("apple")
+        .with_read_many()
     )
 
     grandchild = (
         RestfulRouter[Apple]
         .named("history")
-        .child_of("price")
         .with_fields(PriceFields())
         .with_default_dependency(dependency)
-        .with_read_all()
+        .child_of("price")
+        .with_read_many()
     )
 
     child.with_sub_resource(histories=grandchild.build())
 
 
-def test_should_use_the_latest_fields_for_the_next_route(
+def test_should_fix_the_fields_when_the_routes_are_created(
     dependency: Dependency[Apple],
 ) -> None:
-    router = (
+    config = (
         RestfulRouter[Apple]
         .named("apple")
         .with_fields(AppleFields())
         .with_default_dependency(dependency)
-        .with_read_one()
-        .with_fields(PriceFields())
-        .with_create_one()
+    )
+    routes = config.routes()
+
+    config.with_fields(PriceFields())
+    built = routes.with_read_one().build()
+
+    assert _item_fields(built.routes[0]) == list(AppleFields().readable())
+
+
+def test_should_fix_the_dependency_when_the_routes_are_created(
+    dependency: Dependency[Apple],
+) -> None:
+    config = RestfulRouter[Apple].named("apple")
+    routes = config.routes()
+
+    config.with_default_dependency(dependency)
+
+    with pytest.raises(ValueError, match="'apple' has no dependency"):
+        routes.with_read_one()
+
+
+def test_should_keep_the_tags_set_before_the_routes(
+    dependency: Dependency[Apple],
+) -> None:
+    built = (
+        RestfulRouter[Apple]
+        .named("apple")
+        .with_tag(["apples"])
+        .with_default_dependency(dependency)
+        .routes()
+        .default()
         .build()
     )
 
-    assert _item_fields(router.routes[0]) != _item_fields(router.routes[1])
-    assert _item_fields(router.routes[1]) == ["id", "value"]
+    assert built.tags == ["apples"]
 
 
 def test_should_take_the_fields_as_an_argument(
@@ -393,6 +441,7 @@ def test_should_take_the_fields_as_an_argument(
     built = (
         RestfulRouter[Apple](RestfulName("price"), fields=PriceFields())
         .with_default_dependency(dependency)
+        .routes()
         .with_read_one()
         .build()
     )
@@ -401,19 +450,18 @@ def test_should_take_the_fields_as_an_argument(
 
 
 def test_should_use_the_fields_that_were_assigned(
-    router: RestfulRouter[Apple],
+    dependency: Dependency[Apple],
 ) -> None:
-    router.with_read_one()
-    router.fields = PriceFields()
-    router.with_create_one()
-    built = router.build()
+    config = RestfulRouter[Apple].named("price").with_default_dependency(dependency)
+    config.fields = PriceFields()
 
-    assert _item_fields(built.routes[0]) != _item_fields(built.routes[1])
-    assert _item_fields(built.routes[1]) == ["id", "value"]
+    built = config.routes().with_read_one().build()
+
+    assert _item_fields(built.routes[0]) == ["id", "value"]
 
 
 def test_should_share_the_models_between_routes(
-    router: RestfulRouter[Apple],
+    router: RestfulRoutes[Apple],
 ) -> None:
     built = router.with_create_one().with_read_one().build()
 
@@ -436,9 +484,14 @@ def _item_fields(route: object) -> list[str]:
     return list(_item_model(route).model_fields)
 
 
-def _query_model_name(router: APIRouter) -> str:
+def _query_model(router: APIRouter) -> type[BaseModel]:
     [route] = router.routes
     assert isinstance(route, APIRoute)
     parameter = inspect.signature(route.endpoint).parameters["params"]
+    model: type[BaseModel] = get_args(parameter.annotation)[0]
 
-    return str(get_args(parameter.annotation)[0].__name__)
+    return model
+
+
+def _query_model_name(router: APIRouter) -> str:
+    return _query_model(router).__name__

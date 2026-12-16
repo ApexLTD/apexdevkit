@@ -79,6 +79,7 @@ def test_should_not_describe_the_empty_data_model() -> None:
         "create",
         "update",
         "replace",
+        "query",
         "item_response",
         "collection_response",
         "no_data_response",
@@ -93,3 +94,8 @@ def test_should_not_build_a_model_nobody_asked_for(schema: RestfulSchema) -> Non
 
     assert "create" not in vars(schema)
     assert "item_response" not in vars(schema)
+
+
+def test_should_query_by_the_queryable_fields(schema: RestfulSchema) -> None:
+    assert schema.query.__name__ == "AppleReadMany"
+    assert schema.query().model_dump() == {"color": None}

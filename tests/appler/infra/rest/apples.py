@@ -23,5 +23,8 @@ class AppleFields(SchemaFields):
             .and_a(family=int)
         )
 
+    def queryable(self) -> JsonDict:
+        return JsonDict().with_a(color=str)
+
     def editable(self) -> JsonDict:
         return self.readable().select("name")

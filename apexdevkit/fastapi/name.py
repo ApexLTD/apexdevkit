@@ -18,20 +18,34 @@ class RestfulName:
         return HttpUrl(self.plural) + other
 
 
-def as_plural(singular: str) -> str:
-    suffixes = {
-        "y": "ies",
-        "ch": "ches",
-        "sh": "shes",
-        "s": "ses",
-        "z": "zes",
-        "x": "xes",
-        "fe": "ves",
-        "f": "ves",
-    }
+# Words that end in "f" or "fe" and take "ves". Others, such as "chef" or "roof",
+# just take "s".
+_VES_ENDINGS = (
+    "elf",
+    "wolf",
+    "leaf",
+    "loaf",
+    "half",
+    "calf",
+    "thief",
+    "life",
+    "knife",
+    "wife",
+)
+_SIBILANTS = ("ch", "sh", "s", "x", "z")
+_VOWELS = "aeiou"
 
-    for singular_suffix, plural_suffix in suffixes.items():
-        if singular.endswith(singular_suffix):
-            return singular.removesuffix(singular_suffix) + plural_suffix
+
+def as_plural(singular: str) -> str:
+    """Pluralize a singular English noun; pass `plural` to name an exception."""
+    for ending in _VES_ENDINGS:
+        if singular.endswith(ending):
+            return singular.removesuffix("fe").removesuffix("f") + "ves"
+
+    if singular.endswith("y") and singular[-2:-1] not in _VOWELS:
+        return singular.removesuffix("y") + "ies"
+
+    if singular.endswith(_SIBILANTS):
+        return singular + "es"
 
     return singular + "s"

@@ -45,13 +45,13 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 | File | Role |
 |---|---|
 | `builder.py` | `FastApiBuilder`: fluent app setup (`with_title/with_route(s)/with_mounted/with_swagger`, CORS applicator, `ApiError` handler) |
-| `router.py` | `RestfulRouter` and `ChildRouter`, the fluent builders and the public entry points. A private base `_Router` holds the state and all `with_*` methods; the two subclasses differ only in how OpenAPI model names are built. `RestfulRouter.named(...)` makes a top-level router and `.child_of(...)` returns a `ChildRouter`, whose `parent` is required. A router resolves the dependency and adds each route described by `crud.py` through the wrappers in `routes.py` |
+| `router.py` | Two phases. `RestfulRouter` configures a resource (`named`, `with_fields`, `with_default_dependency`, `with_tag`); `routes()` or `child_of(parent)` then returns `RestfulRoutes`, the frozen builder that adds routes. The configuration builds the `RestfulSchema` itself (a top-level and a nested resource differ only in the model-name prefix) and hands it to `RestfulRoutes` with the default dependency, so changing the configuration afterwards does not affect routes already being added. `RestfulRoutes` holds all `with_*` route methods; it resolves the dependency and adds each route described by `crud.py` through the wrappers in `routes.py` |
 | `crud.py` | `CrudRoutes` describes the seven CRUD routes of a resource (path, methods, status, responses, summary) as `CrudRoute` values and adds nothing to a router, so it is tested without one. `RoutingName` groups what routing needs from a `RestfulName`: `id_alias`, `item_path`, `endpoints` |
 | `routes.py` | One concern per class, each wraps another: `PlainRoutes` (adds to the `APIRouter`), `UniqueRoutes` (rejects a second route for a method and path), `HiddenUnderscoreRoutes` (also serves `-` paths with `_`). Callers never see them |
-| `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`) |
+| `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`). `RestfulService` is what a user implements: every method takes its arguments positionally (`item`, `item_id`) and the type is documented. `RestfulResource` is what the endpoints call; it formats, and does the read-merge-write of a partial update |
 | `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
 | `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency` (mypy-excluded) |
-| `schema.py` | `RestfulSchema` (the OpenAPI models of a resource, each built once on first use), `Schema`, `SchemaFields` for OpenAPI models, and `EmptyFields`, which a router uses until `with_fields` is called. `CrudRoutes` builds the body dependencies from its models |
+| `schema.py` | `RestfulSchema` (the OpenAPI models of a resource, each built once on first use), `Schema`, `SchemaFields` (what a resource reads, writes, edits and can be queried by, `queryable()`) for OpenAPI models, and `EmptyFields`, which a router uses until `with_fields` is called. `CrudRoutes` builds the body dependencies from its models |
 | `response.py`, `name.py` | `RestfulResponse` and `RestfulName` (`as_plural` naming) |
 
 ## Top-level helpers
@@ -70,7 +70,7 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 user dependency), `tests/repository/` (in-memory, sqlite, mssql, field/statement units),
 `tests/formatter/`, `tests/readme_examples/` with `tests/test_readme.py` (README code, kept in sync
 and type-checked), `tests/approvals/` (golden-file SQL/schema output), `tests/appler/` (sample
-"apples/prices" app used as a fixture domain; it enables `with_read_many`, not `with_read_all`,
+"apples/prices" app used as a fixture domain; it enables `with_read_many`,
 and `tests/fastapi/resource/conftest.py` overrides `read_many` to filter by color). Fake-data
 helpers: `tests/forge.py`.
 

@@ -161,6 +161,7 @@ app = (
         books=RestfulRouter.named("book")
         .with_fields(BookFields())
         .with_default_dependency(dependency)
+        .routes()
         .default()
         .build()
     )
@@ -168,14 +169,19 @@ app = (
 )
 ```
 
+Configure the router with `.named(...)`, `.with_fields(...)`, `.with_default_dependency(...)` and
+`.with_tag(...)`, then call `.routes()` to start adding routes. For a resource nested under another,
+call `.child_of("parent")` in its place. Fields and the dependency are fixed at that point.
+
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
-`.with_create_one()`, `.with_read_one()`, `.with_read_all()`, `.with_update_one()`,
-`.with_replace_one()` and `.with_delete_one()`. `.with_read_many(query_fields)` is an
-alternative to `.with_read_all()`: it accepts optional query parameters and calls
-`RestfulService.read_many`, which you must override. Both use `GET /books`, so adding the second
-one raises `ValueError`. So does adding any route twice, such as `.with_read_one(...)` after
-`.default()`, because only the first route for a method and path is ever used.
-`.with_sub_resource(...)` nests a child router.
+`.with_create_one()`, `.with_read_one()`, `.with_read_many()`, `.with_update_one()`,
+`.with_replace_one()` and `.with_delete_one()`. `.with_read_many()` is `GET /books`: it accepts the
+fields of `SchemaFields.queryable()` as optional query parameters (none unless you override it) and
+calls `RestfulService.read_many` with the parameters that were sent. Without a filter, that reads
+every item through `read_all`; to filter, override `read_many`. Adding any route twice raises `ValueError`, such as
+`.with_read_one(...)` after `.default()`, because only the first route for a method and path is
+ever used.
+`.with_sub_resource(...)` mounts a child router.
 
 Responses use a consistent envelope, for example `POST /books` returns status 201 with:
 

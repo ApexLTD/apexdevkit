@@ -84,7 +84,7 @@ def test_should_not_read_unknown(
         service.read_one(item.id)
 
 
-def test_should_read_all(
+def test_should_read_many(
     forge: Forge,
     repository: Repository[Apple],
     service: RestfulResource[Apple],
@@ -96,7 +96,7 @@ def test_should_read_all(
     repository.create(item_2.entity())
 
     # When
-    result = service.read_all()
+    result = service.read_many()
 
     # Then
     assert result == [item_1.json(), item_2.json()]

@@ -11,7 +11,6 @@ from apexdevkit.fastapi.response import RestfulResponse
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
-    from pypebbles import FluentDict
 
     from apexdevkit.fastapi.name import RestfulName
     from apexdevkit.fastapi.routes import Routes
@@ -129,7 +128,6 @@ class CrudRoutes[T]:
 
     def read_many(
         self,
-        query: FluentDict[Any],
         service: type[RestfulResource[T]],
         *,
         is_documented: bool = True,
@@ -138,33 +136,13 @@ class CrudRoutes[T]:
             path="",
             endpoint=self._routing.endpoints.read_many_endpoint(
                 Service=service,
-                QueryParams=Annotated[
-                    self.schema.for_read_many(query),
-                    Query(),
-                ],
+                QueryParams=Annotated[self.schema.query, Query()],
             ),
             methods=["GET"],
             status_code=200,
             responses={},
             response_model=self.schema.collection_response,
             summary="Read Many",
-            is_documented=is_documented,
-        )
-
-    def read_all(
-        self,
-        service: type[RestfulResource[T]],
-        *,
-        is_documented: bool = True,
-    ) -> CrudRoute:
-        return CrudRoute(
-            path="",
-            endpoint=self._routing.endpoints.read_all_endpoint(Service=service),
-            methods=["GET"],
-            status_code=200,
-            responses={},
-            response_model=self.schema.collection_response,
-            summary="Read All",
             is_documented=is_documented,
         )
 

@@ -44,18 +44,8 @@ class RestfulEndpoints:
     def read_many_endpoint(self, Service, QueryParams) -> _Endpoint:
         def endpoint(service: Service, params: QueryParams) -> _Response:
             try:
-                result = list(service.read_many(**dict(params)))
-            except ForbiddenError as e:
-                return JSONResponse(self.response.forbidden(e), 403)
-
-            return self.response.found_many(result)
-
-        return endpoint
-
-    def read_all_endpoint(self, Service) -> _Endpoint:
-        def endpoint(service: Service) -> _Response:
-            try:
-                result = list(service.read_all())
+                sent = {key: value for key, value in params if value is not None}
+                result = list(service.read_many(**sent))
             except ForbiddenError as e:
                 return JSONResponse(self.response.forbidden(e), 403)
 

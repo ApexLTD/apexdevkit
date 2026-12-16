@@ -33,6 +33,7 @@ app = (
         books=RestfulRouter.named("book")
         .with_fields(BookFields())
         .with_default_dependency(dependency)
+        .routes()
         .default()
         .build()
     )

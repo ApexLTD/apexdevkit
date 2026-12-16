@@ -9,7 +9,6 @@ from fastapi import APIRouter
 from fastapi.params import Depends
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
-from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulService
 from apexdevkit.fastapi.crud import CrudRoute, CrudRoutes, RoutingName
@@ -48,7 +47,6 @@ def crud() -> CrudRoutes[Apple]:
     [
         ("create_one", ("", "POST", 201, {409}, "Create One")),
         ("read_one", ("/{apple_id}", "GET", 200, {404}, "Read One")),
-        ("read_all", ("", "GET", 200, set(), "Read All")),
         ("update_one", ("/{apple_id}", "PATCH", 200, {404}, "Update One")),
         ("replace_one", ("", "PUT", 200, {404}, "Replace One")),
         ("delete_one", ("/{apple_id}", "DELETE", 200, {404}, "Delete One")),
@@ -108,7 +106,7 @@ def test_should_describe_read_many(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
 ) -> None:
-    route = crud.read_many(JsonDict().with_a(color=str), service)
+    route = crud.read_many(service)
 
     assert (route.path, route.methods, route.status_code, route.summary) == (
         "",
@@ -122,7 +120,7 @@ def test_should_name_read_many_query_after_the_schema(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
 ) -> None:
-    route = crud.read_many(JsonDict().with_a(color=str), service)
+    route = crud.read_many(service)
 
     model = get_args(inspect.signature(route.endpoint).parameters["params"].annotation)[
         0
@@ -131,11 +129,35 @@ def test_should_name_read_many_query_after_the_schema(
     assert model().model_dump() == {"color": None}
 
 
+class _Spy:
+    def __init__(self) -> None:
+        self.received: list[dict[str, Any]] = []
+
+    def read_many(self, **query: Any) -> list[Any]:
+        self.received.append(query)
+
+        return []
+
+
+def test_should_pass_only_the_query_parameters_that_were_sent(
+    crud: CrudRoutes[Apple],
+    service: type[RestfulResource[Apple]],
+) -> None:
+    spy = _Spy()
+    route = crud.read_many(service)
+    query = crud.schema.query
+
+    route.endpoint(spy, query(color="red"))
+    route.endpoint(spy, query())
+
+    assert spy.received == [{"color": "red"}, {}]
+
+
 def test_should_describe_route_as_not_documented(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],
 ) -> None:
-    assert not crud.read_all(service, is_documented=False).is_documented
+    assert not crud.read_many(service, is_documented=False).is_documented
 
 
 def test_should_add_route_to_routes(

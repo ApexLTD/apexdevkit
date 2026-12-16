@@ -56,8 +56,7 @@ class UniqueRoutes:
             if taken:
                 raise ValueError(
                     f"{'/'.join(sorted(taken))} '{full_path}' is already added by "
-                    f"'{route.summary}', use only one route for each method and path, "
-                    "for example one of with_read_all and with_read_many."
+                    f"'{route.summary}', use only one route for each method and path."
                 )
 
 
