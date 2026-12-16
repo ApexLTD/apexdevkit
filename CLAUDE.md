@@ -39,8 +39,10 @@ nothing, so the file is in sync). `codex sync` merges the shared standards into 
 config instead of overwriting it: project-specific additions survive (tested on a copy with extra
 `select` rules `S102` and `S307`, now in `pyproject.toml`). So a project-only rule can live in
 `pyproject.toml` until it moves to the shared standards. Still ask before hand-editing these
-sections, and test any new addition with `codex sync -p <copy of the file>` first. Untested:
-changing or removing a rule the standards already set.
+sections, and test any change with `codex sync -p <folder holding a copy named pyproject.toml>`
+first (`-p` takes a folder). Removing an entry from the mypy `exclude` list was tested that
+way: the sync did not add it back. Untested: changing or removing other rules the standards
+already set.
 
 ## Conventions
 
@@ -61,7 +63,7 @@ changing or removing a rule the standards already set.
   are added to `select` in `pyproject.toml`.
 - Ruff ignores: PGH, PLR2004, PYI, TCH, TRY003. `N803` is allowed in `fastapi/endpoints.py` and
   `N806` in `fastapi/dependable.py`.
-- mypy excludes `fastapi/dependable.py`, `fastapi/endpoints.py`, `fastapi/schema.py`.
+- mypy excludes `fastapi/dependable.py` and `fastapi/endpoints.py`.
 
 ## Testing
 
@@ -117,8 +119,8 @@ and rebase any unmerged local branch onto it. `poetry` is the global install, it
 
 ## Baseline (verified 2026-12-15, clean `main`, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 114 files, including tests). `codex test unit`:
-285 passed, none skipped, about 3.5 s, total coverage 96%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 117 files, including tests). `codex test unit`:
+327 passed, none skipped, about 3.5 s, total coverage 97%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo

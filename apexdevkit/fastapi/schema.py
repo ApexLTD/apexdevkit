@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import cached_property
+from types import GenericAlias
 from typing import Any
 
 from pydantic import BaseModel, create_model
@@ -22,96 +24,78 @@ class SchemaFields(ABC):
         pass
 
 
+class EmptyFields(SchemaFields):
+    """Schema fields with no field at all, which is what a router starts with."""
+
+    def readable(self) -> FluentDict[type]:
+        return FluentDict[type]()
+
+
+# The `data` of a response that carries none. A docstring here would show up as the
+# description of the model in every OpenAPI document.
+class NoData(BaseModel):
+    pass
+
+
 @dataclass(frozen=True)
 class RestfulSchema:
+    """The OpenAPI models of one resource, each built once when it is first used."""
+
     name: RestfulName
     fields: SchemaFields
-    generator: "Schema"
+    generator: Schema
 
-    def __post_init__(self) -> None:
-        schema = self._schema_for("", self.fields.readable())
-        self._schema_for(
-            "Item",
-            {
-                self.name.singular: schema,
-            },
-        )
-        self._schema_for(
+    @cached_property
+    def readable(self) -> type[BaseModel]:
+        return self.generator.schema_for("", self.fields.readable())
+
+    @cached_property
+    def item(self) -> type[BaseModel]:
+        return self.generator.schema_for("Item", {self.name.singular: self.readable})
+
+    @cached_property
+    def collection(self) -> type[BaseModel]:
+        return self.generator.schema_for(
             "Collection",
             {
-                self.name.plural: list[schema],
+                # list[model], which cannot be written as a type for a variable
+                self.name.plural: GenericAlias(list, (self.readable,)),
                 "count": int,
             },
         )
-        self._schema_for("Create", self.fields.writable())
-        self._schema_for("Update", self.fields.editable())
-        self._schema_for("Replace", self.fields.readable())
-
-    def _schema_for(self, action: str, fields: dict[str, Any]) -> type[BaseModel]:
-        if action not in self._models:
-            self._models[action] = self.generator.schema_for(action, fields)
-
-        return self._models[action]
 
     @cached_property
-    def _models(self) -> dict[str, type[BaseModel]]:
-        return {}
+    def create(self) -> type[BaseModel]:
+        return self.generator.schema_for("Create", self.fields.writable())
 
-    def __iter__(self) -> Iterator[type[BaseModel]]:
-        return iter(self._models.values())
+    @cached_property
+    def update(self) -> type[BaseModel]:
+        return self.generator.schema_for("Update", self.fields.editable())
 
-    def for_no_data(self) -> type[BaseModel]:
-        class NoData(BaseModel):
-            pass
+    @cached_property
+    def replace(self) -> type[BaseModel]:
+        return self.generator.schema_for("Replace", self.fields.readable())
 
-        return self._schema_for(
-            "NoDataResponse",
-            FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=NoData),
+    @cached_property
+    def item_response(self) -> type[BaseModel]:
+        return self._response("ItemResponse", self.item)
+
+    @cached_property
+    def collection_response(self) -> type[BaseModel]:
+        return self._response("CollectionResponse", self.collection)
+
+    @cached_property
+    def no_data_response(self) -> type[BaseModel]:
+        return self._response("NoDataResponse", NoData)
+
+    def _response(self, action: str, data: type[BaseModel]) -> type[BaseModel]:
+        return self.generator.schema_for(
+            action,
+            FluentDict[type]().with_a(status=str).and_a(code=int).and_a(data=data),
         )
-
-    def for_item(self) -> type[BaseModel]:
-        return self._schema_for(
-            "ItemResponse",
-            FluentDict[type]()
-            .with_a(status=str)
-            .and_a(code=int)
-            .and_a(data=self._models["Item"]),
-        )
-
-    def for_collection(self) -> type[BaseModel]:
-        return self._schema_for(
-            "CollectionResponse",
-            FluentDict[type]()
-            .with_a(status=str)
-            .and_a(code=int)
-            .and_a(data=self._models["Collection"]),
-        )
-
-    def for_create_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        schema = self._models["Create"]
-
-        def _(request: schema) -> dict[str, Any]:
-            return request.model_dump()
-
-        return _
-
-    def for_update_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        schema = self._models["Update"]
-
-        def _(request: schema):
-            return request.model_dump()
-
-        return _
-
-    def for_replace_one(self) -> Callable[[BaseModel], dict[str, Any]]:
-        schema = self._models["Replace"]
-
-        def _(request: schema) -> dict[str, Any]:
-            return request.model_dump()
-
-        return _
 
     def for_read_many(self, fields: dict[str, Any]) -> type[BaseModel]:
+        """The query model of one read many route, built anew for the given fields."""
         return self.generator.optional_schema_for("ReadMany", fields)
 
 
@@ -125,16 +109,15 @@ class Schema:
     def optional_schema_for(
         self, action: str, fields: dict[str, Any]
     ) -> type[BaseModel]:
-        return create_model(
-            self.resource + action,
-            **{
-                field_name: (field_type | None, None)
-                for field_name, field_type in fields.items()
-            },
-        )
+        definitions: dict[str, Any] = {
+            field_name: (field_type | None, None)
+            for field_name, field_type in fields.items()
+        }
+
+        return create_model(self.resource + action, **definitions)
 
     def _nested_schema_for(self, name: str, fields: dict[str, Any]) -> type[BaseModel]:
-        model_fields = {}
+        model_fields: dict[str, Any] = {}
 
         for field_name, field_type in fields.items():
             if isinstance(field_type, dict):

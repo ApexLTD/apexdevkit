@@ -10,6 +10,7 @@ from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.response import RestfulResponse
 
 if TYPE_CHECKING:
+    from pydantic import BaseModel
     from pypebbles import FluentDict
 
     from apexdevkit.fastapi.name import RestfulName
@@ -95,13 +96,13 @@ class CrudRoutes[T]:
                 Service=service,
                 Item=Annotated[
                     RawItem,
-                    Depends(self.schema.for_create_one()),
+                    Depends(self._body(self.schema.create)),
                 ],
             ),
             methods=["POST"],
             status_code=201,
             responses={409: {}},
-            response_model=self.schema.for_item(),
+            response_model=self.schema.item_response,
             summary="Create One",
             is_documented=is_documented,
         )
@@ -121,7 +122,7 @@ class CrudRoutes[T]:
             methods=["GET"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_item(),
+            response_model=self.schema.item_response,
             summary="Read One",
             is_documented=is_documented,
         )
@@ -145,7 +146,7 @@ class CrudRoutes[T]:
             methods=["GET"],
             status_code=200,
             responses={},
-            response_model=self.schema.for_collection(),
+            response_model=self.schema.collection_response,
             summary="Read Many",
             is_documented=is_documented,
         )
@@ -162,7 +163,7 @@ class CrudRoutes[T]:
             methods=["GET"],
             status_code=200,
             responses={},
-            response_model=self.schema.for_collection(),
+            response_model=self.schema.collection_response,
             summary="Read All",
             is_documented=is_documented,
         )
@@ -180,13 +181,13 @@ class CrudRoutes[T]:
                 ItemId=self._routing.item_id,
                 Updates=Annotated[
                     RawItem,
-                    Depends(self.schema.for_update_one()),
+                    Depends(self._body(self.schema.update)),
                 ],
             ),
             methods=["PATCH"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_no_data(),
+            response_model=self.schema.no_data_response,
             summary="Update One",
             is_documented=is_documented,
         )
@@ -203,13 +204,13 @@ class CrudRoutes[T]:
                 Service=service,
                 Item=Annotated[
                     RawItem,
-                    Depends(self.schema.for_replace_one()),
+                    Depends(self._body(self.schema.replace)),
                 ],
             ),
             methods=["PUT"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_no_data(),
+            response_model=self.schema.no_data_response,
             summary="Replace One",
             is_documented=is_documented,
         )
@@ -229,10 +230,23 @@ class CrudRoutes[T]:
             methods=["DELETE"],
             status_code=200,
             responses={404: {}},
-            response_model=self.schema.for_no_data(),
+            response_model=self.schema.no_data_response,
             summary="Delete One",
             is_documented=is_documented,
         )
+
+    @staticmethod
+    def _body(model: type[BaseModel]) -> Callable[[BaseModel], dict[str, Any]]:
+        """A dependency that parses the request body into `model` and returns a dict."""
+
+        def parse(request: BaseModel) -> dict[str, Any]:
+            return request.model_dump()
+
+        # FastAPI reads the type of the body from the annotation, and `model` is only
+        # known at runtime, so it cannot be written in the signature.
+        parse.__annotations__["request"] = model
+
+        return parse
 
     @property
     def _routing(self) -> RoutingName:

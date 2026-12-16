@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import inspect
-from typing import get_args
+from collections.abc import Callable
+from typing import Any, get_args
 
 import pytest
 from fastapi import APIRouter
+from fastapi.params import Depends
 from fastapi.routing import APIRoute
+from pydantic import BaseModel
 from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulService
-from apexdevkit.fastapi.crud import CrudRoutes, RoutingName
+from apexdevkit.fastapi.crud import CrudRoute, CrudRoutes, RoutingName
 from apexdevkit.fastapi.dependable import DependableBuilder
 from apexdevkit.fastapi.endpoints import RestfulEndpoints
 from apexdevkit.fastapi.name import RestfulName
@@ -68,6 +71,37 @@ def test_should_describe_route(
     ) == expected
     assert len(route.methods) == 1
     assert route.is_documented
+
+
+@pytest.mark.parametrize(
+    ("operation", "model"),
+    [("create_one", "create"), ("update_one", "update"), ("replace_one", "replace")],
+)
+def test_should_parse_the_body_into_its_own_model(
+    crud: CrudRoutes[Apple],
+    service: type[RestfulResource[Apple]],
+    operation: str,
+    model: str,
+) -> None:
+    route = getattr(crud, operation)(service)
+
+    parse = _body_dependency(route)
+    assert inspect.signature(parse).parameters["request"].annotation is getattr(
+        crud.schema, model
+    )
+
+
+def test_should_dump_the_parsed_body_to_a_dict(
+    crud: CrudRoutes[Apple],
+    service: type[RestfulResource[Apple]],
+) -> None:
+    parse = _body_dependency(crud.create_one(service))
+    create: type[BaseModel] = crud.schema.create
+
+    assert parse(create.model_construct(code="A1", family=7)) == {
+        "code": "A1",
+        "family": 7,
+    }
 
 
 def test_should_describe_read_many(
@@ -139,3 +173,17 @@ def test_should_name_item_id_after_resource() -> None:
     assert routing.item_path == "/{apple_pie_id}"
     assert routing.item_id.__metadata__[0].alias == "apple_pie_id"
     assert isinstance(routing.endpoints, RestfulEndpoints)
+
+
+def _body_dependency(route: CrudRoute) -> Callable[[BaseModel], dict[str, Any]]:
+    parameters = inspect.signature(route.endpoint).parameters
+    [dependency] = [
+        meta.dependency
+        for name, parameter in parameters.items()
+        if name != "service"
+        for meta in getattr(parameter.annotation, "__metadata__", ())
+        if isinstance(meta, Depends)
+    ]
+    assert dependency is not None
+
+    return dependency

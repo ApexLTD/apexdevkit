@@ -45,13 +45,13 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 | File | Role |
 |---|---|
 | `builder.py` | `FastApiBuilder`: fluent app setup (`with_title/with_route(s)/with_mounted/with_swagger`, CORS applicator, `ApiError` handler) |
-| `router.py` | `RestfulRouter` (about 280 lines): the fluent builder and the only public entry point. It keeps the state (name, schema, dependency, `APIRouter`), resolves the dependency, and adds each route described by `crud.py` through the wrappers in `routes.py` |
+| `router.py` | `RestfulRouter` and `ChildRouter`, the fluent builders and the public entry points. A private base `_Router` holds the state and all `with_*` methods; the two subclasses differ only in how OpenAPI model names are built. `RestfulRouter.named(...)` makes a top-level router and `.child_of(...)` returns a `ChildRouter`, whose `parent` is required. A router resolves the dependency and adds each route described by `crud.py` through the wrappers in `routes.py` |
 | `crud.py` | `CrudRoutes` describes the seven CRUD routes of a resource (path, methods, status, responses, summary) as `CrudRoute` values and adds nothing to a router, so it is tested without one. `RoutingName` groups what routing needs from a `RestfulName`: `id_alias`, `item_path`, `endpoints` |
 | `routes.py` | One concern per class, each wraps another: `PlainRoutes` (adds to the `APIRouter`), `UniqueRoutes` (rejects a second route for a method and path), `HiddenUnderscoreRoutes` (also serves `-` paths with `_`). Callers never see them |
 | `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`) |
 | `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
 | `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency` (mypy-excluded) |
-| `schema.py` | `RestfulSchema`, `Schema`, `SchemaFields` for OpenAPI models (mypy-excluded) |
+| `schema.py` | `RestfulSchema` (the OpenAPI models of a resource, each built once on first use), `Schema`, `SchemaFields` for OpenAPI models, and `EmptyFields`, which a router uses until `with_fields` is called. `CrudRoutes` builds the body dependencies from its models |
 | `response.py`, `name.py` | `RestfulResponse` and `RestfulName` (`as_plural` naming) |
 
 ## Top-level helpers
