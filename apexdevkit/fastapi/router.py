@@ -1,4 +1,4 @@
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Annotated, Any, Protocol, Self
@@ -23,6 +23,9 @@ class RouterWithHiddenUnderscoreRoutes(APIRouter):
     Every route whose path contains `-` is registered a second time with `-` replaced
     by `_`, pointing at the same endpoint. The alias is left out of the OpenAPI schema
     and gets the operation id `<operation>_alias`.
+
+    Adding a route for a method and path that already has one raises `ValueError`:
+    Starlette keeps the first and silently ignores the later one.
     """
 
     def add_api_route(
@@ -31,8 +34,34 @@ class RouterWithHiddenUnderscoreRoutes(APIRouter):
         endpoint: Callable[..., Any],
         **kwargs: Any,
     ) -> None:
+        self._ensure_route_is_free(path, endpoint, kwargs.get("methods"))
         super().add_api_route(path, endpoint, **kwargs)
         self._add_underscored_api_route(path, endpoint, kwargs.copy())
+
+    def _ensure_route_is_free(
+        self,
+        path: str,
+        endpoint: Callable[..., Any],
+        methods: Collection[str] | None,
+    ) -> None:
+        full_path = self.prefix + path
+        new_methods = {method.upper() for method in methods or ["GET"]}
+
+        for route in self.routes:
+            if not isinstance(route, APIRoute) or route.path != full_path:
+                continue
+
+            # the underscore alias and included routers reuse the same endpoint
+            if route.endpoint is endpoint:
+                continue
+
+            clash = new_methods & (route.methods or set())
+            if clash:
+                raise ValueError(
+                    f"{'/'.join(sorted(clash))} '{full_path}' is already added by "
+                    f"'{route.summary}', use only one route for each method and path, "
+                    "for example one of with_read_all and with_read_many."
+                )
 
     def _add_underscored_api_route(
         self,
@@ -84,10 +113,12 @@ class RestfulRouter[T]:
         with_replace_one    PUT     ""            the item, with its id, is in the body
         with_delete_one     DELETE  "/{<name>_id}"
 
-    `with_read_all` and `with_read_many` share `GET ""`, so adding a second one raises
-    `ValueError`. `default()` adds create, read one, read all, update and delete, but
-    not replace or read many. Every route accepts `is_documented=False` to hide it
-    from the OpenAPI schema.
+    A method and path can only have one route, so adding a second one raises
+    `ValueError`. That includes `with_read_all` and `with_read_many`, which share
+    `GET ""`, and any `with_*` call after `default()` for a route it already added.
+    `default()` adds create, read one, read all, update and delete, but not replace or
+    read many. Every route accepts `is_documented=False` to hide it from the OpenAPI
+    schema.
     """
 
     name: RestfulName
@@ -230,8 +261,6 @@ class RestfulRouter[T]:
         `ValueError` if `GET ""` is already taken, for example by `with_read_all` or
         `default()`.
         """
-        self._ensure_collection_route_is_free()
-
         self.router.add_api_route(
             "",
             self.endpoints.read_many_endpoint(
@@ -265,8 +294,6 @@ class RestfulRouter[T]:
         Raises `ValueError` if `GET ""` is already taken, for example by
         `with_read_many`.
         """
-        self._ensure_collection_route_is_free()
-
         self.router.add_api_route(
             "",
             self.endpoints.read_all_endpoint(
@@ -387,19 +414,6 @@ class RestfulRouter[T]:
     def build(self) -> APIRouter:
         """Return the finished `APIRouter`."""
         return self.router
-
-    def _ensure_collection_route_is_free(self) -> None:
-        for route in self.router.routes:
-            if (
-                isinstance(route, APIRoute)
-                and route.path == self.router.prefix
-                and "GET" in (route.methods or set())
-            ):
-                raise ValueError(
-                    f"'GET' on the {self.name.singular} collection is already added "
-                    f"by '{route.summary}', use only one of with_read_all and "
-                    "with_read_many."
-                )
 
     def _resolve(self, dependency: Dependency[T] | None) -> type[RestfulResource[T]]:
         """Pick the route's own dependency, else the default one.

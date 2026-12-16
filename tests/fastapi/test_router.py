@@ -5,7 +5,7 @@ from pypebbles import JsonDict
 
 from apexdevkit.fastapi import RestfulResource, RestfulRouter, RestfulService
 from apexdevkit.fastapi.dependable import DependableBuilder
-from apexdevkit.fastapi.router import Dependency
+from apexdevkit.fastapi.router import Dependency, RouterWithHiddenUnderscoreRoutes
 from tests.appler.infra.rest import AppleFields, PriceFields
 from tests.entities import Apple
 
@@ -33,29 +33,57 @@ def router(dependency: Dependency[Apple]) -> RestfulRouter[Apple]:
 def test_should_not_add_read_many_after_read_all(router: RestfulRouter[Apple]) -> None:
     router.with_read_all()
 
-    with pytest.raises(ValueError, match="already added by 'Read All'"):
+    with pytest.raises(ValueError, match="GET '' is already added by 'Read All'"):
         router.with_read_many(JsonDict().with_a(color=str))
 
 
 def test_should_not_add_read_all_after_read_many(router: RestfulRouter[Apple]) -> None:
     router.with_read_many(JsonDict().with_a(color=str))
 
-    with pytest.raises(ValueError, match="already added by 'Read Many'"):
+    with pytest.raises(ValueError, match="GET '' is already added by 'Read Many'"):
         router.with_read_all()
 
 
 def test_should_not_add_read_many_after_default(router: RestfulRouter[Apple]) -> None:
     router.default()
 
-    with pytest.raises(ValueError, match="use only one of"):
+    with pytest.raises(ValueError, match="already added by 'Read All'"):
         router.with_read_many(JsonDict().with_a(color=str))
 
 
-def test_should_not_add_read_all_twice(router: RestfulRouter[Apple]) -> None:
-    router.with_read_all()
+def test_should_not_override_default_route_dependency(
+    router: RestfulRouter[Apple],
+    dependency: Dependency[Apple],
+) -> None:
+    router.default()
 
-    with pytest.raises(ValueError, match="use only one of"):
-        router.with_read_all()
+    with pytest.raises(ValueError, match=r"GET '/\{apple_id\}' .* 'Read One'"):
+        router.with_read_one(dependency)
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "with_create_one",
+        "with_read_one",
+        "with_read_all",
+        "with_update_one",
+        "with_replace_one",
+        "with_delete_one",
+    ],
+)
+def test_should_not_add_the_same_route_twice(
+    router: RestfulRouter[Apple],
+    route: str,
+) -> None:
+    getattr(router, route)()
+
+    with pytest.raises(ValueError, match="is already added by"):
+        getattr(router, route)()
+
+
+def test_should_add_replace_one_after_default(router: RestfulRouter[Apple]) -> None:
+    router.default().with_replace_one()
 
 
 def test_should_add_read_all_to_sub_resource(
@@ -72,3 +100,37 @@ def test_should_add_read_all_to_sub_resource(
     )
 
     router.with_read_all().with_sub_resource(prices=prices.build())
+
+
+def test_should_add_sub_resource_with_dash_in_name(
+    router: RestfulRouter[Apple],
+    dependency: Dependency[Apple],
+) -> None:
+    prices = (
+        RestfulRouter[Apple]
+        .named("price")
+        .child_of("apple")
+        .with_fields(PriceFields())
+        .with_default_dependency(dependency)
+        .default()
+    )
+
+    router.default().with_sub_resource(**{"price-list": prices.build()})
+
+
+def test_should_add_sub_resource_with_dash_in_route(
+    router: RestfulRouter[Apple],
+) -> None:
+    child = RouterWithHiddenUnderscoreRoutes()
+    child.add_api_route("/some-thing", lambda: None, methods=["GET"])
+
+    router.default().with_sub_resource(child=child)
+
+
+def test_should_ignore_the_same_endpoint_added_again() -> None:
+    # older FastAPI versions re-add the routes of an included router one by one
+    endpoint = lambda: None  # noqa: E731
+    routes = RouterWithHiddenUnderscoreRoutes()
+
+    routes.add_api_route("/some", endpoint, methods=["GET"])
+    routes.add_api_route("/some", endpoint, methods=["GET"])
