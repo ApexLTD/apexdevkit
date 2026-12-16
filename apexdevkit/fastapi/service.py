@@ -96,10 +96,10 @@ class RestfulService[T]:
     def read_many(self, query: JsonDict) -> Iterable[T]:
         """Read the items the `query` selects; override it to support a filter.
 
-        Without a filter, which is every value of `query` being `None`, this reads
-        every item through `read_all`.
+        `query` holds only the parameters that were sent. Without a filter, which is an
+        empty `query`, this reads every item through `read_all`.
         """
-        if any(value is not None for value in query.values()):
+        if query:
             raise NotImplementedError
 
         return self.read_all()

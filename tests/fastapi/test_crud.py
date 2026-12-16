@@ -129,6 +129,30 @@ def test_should_name_read_many_query_after_the_schema(
     assert model().model_dump() == {"color": None}
 
 
+class _Spy:
+    def __init__(self) -> None:
+        self.received: list[dict[str, Any]] = []
+
+    def read_many(self, **query: Any) -> list[Any]:
+        self.received.append(query)
+
+        return []
+
+
+def test_should_pass_only_the_query_parameters_that_were_sent(
+    crud: CrudRoutes[Apple],
+    service: type[RestfulResource[Apple]],
+) -> None:
+    spy = _Spy()
+    route = crud.read_many(service)
+    query = crud.schema.query
+
+    route.endpoint(spy, query(color="red"))
+    route.endpoint(spy, query())
+
+    assert spy.received == [{"color": "red"}, {}]
+
+
 def test_should_describe_route_as_not_documented(
     crud: CrudRoutes[Apple],
     service: type[RestfulResource[Apple]],

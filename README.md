@@ -177,8 +177,8 @@ call `.child_of("parent")` in its place. Fields and the dependency are fixed at 
 `.with_create_one()`, `.with_read_one()`, `.with_read_many()`, `.with_update_one()`,
 `.with_replace_one()` and `.with_delete_one()`. `.with_read_many()` is `GET /books`: it accepts the
 fields of `SchemaFields.queryable()` as optional query parameters (none unless you override it) and
-calls `RestfulService.read_many`. Without a filter, that reads every item through `read_all`; to
-filter, override `read_many`. Adding any route twice raises `ValueError`, such as
+calls `RestfulService.read_many` with the parameters that were sent. Without a filter, that reads
+every item through `read_all`; to filter, override `read_many`. Adding any route twice raises `ValueError`, such as
 `.with_read_one(...)` after `.default()`, because only the first route for a method and path is
 ever used.
 `.with_sub_resource(...)` mounts a child router.

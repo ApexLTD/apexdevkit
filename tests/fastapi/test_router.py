@@ -161,8 +161,16 @@ def test_should_name_item_id_after_resource(router: RestfulRoutes[Apple]) -> Non
 def test_should_require_a_dependency() -> None:
     routes = RestfulRouter[Apple].named("apple").routes()
 
-    with pytest.raises(AssertionError, match="dependency must be specified"):
+    with pytest.raises(ValueError, match="'apple' has no dependency: pass one"):
         routes.with_read_many()
+
+
+def test_should_use_the_dependency_of_the_route_without_a_default(
+    dependency: Dependency[Apple],
+) -> None:
+    built = RestfulRouter[Apple].named("apple").routes().with_read_one(dependency)
+
+    assert len(built.build().routes) == 1
 
 
 def test_should_add_routes_without_fields(dependency: Dependency[Apple]) -> None:
@@ -407,7 +415,7 @@ def test_should_fix_the_dependency_when_the_routes_are_created(
 
     config.with_default_dependency(dependency)
 
-    with pytest.raises(AssertionError, match="dependency must be specified"):
+    with pytest.raises(ValueError, match="'apple' has no dependency"):
         routes.with_read_one()
 
 

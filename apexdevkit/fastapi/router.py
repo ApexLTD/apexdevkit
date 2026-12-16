@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Protocol, Self
@@ -90,9 +91,7 @@ class RestfulRoutes[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `POST` to create an item. Answers 201, and 409 if it already exists."""
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.create_one(service, is_documented=is_documented))
+        return self._add(self._crud.create_one, dependency, is_documented=is_documented)
 
     def with_read_one(
         self,
@@ -101,9 +100,7 @@ class RestfulRoutes[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `GET /{id}` to read one item. Answers 404 if it does not exist."""
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.read_one(service, is_documented=is_documented))
+        return self._add(self._crud.read_one, dependency, is_documented=is_documented)
 
     def with_read_many(
         self,
@@ -114,14 +111,12 @@ class RestfulRoutes[T]:
         """Add `GET` to read items, filtered by the `queryable` fields if it has any.
 
         The fields come from `SchemaFields.queryable`, none unless it is overridden,
-        and are optional query parameters. The service receives them in
-        `RestfulService.read_many`; parameters that were not sent arrive as `None`.
-        Without a filter that default reads every item through `read_all`. Raises
+        and are optional query parameters. The service receives the ones that were
+        sent in `RestfulService.read_many`, and none if there were none. Without a
+        filter that default reads every item through `read_all`. Raises
         `ValueError` if `GET ""` is already taken, for example by `default()`.
         """
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.read_many(service, is_documented=is_documented))
+        return self._add(self._crud.read_many, dependency, is_documented=is_documented)
 
     def with_update_one(
         self,
@@ -130,9 +125,7 @@ class RestfulRoutes[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `PATCH /{id}` to update some fields of an item. 404 if missing."""
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.update_one(service, is_documented=is_documented))
+        return self._add(self._crud.update_one, dependency, is_documented=is_documented)
 
     def with_replace_one(
         self,
@@ -144,9 +137,9 @@ class RestfulRoutes[T]:
 
         Answers 404 if it does not exist.
         """
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.replace_one(service, is_documented=is_documented))
+        return self._add(
+            self._crud.replace_one, dependency, is_documented=is_documented
+        )
 
     def with_delete_one(
         self,
@@ -155,9 +148,7 @@ class RestfulRoutes[T]:
         is_documented: bool = True,
     ) -> Self:
         """Add `DELETE /{id}` to delete an item. Answers 404 if it does not exist."""
-        service = self._resolve(dependency)
-
-        return self._add(self._crud.delete_one(service, is_documented=is_documented))
+        return self._add(self._crud.delete_one, dependency, is_documented=is_documented)
 
     def with_sub_resource(self, **names: APIRouter) -> Self:
         """Mount child routers under `/{<name>_id}/<key>` for each keyword argument."""
@@ -184,20 +175,32 @@ class RestfulRoutes[T]:
     def _crud(self) -> CrudRoutes[T]:
         return CrudRoutes(schema=self.schema)
 
-    def _add(self, route: CrudRoute) -> Self:
-        route.add_to(self._routes)
+    def _add(
+        self,
+        operation: Callable[..., CrudRoute],
+        dependency: Dependency[T] | None,
+        *,
+        is_documented: bool,
+    ) -> Self:
+        service = self._resolve(dependency)
+        operation(service, is_documented=is_documented).add_to(self._routes)
 
         return self
 
     def _resolve(self, dependency: Dependency[T] | None) -> type[RestfulResource[T]]:
         """Pick the route's own dependency, else the default one.
 
-        Fails an assertion if neither is set.
+        Raises `ValueError` if neither is set.
         """
         resolved = dependency or self.dependency
-        assert resolved, "One of default or endpoint dependency must be specified"
 
-        return resolved.as_dependable()
+        if resolved:
+            return resolved.as_dependable()
+
+        raise ValueError(
+            f"'{self.schema.name.singular}' has no dependency: pass one to the "
+            "route, or call with_default_dependency before routes()."
+        )
 
 
 @dataclass

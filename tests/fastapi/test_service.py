@@ -27,13 +27,15 @@ def test_should_read_every_item_when_nothing_is_queried() -> None:
     assert list(_EveryItem().read_many(JsonDict())) == ["a", "b"]
 
 
-def test_should_read_every_item_when_the_query_was_not_sent() -> None:
-    assert list(_EveryItem().read_many(JsonDict().with_a(color=None))) == ["a", "b"]
-
-
 def test_should_not_ignore_a_filter_nobody_implemented() -> None:
     with pytest.raises(NotImplementedError):
         _EveryItem().read_many(JsonDict().with_a(color="red"))
+
+
+@pytest.mark.parametrize("value", [0, "", False])
+def test_should_not_take_a_falsy_filter_for_no_filter(value: object) -> None:
+    with pytest.raises(NotImplementedError):
+        _EveryItem().read_many(JsonDict().with_a(color=value))
 
 
 def test_should_filter_with_the_overridden_read_many() -> None:
