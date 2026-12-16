@@ -265,8 +265,9 @@ class RestfulRouter[T](_Router[T]):
     def child_of(self, singular: str, *, plural: str | None = None) -> "ChildRouter[T]":
         """Return the router of a resource nested under the `singular` resource.
 
-        It keeps the router and the default dependency, and it prefixes the OpenAPI
-        model names of schema fields set after this call with the parent name.
+        Whatever was configured on this router before, such as the fields, the default
+        dependency and the tags, carries over. The OpenAPI model names get the parent
+        name as a prefix.
         """
         child = ChildRouter[T](
             name=self.name,
@@ -274,11 +275,11 @@ class RestfulRouter[T](_Router[T]):
             router=self.router,
         )
 
-        # The child carries on from this router, so it takes over the state as it is.
-        # Rebuilding the schema through `with_fields` would rename the models.
-        child._dependency = self._dependency  # noqa: SLF001
+        if self._dependency:
+            child.with_default_dependency(self._dependency)
+
         if hasattr(self, "_schema"):
-            child._schema = self._schema  # noqa: SLF001
+            child.with_fields(self._schema.fields)
 
         return child
 

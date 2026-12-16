@@ -200,20 +200,37 @@ def test_should_prefix_read_many_query_with_the_parent(
     assert _query_model_name(prices) == "ApplePriceReadMany"
 
 
-def test_should_not_prefix_models_of_fields_set_before_the_parent(
+def test_should_prefix_models_of_fields_set_before_the_parent(
     dependency: Dependency[Apple],
 ) -> None:
     prices = (
         RestfulRouter[Apple]
         .named("price")
         .with_fields(PriceFields())
-        .child_of("apple")
         .with_default_dependency(dependency)
+        .child_of("apple")
         .with_read_many(JsonDict().with_a(amount=int))
         .build()
     )
 
-    assert _query_model_name(prices) == "PriceReadMany"
+    assert _query_model_name(prices) == "ApplePriceReadMany"
+
+
+def test_should_keep_the_tags_set_before_the_parent(
+    dependency: Dependency[Apple],
+) -> None:
+    prices = (
+        RestfulRouter[Apple]
+        .named("price")
+        .with_tag(["prices"])
+        .with_fields(PriceFields())
+        .with_default_dependency(dependency)
+        .child_of("apple")
+        .default()
+        .build()
+    )
+
+    assert prices.tags == ["prices"]
 
 
 def test_should_keep_the_dependency_set_before_the_parent(
