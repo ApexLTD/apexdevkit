@@ -1,5 +1,5 @@
 from apexdevkit.fastapi.builder import FastApiBuilder
-from apexdevkit.fastapi.router import ChildRouter, RestfulRouter
+from apexdevkit.fastapi.router import ChildRoutes, RestfulRouter, RestfulRoutes
 from apexdevkit.fastapi.service import (
     RestfulRepository,
     RestfulResource,
@@ -7,10 +7,11 @@ from apexdevkit.fastapi.service import (
 )
 
 __all__ = [
-    "ChildRouter",
+    "ChildRoutes",
     "FastApiBuilder",
     "RestfulRepository",
     "RestfulResource",
     "RestfulRouter",
+    "RestfulRoutes",
     "RestfulService",
 ]

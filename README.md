@@ -161,12 +161,17 @@ app = (
         books=RestfulRouter.named("book")
         .with_fields(BookFields())
         .with_default_dependency(dependency)
+        .routes()
         .default()
         .build()
     )
     .build()
 )
 ```
+
+Configure the router with `.named(...)`, `.with_fields(...)`, `.with_default_dependency(...)` and
+`.with_tag(...)`, then call `.routes()` to start adding routes. For a resource nested under another,
+call `.child_of("parent")` in its place. Fields and the dependency are fixed at that point.
 
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
 `.with_create_one()`, `.with_read_one()`, `.with_read_many()`, `.with_update_one()`,
@@ -176,7 +181,7 @@ calls `RestfulService.read_many`. Without a filter, that reads every item throug
 filter, override `read_many`. Adding any route twice raises `ValueError`, such as
 `.with_read_one(...)` after `.default()`, because only the first route for a method and path is
 ever used.
-`.with_sub_resource(...)` nests a child router.
+`.with_sub_resource(...)` mounts a child router.
 
 Responses use a consistent envelope, for example `POST /books` returns status 201 with:
 

@@ -29,17 +29,17 @@ class Dependency[T](Protocol):  # pragma: no cover
         pass
 
 
-@dataclass
-class _Router[T](ABC):
+@dataclass(frozen=True, kw_only=True)
+class _Routes[T](ABC):
     """Fluent builder of the REST routes of one resource.
 
-    This is what `RestfulRouter` and `ChildRouter` share. They differ only in how
-    the OpenAPI model names are built.
+    This is what `RestfulRoutes` and `ChildRoutes` share. They differ only in how
+    the OpenAPI model names are built. Get one from `RestfulRouter.routes()` or
+    `RestfulRouter.child_of(...)`, which fix the fields and the default dependency.
 
-    Say what an item looks like with `with_fields` or the `fields` argument, and set a
-    default dependency with `with_default_dependency` (or pass a dependency to each
-    route). Then add routes with the `with_*` methods, or `default()`, and finish with
-    `build()` to get the `APIRouter`.
+    Add routes with the `with_*` methods, or `default()`, passing a dependency to a
+    route that should not use the default one, and finish with `build()` to get the
+    `APIRouter`.
 
     Routes (`<name>_id` is the singular name with `-` replaced by `_`):
 
@@ -58,11 +58,9 @@ class _Router[T](ABC):
     """
 
     name: RestfulName
-
-    router: APIRouter = field(default_factory=APIRouter)
-    fields: SchemaFields = field(default_factory=EmptyFields)
-
-    _dependency: Dependency[T] | None = field(init=False, default=None)
+    router: APIRouter
+    fields: SchemaFields
+    dependency: Dependency[T] | None = None
 
     @property
     def endpoints(self) -> RestfulEndpoints:
@@ -88,18 +86,6 @@ class _Router[T](ABC):
         """Path of a single item, such as `/{apple_id}`."""
         return RoutingName(self.name).item_path
 
-    def with_fields(self, value: SchemaFields) -> Self:
-        """Set the schema fields. Until then the models have no fields."""
-        self.fields = value
-
-        return self
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        super().__setattr__(name, value)
-
-        if name == "fields":
-            vars(self).pop("_schema", None)
-
     @cached_property
     def _schema(self) -> RestfulSchema:
         return RestfulSchema(
@@ -112,18 +98,6 @@ class _Router[T](ABC):
     @abstractmethod
     def _schema_generator(self) -> Schema:  # pragma: no cover
         """Names the OpenAPI models of this resource."""
-
-    def with_tag(self, value: list[str | Enum]) -> Self:
-        """Set the OpenAPI tags of every route in this router."""
-        self.router.tags = value
-
-        return self
-
-    def with_default_dependency(self, value: Dependency[T]) -> Self:
-        """Set the dependency used by every route that is not given its own."""
-        self._dependency = value
-
-        return self
 
     def with_create_one(
         self,
@@ -236,14 +210,50 @@ class _Router[T](ABC):
 
         Fails an assertion if neither is set.
         """
-        resolved = dependency or self._dependency
+        resolved = dependency or self.dependency
         assert resolved, "One of default or endpoint dependency must be specified"
 
         return resolved.as_dependable()
 
 
-class RestfulRouter[T](_Router[T]):
-    """The router of a top-level resource. Start with `RestfulRouter.named(...)`."""
+@dataclass(frozen=True, kw_only=True)
+class RestfulRoutes[T](_Routes[T]):
+    """The routes of a top-level resource, from `RestfulRouter.routes()`."""
+
+    @property
+    def _schema_generator(self) -> Schema:
+        return Schema(self.name.singular.capitalize())
+
+
+@dataclass(frozen=True, kw_only=True)
+class ChildRoutes[T](_Routes[T]):
+    """The routes of a resource nested under `parent`, from `RestfulRouter.child_of`."""
+
+    parent: RestfulName
+
+    @property
+    def _schema_generator(self) -> Schema:
+        return Schema(
+            self.parent.singular.capitalize() + self.name.singular.capitalize()
+        )
+
+
+@dataclass
+class RestfulRouter[T]:
+    """Configures the router of one resource. Start with `RestfulRouter.named(...)`.
+
+    Say what an item looks like with `with_fields` or the `fields` argument, set a
+    default dependency with `with_default_dependency` and the OpenAPI tags with
+    `with_tag`. Then say what the resource is: `routes()` for a top-level one, or
+    `child_of(...)` for one nested under another. Each returns the builder that adds
+    the routes, with what was configured here fixed.
+    """
+
+    name: RestfulName
+    router: APIRouter = field(default_factory=APIRouter)
+    fields: SchemaFields = field(default_factory=EmptyFields)
+
+    _dependency: Dependency[T] | None = field(init=False, default=None)
 
     @classmethod
     def named(cls, singular: str, *, plural: str | None = None) -> "RestfulRouter[T]":
@@ -253,38 +263,42 @@ class RestfulRouter[T](_Router[T]):
 
         return cls(RestfulName(singular))
 
-    def child_of(self, singular: str, *, plural: str | None = None) -> "ChildRouter[T]":
-        """Return the router of a resource nested under the `singular` resource.
+    def with_fields(self, value: SchemaFields) -> Self:
+        """Set the schema fields. Until then the models have no fields."""
+        self.fields = value
 
-        Whatever was configured on this router before, such as the fields, the default
-        dependency and the tags, carries over. The OpenAPI model names get the parent
-        name as a prefix.
+        return self
+
+    def with_tag(self, value: list[str | Enum]) -> Self:
+        """Set the OpenAPI tags of every route in this router."""
+        self.router.tags = value
+
+        return self
+
+    def with_default_dependency(self, value: Dependency[T]) -> Self:
+        """Set the dependency used by every route that is not given its own."""
+        self._dependency = value
+
+        return self
+
+    def routes(self) -> RestfulRoutes[T]:
+        """Return the builder of the routes of a top-level resource."""
+        return RestfulRoutes[T](
+            name=self.name,
+            router=self.router,
+            fields=self.fields,
+            dependency=self._dependency,
+        )
+
+    def child_of(self, singular: str, *, plural: str | None = None) -> ChildRoutes[T]:
+        """Return the builder of the routes of a resource nested under `singular`.
+
+        The OpenAPI model names get the parent name as a prefix.
         """
-        child = ChildRouter[T](
+        return ChildRoutes[T](
             name=self.name,
             parent=RestfulName(singular, plural or ""),
             router=self.router,
             fields=self.fields,
-        )
-
-        if self._dependency:
-            child.with_default_dependency(self._dependency)
-
-        return child
-
-    @property
-    def _schema_generator(self) -> Schema:
-        return Schema(self.name.singular.capitalize())
-
-
-@dataclass
-class ChildRouter[T](_Router[T]):
-    """The router of a resource nested under `parent`, from `RestfulRouter.child_of`."""
-
-    parent: RestfulName = field(kw_only=True)
-
-    @property
-    def _schema_generator(self) -> Schema:
-        return Schema(
-            self.parent.singular.capitalize() + self.name.singular.capitalize()
+            dependency=self._dependency,
         )

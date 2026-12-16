@@ -37,6 +37,7 @@ def setup(service: RestfulService[Apple] | None = None) -> FastAPI:
             apples=RestfulRouter.named("apple")
             .with_fields(AppleFields())
             .with_default_dependency(dependency)
+            .routes()
             .with_read_one()
             .with_create_one()
             .with_update_one()
@@ -45,9 +46,9 @@ def setup(service: RestfulService[Apple] | None = None) -> FastAPI:
             .with_read_many()
             .with_sub_resource(
                 prices=RestfulRouter.named("price")
-                .child_of("apple")
                 .with_fields(PriceFields())
                 .with_default_dependency(dependency)
+                .child_of("apple")
                 .default()
                 .build()
             )
@@ -87,12 +88,13 @@ def alt_setup(using: Dependency[Any]) -> FastAPI:
                 RestfulRouter.named("apple")
                 .with_fields(AppleFields())
                 .with_default_dependency(using)
+                .routes()
                 .with_sub_resource(
                     prices=(
                         RestfulRouter.named("price")
-                        .child_of("apple")
                         .with_fields(PriceFields())
                         .with_default_dependency(using)
+                        .child_of("apple")
                         .default()
                         .build()
                     )
