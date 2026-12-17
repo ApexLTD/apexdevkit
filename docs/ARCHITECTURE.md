@@ -74,6 +74,17 @@ and type-checked), `tests/approvals/` (golden-file SQL/schema output), `tests/ap
 and `tests/fastapi/resource/conftest.py` overrides `read_many` to filter by color). Fake-data
 helpers: `tests/forge.py`.
 
+## Consumers
+
+Reports on how real projects use the library live in `docs/consumers/`, one file per project:
+
+- [`delivery`](consumers/delivery.md): FastAPI + SQLite service, migrated from 2.6.5 to 2.9.2.
+  Lists which symbols it imports and which it does not.
+
+Before a breaking change, read the reports there to see who depends on the feature and what
+the change costs them. Add a report when a project migrates; counts are import occurrences,
+not call counts.
+
 ## Gotchas
 
 - Version in `pyproject.toml` is bumped by CI after merge, do not touch it. A breaking change is
