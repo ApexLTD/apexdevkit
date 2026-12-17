@@ -7,10 +7,11 @@ from .database import (
     DatabaseCommand,
 )
 from .decorator import BruteForceBatch, NoRepository, RepositoryDecorator
-from .interface import Entity, Repository
+from .interface import BatchRepository, Entity, Repository
 from .mixin import ContainsMixin
 
 __all__ = [
+    "BatchRepository",
     "BruteForceBatch",
     "Connection",
     "ConnectionContextManager",

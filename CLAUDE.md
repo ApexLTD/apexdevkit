@@ -124,10 +124,10 @@ Branch from fresh `main`, then `git push -u origin <branch>` and `gh pr create`.
 remote branch by itself. CI then adds a "Bump Version" commit, so `git pull --ff-only` on `main`
 and rebase any unmerged local branch onto it. `poetry` is the global install, it is not in `.venv`.
 
-## Baseline (verified 2026-12-15, clean `main`, via `codex`)
+## Baseline (verified 2026-12-17, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 119 files, including tests). `codex test unit`:
-351 passed, none skipped, about 4 s, total coverage 98%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 121 files, including tests). `codex test unit`:
+360 passed, none skipped, about 4 s, total coverage 98%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo

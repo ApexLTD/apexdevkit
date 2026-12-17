@@ -50,6 +50,14 @@ class RestfulResource[T]:
 
     @dataclass(kw_only=True)
     class Builder[BT](ABC):
+        """Builds the `RestfulResource` of one request. Implement `service`.
+
+        `DependableBuilder` calls `with_user` when it was given a user extractor and
+        `with_parent` when it was given the parent's name, both before `build`. A
+        subclass may override either, call `super()` and then read `self.user` or
+        `self.parent_id`, the parent's id from the path. Both are unset until then.
+        """
+
         formatter: Formatter[Mapping[str, Any], BT]
 
         parent_id: str = field(init=False)
