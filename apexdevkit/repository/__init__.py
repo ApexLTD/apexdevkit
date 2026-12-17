@@ -1,4 +1,5 @@
 from .core import (
+    BatchRepository,
     BruteForceBatch,
     Connection,
     Connector,
@@ -20,6 +21,7 @@ from .mssql import MsSqlRepository
 from .sqlite import SqliteRepository
 
 __all__ = [
+    "BatchRepository",
     "BruteForceBatch",
     "CacheMixin",
     "Connection",

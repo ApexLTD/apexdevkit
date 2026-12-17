@@ -26,8 +26,8 @@ poetry add apexdevkit
 
 | Package / module | What it provides |
 |---|---|
-| `apexdevkit.repository` | `Entity`, the `Repository` protocol, `Database` and `DatabaseCommand`, plus `InMemoryRepository`, `SqliteRepository` and `MsSqlRepository`. SQL building blocks are in `apexdevkit.repository.sql` |
-| `apexdevkit.fastapi` | `FastApiBuilder`, `RestfulRouter`, `RestfulService` / `RestfulRepository` / `RestfulResource`, plus `dependable` and `schema` helpers |
+| `apexdevkit.repository` | `Entity`, the `Repository` and `BatchRepository` protocols, `Database` and `DatabaseCommand`, plus `InMemoryRepository`, `SqliteRepository` and `MsSqlRepository`. SQL building blocks are in `apexdevkit.repository.sql` |
+| `apexdevkit.fastapi` | `FastApiBuilder`, `RestfulRouter`, `RestfulService` / `RestfulRepository` / `RestfulResource`, `SchemaFields`, `RestfulName` and `DependableBuilder`. The rest of the `dependable` and `schema` helpers stay in their modules |
 | `apexdevkit.formatter` | `Formatter` implementations that convert between raw mappings and objects (dataclass, enum, list, alias, pickle) |
 | `apexdevkit.error` | `ExistsError`, `DoesNotExistError`, `ForbiddenError` and `ApiError`, mapped to HTTP responses by the builder |
 | `apexdevkit.server` | `UvicornServer`, `Sentry` and `LoggingConfig`, configured from environment variables |
