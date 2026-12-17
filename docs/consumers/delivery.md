@@ -3,12 +3,10 @@
 Written 2026-12-17 by the delivery-project session, after migrating 2.6.5 -> 2.9.2 (PR #669,
 merged as `f04434a`). Audience: the session/maintainer working on `D:\ApexProjects\apexdevkit`.
 
-## Instruction for the receiving session
-Copy this file into the library repo, so it outlives the session, e.g.
-`apexdevkit/docs/consumers/delivery.md` (create the folder if needed), and link it from
-`docs/ARCHITECTURE.md`. Use it before any breaking change: it shows which features a real
-consumer depends on. Counts are *import occurrences* (AST scan of `from apexdevkit... import X`),
-not call counts. Scope: 25 source files and 19 test files import apexdevkit.
+## About this report
+Counts are *import occurrences* (AST scan of `from apexdevkit... import X`), not call counts.
+Scope: 25 source files and 19 test files import apexdevkit. Use it before any breaking change:
+it shows which features a real consumer depends on.
 
 ## What delivery uses apexdevkit for
 A small FastAPI + SQLite service (4 resources: product, price, remainder, branch; ~3.5k LOC).
