@@ -126,8 +126,8 @@ and rebase any unmerged local branch onto it. `poetry` is the global install, it
 
 ## Baseline (verified 2026-12-17, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 120 files, including tests). `codex test unit`:
-355 passed, none skipped, about 4 s, total coverage 98%. Anything failing now is a
+`codex lint`: ruff and mypy pass (mypy checks 121 files, including tests). `codex test unit`:
+360 passed, none skipped, about 4 s, total coverage 98%. Anything failing now is a
 regression from your change.
 
 ## Working rules for this repo
