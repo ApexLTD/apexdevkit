@@ -4,9 +4,11 @@ Written 2026-12-17 by the delivery-project session, after migrating 2.6.5 -> 2.9
 merged as `f04434a`). Audience: the session/maintainer working on `D:\ApexProjects\apexdevkit`.
 
 ## About this report
-Counts are *import occurrences* (AST scan of `from apexdevkit... import X`), not call counts.
-Scope: 25 source files and 19 test files import apexdevkit. Use it before any breaking change:
-it shows which features a real consumer depends on.
+Corrected 2026-12-17 after the apexdevkit session's review (see "Corrections" at the end).
+The usage table counts *import occurrences* (AST scan of `from apexdevkit... import X`, 129 rows);
+the router-chain and "Other" sections are *call counts* from grep. Scope: 25 source files and
+19 test files import apexdevkit. Use it before any breaking change: it shows which features a
+real consumer depends on.
 
 ## What delivery uses apexdevkit for
 A small FastAPI + SQLite service (4 resources: product, price, remainder, branch; ~3.5k LOC).
@@ -37,7 +39,7 @@ Use cases:
 | repository.Database | 4 | 1 |
 | observer.Subscriber | 3 | 0 |
 | repository.InMemoryRepository | 3 | 1 |
-| fastapi.RestfulService | 3 | 0 |
+| fastapi.RestfulService (3 via package + 1 via `fastapi.service`) | 4 | 0 |
 | repository.DatabaseCommand | 3 | 0 |
 | formatter.PreSetFormatter | 2 | 4 |
 | error.ForbiddenError / DoesNotExistError | 2 / 1 | 0 / 5 |
@@ -47,7 +49,7 @@ Use cases:
 | fastapi.RestfulRepository, name.RestfulName, server.UvicornServer, mssql.MsSqlConnector, sql.SqlTable, formatter.Formatter | 1 each | RestfulName 7 |
 | testing.RestRequest / RestTransport | 0 | 7 / 7 |
 
-Totals: 32 distinct symbols from 16 modules in src; 11 symbols from 6 modules in tests.
+Totals: 30 distinct names (32 `module.name` pairs; `RestfulRouter` and `RestfulService` appear under two paths) from 16 modules in src; 11 symbols from 6 modules in tests.
 
 ### Router chain (config.py + bolt factory), call counts
 `build` 10, `with_fields` 7, `with_default_dependency` 7, `with_read_many` 7 (two with
@@ -73,15 +75,38 @@ hooks `on_create` 8 / `on_delete` 2 / `on_change` 2, `notify_*` 6, `attach` 4,
 - OpenAPI diff was exactly 5 summaries "Read All"->"Read Many"; routes, plurals and SQL unchanged
   (all four plurals are regular words).
 - The migration prompt's pitfalls were accurate. Not hit: duplicate routes, `read_many(query)` KeyError,
-  `Entity.make/load/formatter` clash. Note: delivery's entities *define* `make`/`load` classmethods
-  with their own signatures and mypy-strict + tests still pass on 2.9.2. Worth confirming that is
-  intended compatibility rather than luck.
-- Footgun: forgetting `with_fields` no longer fails (prompt pitfall 9); delivery has no guard.
+  `Entity.make/load/formatter` clash. 7 Entity subclasses (Branch, Price, PriceUpdate, Product,
+  Remainder, RemainderUpdate, BoltBranch) override `make` and `load` with parameters identical to
+  the library's (`make(cls, using)`, `load(cls, raw)`); only the return type is narrowed from `Self`,
+  which is why mypy strict passes. `BoltRegion` defines the same pair but is a plain dataclass.
+  Caveat: `Price.load` builds a custom `DataclassFormatter` (nested `Amount`, `UnitType`) and does
+  not override `formatter()`, so library code calling `cls.formatter()` on it would skip that
+  customisation. Delivery never does (REST passes `DataclassFormatter(X)` explicitly).
+- Footgun: forgetting `with_fields` no longer fails (prompt pitfall 9); delivery has no guard. A guard that raises for item routes without
+  `with_fields` would NOT fire in delivery: all 7 routers (4 top-level, 2 nested, 1 Bolt) call
+  `with_fields` before `.routes()`/`.child_of()` and each has item routes.
 - `pip check` reports the *installed* project metadata (`apexdevkit==2.6.*`) until reinstall; harmless.
 - Consumer-side finding unrelated to the library: two approval tests had no `.verify()` call
   (pytest-apex 0.4 `ApprovalCase.json().mapping(...)` returns a verifier and asserts nothing until
   `.verify()`). Consider making the unverified builder fail/warn on garbage collection, or document
   it loudly in pytest-apex.
-- Suggestion: import paths are inconsistent (`apexdevkit.repository.core.interface.BatchRepository`
-  must be deep-imported; `RestfulRouter` importable from two paths). Re-exporting `BatchRepository`
-  from `apexdevkit.repository` would remove the only deep import here.
+- Suggestion: import paths are inconsistent. Deep-only imports (not in any package `__all__`),
+  source/tests: `fastapi.name.RestfulName` 1/7, `fastapi.schema.SchemaFields` 5/0,
+  `fastapi.dependable.DependableBuilder` 2/0, `repository.core.interface.BatchRepository` 4/0
+  (all under `TYPE_CHECKING`), plus backend-specific `repository.sql.SqlField` 2, `SqlTable` 1,
+  `repository.sqlite.AutoSqliteTable` 2, `repository.mssql.MsSqlConnector` 1. Re-exporting the
+  first four would remove most deep imports here. Symbols imported from both a package and a
+  submodule: `RestfulRouter` (package in `runner/config.py`, `.router` in the Bolt factory),
+  `RestfulService` (3 package, 1 `.service`), `SqliteRepository` (2 package in src, 4 `.sqlite` in tests).
+- Error message: `.with_create_one()` before `.routes()` raises a bare
+  `AttributeError: 'RestfulRouter' object has no attribute 'with_create_one'`. A `__getattr__` hint
+  ("call `.routes()` or `.child_of(...)` first") would help 2.6 consumers.
+- Undocumented contract: `RestfulResource.Builder.with_parent` (delivery subclasses it for the
+  nested price/remainder routes and reads `self.parent_id` after `super().with_parent(...)`).
+- `RestfulService.read_all` remains the override point for unfiltered lists (default `read_many`
+  delegates to it); a README line would stop people deleting it.
+
+## Corrections (2026-12-17)
+Earlier version claimed delivery's `make`/`load` overrides had "different signatures" (wrong, see
+above), that `BatchRepository` was the only deep import (wrong, see table), and counted
+`RestfulService` as 3 (4 with the `.service` path) and 32 distinct symbols (30 by name).
