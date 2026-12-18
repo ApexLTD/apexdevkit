@@ -248,7 +248,7 @@ set `PYTHONUTF8=1` if `codex` fails with a `UnicodeEncodeError` when its output 
 
 ### Releases
 
-Every merge to `main` publishes a new patch version to PyPI automatically and adds a
-"Bump Version" commit. Don't change the `version` in `pyproject.toml` by hand, except that a
-breaking change bumps the minor version in its own pull request (`poetry version minor`), so that
-users who stay on the current minor are not affected. The release that follows is then `X.Y.1`.
+Merging to `main` does not release. A release is made on demand by publishing a GitHub Release
+tagged `vX.Y.Z`, which builds and publishes that version to PyPI (see `RELEASING.md`). The `version`
+in `pyproject.toml` is a placeholder (`0.0.0`); the tag is the only version source. A breaking change
+gets a new minor or major version, so that users who stay on the current minor are not affected.

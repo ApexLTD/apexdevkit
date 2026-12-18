@@ -76,8 +76,8 @@ helpers: `tests/forge.py`.
 
 ## Gotchas
 
-- Version in `pyproject.toml` is bumped by CI after merge, do not touch it. A breaking change is
-  the exception: it gets one `poetry version minor` in its own PR (see `CLAUDE.md`).
+- Version in `pyproject.toml` is the placeholder `0.0.0`; the version comes from the GitHub Release
+  tag (see `RELEASING.md`). Do not touch it.
 - FastAPI is not pinned (`fastapi = "*"`), the lockfile has 0.168. There `include_router` stores one
   `_IncludedRouter` object instead of flat routes, so `UniqueRoutes` only sees routes added
   directly to the router. Mounting the same sub-resource twice is not caught.
