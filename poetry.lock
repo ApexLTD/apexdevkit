@@ -60,14 +60,14 @@ trio = ["trio (>=0.32.0)"]
 
 [[package]]
 name = "apexcodexpy"
-version = "0.10.0"
+version = "0.11.0"
 description = "The Non-Destructive Configuration Steward for Python Projects."
 optional = false
 python-versions = "<4,>=3.11"
 groups = ["dev"]
 files = [
-    {file = "apexcodexpy-0.10.0-py3-none-any.whl", hash = "sha256:2952d4af713d3d09effa4554ea9e06b49b221c6414aea67323f2e7d3d528a760"},
-    {file = "apexcodexpy-0.10.0.tar.gz", hash = "sha256:72bb75e5961eb8d66cb31ac4846ed88d3c7bc4429049846c824e84ebd03c289d"},
+    {file = "apexcodexpy-0.11.0-py3-none-any.whl", hash = "sha256:ec51fd37f903af2e3b92b9edde4092f0e3a67085c68f37f0a4a5ca7a41c09e22"},
+    {file = "apexcodexpy-0.11.0.tar.gz", hash = "sha256:1c55e46d4fbeef9ece0f6ace835493be96eb8a62b679a13e9d5d8bf8d1c5079b"},
 ]
 
 [package.dependencies]
@@ -2076,4 +2076,4 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4"
-content-hash = "3703a7b1a1665dd1468a5a1b85569c935d7ea7da827e2aa718bbb0d3963d5577"
+content-hash = "600960460f6673fe1a221f054ec97412fe2cbc158aa58c640623ef83bbb27425"
