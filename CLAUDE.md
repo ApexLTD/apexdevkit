@@ -151,6 +151,6 @@ regression from your change.
 - Never print or commit `.env` files, tokens, local databases or logs. No machine-specific paths in committed files.
 - Add a test with every fix and make sure it can fail. Approval tests end in `.verify()`; approve once, never loop.
 - `core` must not import `infra`. Prefer fakes (`tests/doubles.py`, `tests/fake.py`) over mocks. SQL uses parameters, never string-built queries.
-- If `.github/workflows/package.yml` publishes on every push to `main`, never bump the version yourself and merge non-releasing PRs with `[skip ci]`. Publishing to a package index is permanent: ask first.
+- A library is released only by publishing a GitHub Release `vX.Y.Z` (`package.yml`); merging to `main` does not release, and the placeholder version in `pyproject.toml` is never bumped. Publishing to a package index is permanent: ask first.
 - Details: apexcodexpy `docs/standards/` (`STANDARDS.md`, `AGENT-GUIDE.md`).
 <!-- apex-standards:end -->
