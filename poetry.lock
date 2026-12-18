@@ -60,14 +60,14 @@ trio = ["trio (>=0.32.0)"]
 
 [[package]]
 name = "apexcodexpy"
-version = "0.11.1"
+version = "0.11.2"
 description = "The Non-Destructive Configuration Steward for Python Projects."
 optional = false
 python-versions = "<4,>=3.11"
 groups = ["dev"]
 files = [
-    {file = "apexcodexpy-0.11.1-py3-none-any.whl", hash = "sha256:9fc9a4faba91a6ea4c21dc878902791c64bafaadc42c4b51549853da60567b4d"},
-    {file = "apexcodexpy-0.11.1.tar.gz", hash = "sha256:e9b288f06e3cb66c0bbb42f296253307d746b22d005d595314a8bd6900665d6c"},
+    {file = "apexcodexpy-0.11.2-py3-none-any.whl", hash = "sha256:6e6f6cd49ebda7ced4799ef4ea2c804264742d478e320f77493905034ac30e91"},
+    {file = "apexcodexpy-0.11.2.tar.gz", hash = "sha256:9f8de73a1fafe5fc0f8e4e05e8dc4a2deb5043f4b294cc0787d96e37360bf93f"},
 ]
 
 [package.dependencies]
