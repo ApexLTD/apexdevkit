@@ -33,15 +33,15 @@ On push to `main`, `package.yml` bumps the patch version, publishes to PyPI and 
 is a breaking change: it gets a deliberate minor bump in its own PR with `poetry version minor`
 (a maintainer decision, so users who stay on the previous minor are not affected). Because CI then
 runs `poetry version patch`, the first published release of that minor is `X.Y.1`, not `X.Y.0`.
-The `[tool.ruff]` and `[tool.mypy]` sections of `pyproject.toml` are injected by `codex sync`
-("Inject standards into pyproject TOML file"; running it on a copy of the current file changes
-nothing, so the file is in sync). `codex sync` merges the shared standards into the project's
-config instead of overwriting it: project-specific additions survive (tested on a copy with extra
-`select` rules `S102` and `S307`, now in `pyproject.toml`). So a project-only rule can live in
-`pyproject.toml` until it moves to the shared standards. Still ask before hand-editing these
-sections, and test any change with `codex sync -p <folder holding a copy named pyproject.toml>`
-first (`-p` takes a folder). Removing an entry from the mypy `exclude` list was tested that
-way: the sync did not add it back. Untested: changing or removing other rules the standards
+The `[tool.ruff]` and `[tool.mypy]` sections of `pyproject.toml` are injected by `codex fix`
+(which then runs `pyproject-fmt`, `ruff format` and `ruff check --fix`). `codex sync` only
+regenerates the workflow files; it does not touch `pyproject.toml`. `codex fix` merges the shared
+standards into the project's config instead of overwriting it: a project-only rule (here `S102`
+and `S307`) survives, tested on a copy with an extra `select` rule. So a project-only rule can
+live in `pyproject.toml` until it moves to the shared standards. Still ask before hand-editing
+these sections, and test any change by running `codex fix -p <folder holding a copy named
+pyproject.toml>` first (`-p` takes a folder; the copy is reformatted by pyproject-fmt). Untested:
+removing an entry from the mypy `exclude` list, and changing or removing other rules the standards
 already set.
 
 ## Conventions
