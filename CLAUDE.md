@@ -121,14 +121,13 @@ already set.
 
 Branch from fresh `main`, then `git push -u origin <branch>` and `gh pr create`. Wait with
 `gh pr checks <n> --watch`, then squash-merge (`gh pr merge <n> --squash`). GitHub deletes the
-remote branch by itself. CI then adds a "Bump Version" commit, so `git pull --ff-only` on `main`
-and rebase any unmerged local branch onto it. `poetry` is the global install, it is not in `.venv`.
+remote branch by itself. Then `git pull --ff-only` on `main` and rebase any unmerged local branch
+onto it. `poetry` is the global install, it is not in `.venv`.
 
-## Baseline (verified 2026-12-17, via `codex`)
+## Baseline (verified 2026-12-18, via `codex`)
 
-`codex lint`: ruff and mypy pass (mypy checks 121 files, including tests). `codex test unit`:
-360 passed, none skipped, about 4 s, total coverage 98%. Anything failing now is a
-regression from your change.
+`codex lint` and `codex test unit` pass on `main`. Anything failing now is a regression from your
+change.
 
 ## Working rules for this repo
 
