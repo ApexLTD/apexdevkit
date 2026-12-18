@@ -20,7 +20,7 @@ sentry-sdk = { extras = [ "fastapi" ], version = "3.*" }
 uvicorn = "*"
 
 [tool.poetry.group.dev.dependencies]
-apexcodexpy = "0.8.*"
+apexcodexpy = "0.10.*"
 pytest = "*"
 pytest-apex = "0.4.*"
 
