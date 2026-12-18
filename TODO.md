@@ -10,4 +10,3 @@ Open maintenance items. Verify before acting.
 - [ ] Baseline 2026-12-18: tests pass (360 passed in 3.67s); ruff and mypy clean.
 - [ ] Size: ~4153 source lines, 69 test files (tracked).
 
-## Repo-specific
