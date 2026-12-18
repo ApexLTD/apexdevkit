@@ -7,6 +7,6 @@ Open maintenance items. Verify before acting.
 
 ## Quality
 - [ ] vulture (80% confidence) reports 3 possibly unused definitions.
-- [ ] Baseline 2026-12-18: tests pass (360 passed in 3.67s); ruff and mypy clean.
-- [ ] Size: ~4153 source lines, 69 test files (tracked).
+- [x] Baseline 2026-12-18: lint and unit tests pass (re-run after the apexcodexpy 0.11.2 upgrade). Counts are not recorded here; run `codex test unit --ai`.
+- [ ] Size: ~4153 source lines.
 
