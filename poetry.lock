@@ -1565,14 +1565,14 @@ dev = ["argcomplete", "asynctest ; python_version < \"3.11\"", "attrs (>=23.1)",
 
 [[package]]
 name = "pytest-apex"
-version = "0.4.2"
+version = "0.4.3"
 description = "Shared pytest fixtures"
 optional = false
 python-versions = "<4,>=3.13"
 groups = ["dev"]
 files = [
-    {file = "pytest_apex-0.4.2-py3-none-any.whl", hash = "sha256:6dc8638bce38505d1bf5cafd7adaa13cb59c24fbf78f504fc50ab62759c9e879"},
-    {file = "pytest_apex-0.4.2.tar.gz", hash = "sha256:1be56aa60ae00c043e91a756b14df0aa2ec27e44c61b701a025fc92d3b1a4196"},
+    {file = "pytest_apex-0.4.3-py3-none-any.whl", hash = "sha256:fcb23aedc22b98928ade6aab003da554788b4bfa00e7707d1a381edcf8257c70"},
+    {file = "pytest_apex-0.4.3.tar.gz", hash = "sha256:5ca5212ce0442da7630e009f9ad5db37884c077f81679338ab4ff730836b7af8"},
 ]
 
 [package.dependencies]

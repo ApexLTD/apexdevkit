@@ -161,3 +161,6 @@ cython_debug/
 # Local db(s)
 *.db
 *.sqlite
+
+# approvaltests scratch
+.approval_tests_temp/
