@@ -100,8 +100,7 @@ already set.
   1. Run the tests and read the diff of the changed approved files. Make sure it is intended.
   2. Run `.venv/Scripts/approve` once (it approves pending files one time, no looping).
   3. Rerun the tests. If they still fail after one or two rounds, stop: that is a real bug, so
-     investigate or report it. Never loop on `approve` (`make approve-unsafe` can run forever;
-     leave that Makefile target alone, humans use it).
+     investigate or report it. Never loop on `approve`.
 - Shared helpers: `tests/forge.py` (`forge` session fixture, fake data), `tests/forgers.py`,
   `tests/entities.py`, `tests/repository/tester.py`, and the `tests/appler/` sample app.
 - `tests/repository/conftest.py` creates `test.db` (SQLite file) and removes it afterwards.
