@@ -3,7 +3,6 @@
 Open maintenance items. Verify before acting.
 
 ## Dependencies
-- [ ] Other outdated top-level packages: fastapi 0.168.1->0.168.3.
 
 ## Quality
 - [ ] vulture (80% confidence) reports 3 possibly unused definitions.
