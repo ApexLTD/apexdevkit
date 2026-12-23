@@ -20,7 +20,7 @@ sentry-sdk = { extras = [ "fastapi" ], version = "3.*" }
 uvicorn = "*"
 
 [tool.poetry.group.dev.dependencies]
-apexcodexpy = "0.14.*"
+apexcodexpy = "0.15.*"
 pytest = "*"
 pytest-apex = "0.4.*"
 
@@ -86,10 +86,12 @@ exclude = [
     "apexdevkit/fastapi/dependable.py",
     "apexdevkit/fastapi/endpoints.py",
 ]
-ignore_missing_imports = true
 strict = true
 pretty = true
 show_error_codes = true
+disable_error_code = [
+    "import-untyped",
+]
 
 [tool.pytest]
 env = [
