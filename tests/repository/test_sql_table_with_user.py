@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+from typing import Any
+
 import pytest
 
 from apexdevkit.repository.core import DatabaseCommand
@@ -46,7 +49,15 @@ class FakeTable(SqlTable[Object]):
         return DatabaseCommand(value="Some Sql")
 
 
-WRAPPER = "EXECUTE AS USER = 'Blake'\nSome Sql\nREVERT"
+@dataclass(frozen=True)
+class FakeTableWithPayload(FakeTable):
+    payload: Any
+
+    def select_all(self) -> DatabaseCommand:
+        return DatabaseCommand(value="Some Sql", payload=self.payload)
+
+
+WRAPPER = "EXECUTE AS USER = %(execute_as_user)s\nSome Sql\nREVERT"
 
 
 @pytest.fixture
@@ -57,6 +68,38 @@ def table() -> Subject:
 def test_should_reject_empty_username() -> None:
     with pytest.raises(ValueError, match="Username must be provided"):
         TableWithUser[Object](name="", inner=FakeTable())
+
+
+@pytest.mark.parametrize("name", ["Blake", "O'Blake"])
+def test_should_pass_username_as_parameter(name: str) -> None:
+    command = TableWithUser[Object](name=name, inner=FakeTable()).select_all()
+
+    assert command.sql == WRAPPER
+    assert command.payload == {"execute_as_user": name}
+
+
+def test_should_keep_payload() -> None:
+    payload = {"id": "1"}
+    inner = FakeTableWithPayload(payload)
+
+    command = TableWithUser[Object](name="Blake", inner=inner).select_all()
+
+    assert command.payload == {"id": "1", "execute_as_user": "Blake"}
+    assert payload == {"id": "1"}
+
+
+def test_should_reject_reserved_payload_key() -> None:
+    inner = FakeTableWithPayload({"execute_as_user": "Drake"})
+
+    with pytest.raises(ValueError, match="'execute_as_user' is reserved"):
+        TableWithUser[Object](name="Blake", inner=inner).select_all()
+
+
+def test_should_reject_payload_without_keys() -> None:
+    inner = FakeTableWithPayload(["1"])
+
+    with pytest.raises(TypeError, match="must be a mapping"):
+        TableWithUser[Object](name="Blake", inner=inner).select_all()
 
 
 def test_count_all(table: Subject) -> None:

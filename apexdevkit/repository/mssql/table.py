@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Self
 
@@ -17,7 +18,7 @@ from .placeholders import MsSqlKeyPlaceholder, MsSqlPlaceholder
 from .template import MsSqlTemplates
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable
 
     from apexdevkit.formatter import Formatter
 
@@ -76,6 +77,9 @@ class AutoMsSqlTable:
         )
 
 
+_USER_KEY = "execute_as_user"
+
+
 @dataclass(frozen=True, kw_only=True)
 class TableWithUser[T](SqlTableWrapper[T]):
     name: str
@@ -85,13 +89,19 @@ class TableWithUser[T](SqlTableWrapper[T]):
             raise ValueError("Username must be provided!")
 
     def wrap(self, command: DatabaseCommand) -> DatabaseCommand:
+        if not isinstance(command.payload, Mapping):
+            raise TypeError("Payload must be a mapping to run as a user.")
+
+        if _USER_KEY in command.payload:
+            raise ValueError(f"Payload key '{_USER_KEY}' is reserved.")
+
         return DatabaseCommand(
             "\n".join(
                 [
-                    f"EXECUTE AS USER = '{self.name}'",
+                    f"EXECUTE AS USER = %({_USER_KEY})s",
                     command.sql,
                     "REVERT",
                 ]
             ),
-            payload=command.payload,
+            payload={**command.payload, _USER_KEY: self.name},
         )
