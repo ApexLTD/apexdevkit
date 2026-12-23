@@ -33,16 +33,15 @@ Releases are on demand: publishing a GitHub Release `vX.Y.Z` runs `package.yml` 
 does not release. `pyproject.toml` keeps the placeholder version `0.0.0`; never bump it. A breaking
 change gets a new minor (or major) version at release time, so users who stay on the previous minor
 are not affected. See [RELEASING.md](RELEASING.md).
-The `[tool.ruff]` and `[tool.mypy]` sections of `pyproject.toml` are injected by `codex fix`
-(which then runs `pyproject-fmt`, `ruff format` and `ruff check --fix`). `codex sync` only
-regenerates the workflow files; it does not touch `pyproject.toml`. `codex fix` merges the shared
-standards into the project's config instead of overwriting it: a project-only rule (here `S102`
-and `S307`) survives, tested on a copy with an extra `select` rule. So a project-only rule can
-live in `pyproject.toml` until it moves to the shared standards. Still ask before hand-editing
-these sections, and test any change by running `codex fix -p <folder holding a copy named
-pyproject.toml>` first (`-p` takes a folder; the copy is reformatted by pyproject-fmt). Untested:
-removing an entry from the mypy `exclude` list, and changing or removing other rules the standards
-already set.
+The shared ruff, mypy, coverage and deptry settings in `pyproject.toml` are written by both
+`codex sync` and `codex fix` (since apexcodexpy 0.15; `codex fix` then also runs `pyproject-fmt`,
+`ruff format` and `ruff check --fix`). Both merge the shared standards into the project's config
+instead of overwriting it: a project-only rule (here `S102` and `S307`) survives, tested on a
+copy with an extra `select` rule. So a project-only rule can live in `pyproject.toml` until it
+moves to the shared standards. Still ask before hand-editing these sections, and test any change
+by running `codex fix -p <folder holding a copy named pyproject.toml>` first (`-p` takes a
+folder; the copy is reformatted by pyproject-fmt). Untested: removing an entry from the mypy
+`exclude` list, and changing or removing other rules the standards already set.
 
 ## Conventions
 
