@@ -22,7 +22,7 @@ uvicorn = "*"
 [tool.poetry.group.dev.dependencies]
 apexcodexpy = "0.15.*"
 pytest = "*"
-pytest-apex = "0.4.*"
+pytest-apex = "0.5.*"
 
 [tool.ruff]
 extend-exclude = [
