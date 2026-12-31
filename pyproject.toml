@@ -1,28 +1,25 @@
+[build-system]
+build-backend = "uv_build"
+requires = [ "uv-build>=0.14,<0.15" ]
+
 [project]
 name = "apexdevkit"
 version = "0.0.0"
 description = "Apex Development Tools for python."
 readme = "README.md"
+license-files = [ "LICENSE" ]
 authors = [
     { name = "Apex Dev", email = "dev@apex.ge" },
 ]
 requires-python = ">=3.13,<4"
-dynamic = [
-    "dependencies",
-]
+dependencies = [ "fastapi", "pydantic", "pymssql==2.*", "pypebbles==0.5.*", "sentry-sdk[fastapi]==3.*", "uvicorn" ]
 
-[tool.poetry.dependencies]
-fastapi = "*"
-pydantic = "*"
-pymssql = "2.*"
-pypebbles = "0.5.*"
-sentry-sdk = { extras = [ "fastapi" ], version = "3.*" }
-uvicorn = "*"
+[dependency-groups]
+dev = [ "apexcodexpy==0.16.*", "pytest", "pytest-apex==0.5.*" ]
 
-[tool.poetry.group.dev.dependencies]
-apexcodexpy = "0.15.*"
-pytest = "*"
-pytest-apex = "0.5.*"
+[tool.uv.build-backend]
+module-name = "apexdevkit"
+module-root = ""
 
 [tool.ruff]
 extend-exclude = [
@@ -86,12 +83,12 @@ exclude = [
     "apexdevkit/fastapi/dependable.py",
     "apexdevkit/fastapi/endpoints.py",
 ]
-strict = true
-pretty = true
-show_error_codes = true
 disable_error_code = [
     "import-untyped",
 ]
+strict = true
+pretty = true
+show_error_codes = true
 
 [tool.pytest]
 env = [
