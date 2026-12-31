@@ -90,7 +90,7 @@ requires-dist = [
     { name = "pydantic" },
     { name = "pymssql", specifier = "==2.*" },
     { name = "pypebbles", specifier = "==0.5.*" },
-    { name = "sentry-sdk", extras = ["fastapi"], specifier = "==3.*" },
+    { name = "sentry-sdk", specifier = "==3.*" },
     { name = "uvicorn" },
 ]
 
