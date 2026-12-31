@@ -1,6 +1,6 @@
 # apexdevkit
 
-Python library (PyPI package, Poetry) of shared building blocks for FastAPI services: a REST
+Python library (PyPI package, uv) of shared building blocks for FastAPI services: a REST
 router/builder layer and a repository layer with in-memory, SQLite and MSSQL backends.
 Python >=3.13 (uses PEP 695 syntax: `class Repository[T: Entity]`). Strict typing and linting.
 
@@ -120,7 +120,7 @@ folder; the copy is reformatted by pyproject-fmt). Untested: removing an entry f
 Branch from fresh `main`, then `git push -u origin <branch>` and `gh pr create`. Wait with
 `gh pr checks <n> --watch`, then squash-merge (`gh pr merge <n> --squash`). GitHub deletes the
 remote branch by itself. Then `git pull --ff-only` on `main` and rebase any unmerged local branch
-onto it. `poetry` is the global install, it is not in `.venv`.
+onto it. `uv` is the global install, it is not in `.venv`.
 
 ## Baseline (verified 2026-12-18, via `codex`)
 

@@ -19,7 +19,7 @@ in [LICENSE](LICENSE).
 ```shell
 pip install apexdevkit
 # or
-poetry add apexdevkit
+uv add apexdevkit
 ```
 
 ## Overview
@@ -207,7 +207,7 @@ example with nested resources, users and error cases lives in `tests/appler/`.
 ```shell
 git clone <repository-url>
 cd apexdevkit
-poetry install
+uv sync
 ```
 
 Use Python 3.13 or later.
@@ -220,12 +220,12 @@ Use Python 3.13 or later.
 4. Open a pull request against `main`. CI runs lint and unit tests on every pull request.
 
 ```shell
-codex lint        # ruff + mypy, same as CI
-codex test unit   # unit tests with coverage, same as CI
-codex fix         # auto-fix ruff errors
+uv run codex lint        # ruff + mypy, same as CI
+uv run codex test unit   # unit tests with coverage, same as CI
+uv run codex fix         # auto-fix ruff errors
 ```
 
-These come from the internal `apexcodexpy` tool, which `poetry install` provides. If you don't
+These come from the internal `apexcodexpy` tool, which `uv sync` provides. If you don't
 have it, run `ruff check .`, `ruff format --check .`, `mypy .` and `pytest` instead. On Windows,
 set `PYTHONUTF8=1` if `codex` fails with a `UnicodeEncodeError` when its output is piped.
 
