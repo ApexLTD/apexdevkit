@@ -15,7 +15,7 @@ requires-python = ">=3.13,<4"
 dependencies = [ "fastapi", "pydantic", "pymssql==2.*", "pypebbles==0.5.*", "sentry-sdk==3.*", "uvicorn" ]
 
 [dependency-groups]
-dev = [ "apexcodexpy==0.16.*", "pytest", "pytest-apex==0.5.*" ]
+dev = [ "apexcodexpy==0.17.*", "pytest", "pytest-apex==0.5.*" ]
 
 [tool.uv.build-backend]
 module-name = "apexdevkit"
