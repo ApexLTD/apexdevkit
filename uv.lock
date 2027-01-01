@@ -48,7 +48,7 @@ wheels = [
 
 [[package]]
 name = "apexcodexpy"
-version = "0.17.0"
+version = "0.18.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "deptry" },
@@ -59,9 +59,9 @@ dependencies = [
     { name = "tomlkit" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/41/c9/aee2eac20a44bc2ff32469829eee96be5b28560efef166e0468a59630478/apexcodexpy-0.17.0.tar.gz", hash = "sha256:34bc9fa56dae47b6969f5cd5e8ae3686d153cee250b93cf54b67a367ba02cbe3", size = 43588, upload-time = "2027-01-01T00:41:50.141Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/31/d61a6e447c498f013de14c259c4bc0633a8587cde4d88f5d967e840b52cc/apexcodexpy-0.18.0.tar.gz", hash = "sha256:5875b9c0461643cbe5c9dda4388f58cbaa9dab27fcf75a48091e3aa401958a76", size = 44084, upload-time = "2027-01-01T11:29:13.703Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5c/1b/c8240ad7dd48e7516c171e1baf7b557b4bd230c0f4d211913d9cdf61d5c3/apexcodexpy-0.17.0-py3-none-any.whl", hash = "sha256:3c54312dbb5ad3d1eb85f1aa6947bf8684584c380aef7787bcb20915121038fe", size = 49056, upload-time = "2027-01-01T00:41:48.948Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/f1/1b7a67d47e05d53720696fa212501b9e02fc54e36c0388940475e5828d58/apexcodexpy-0.18.0-py3-none-any.whl", hash = "sha256:9add691c32c644f4d086be47466b86ca4fd479d3b0742a2529643d05c380490b", size = 49551, upload-time = "2027-01-01T11:29:12.603Z" },
 ]
 
 [[package]]
@@ -96,7 +96,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "apexcodexpy", specifier = "==0.17.*" },
+    { name = "apexcodexpy", specifier = "==0.18.*" },
     { name = "pytest" },
     { name = "pytest-apex", specifier = "==0.5.*" },
 ]
