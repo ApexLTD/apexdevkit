@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from copy import copy
 from dataclasses import dataclass
 from typing import Annotated, Any, Protocol
 
@@ -103,7 +104,8 @@ class DependableBuilder:
 
     @classmethod
     def from_builder(cls, value: _ServiceBuilder) -> "DependableBuilder":
-        return cls(BuilderCallableDependency(lambda: value))
+        # Shallow: each request has its own builder, all share the storage behind it.
+        return cls(BuilderCallableDependency(lambda: copy(value)))
 
     def with_parent(self, value: RestfulName) -> "DependableBuilder":
         return DependableBuilder(ParentDependency(value, self.dependency))

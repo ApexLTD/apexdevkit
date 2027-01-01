@@ -50,7 +50,7 @@ Adding a backend means a `Connector`, a `SqlTemplate`, placeholders and a table,
 | `routes.py` | One concern per class, each wraps another: `PlainRoutes` (adds to the `APIRouter`), `UniqueRoutes` (rejects a second route for a method and path), `HiddenUnderscoreRoutes` (also serves `-` paths with `_`). Callers never see them |
 | `service.py` | `RestfulService` / `RestfulRepository` / `RestfulResource` (resource = service + formatter, with a `Builder`). `RestfulService` is what a user implements: every method takes its arguments positionally (`item`, `item_id`) and the type is documented. `RestfulResource` is what the endpoints call; it formats, and does the read-merge-write of a partial update |
 | `endpoints.py` | `RestfulEndpoints`: the actual route handlers (mypy-excluded) |
-| `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency` (mypy-excluded) |
+| `dependable.py` | `DependableBuilder`, `ServiceDependency`, `ParentDependency`, `UserDependency`; `from_builder` copies the builder for each request (mypy-excluded) |
 | `schema.py` | `RestfulSchema` (the OpenAPI models of a resource, each built once on first use), `Schema`, `SchemaFields` (what a resource reads, writes, edits and can be queried by, `queryable()`) for OpenAPI models, and `EmptyFields`, which a router uses until `with_fields` is called. `CrudRoutes` builds the body dependencies from its models |
 | `response.py`, `name.py` | `RestfulResponse` and `RestfulName` (`as_plural` naming) |
 
