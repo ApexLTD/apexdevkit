@@ -173,6 +173,12 @@ Configure the router with `.named(...)`, `.with_fields(...)`, `.with_default_dep
 `.with_tag(...)`, then call `.routes()` to start adding routes. For a resource nested under another,
 call `.child_of("parent")` in its place. Fields and the dependency are fixed at that point.
 
+`DependableBuilder.from_builder(...)` gives each request its own shallow copy of the builder. So a
+builder may keep values of the request on itself, such as `self.user` and `self.parent_id`. The
+objects it holds, such as the repository, are shared by all requests: do not store values of a
+request in them. If such an object has to be new for each request, create it inside
+`DependableBuilder.from_callable(lambda: ...)`.
+
 `.default()` registers the standard CRUD routes. You can also pick them one at a time with
 `.with_create_one()`, `.with_read_one()`, `.with_read_many()`, `.with_update_one()`,
 `.with_replace_one()` and `.with_delete_one()`. `.with_read_many()` is `GET /books`: it accepts the

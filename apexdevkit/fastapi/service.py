@@ -56,6 +56,11 @@ class RestfulResource[T]:
         `with_parent` when it was given the parent's name, both before `build`. A
         subclass may override either, call `super()` and then read `self.user` or
         `self.parent_id`, the parent's id from the path. Both are unset until then.
+
+        `DependableBuilder.from_builder` gives each request a shallow copy. Values set
+        on `self` belong to that request. The objects in the fields, such as a
+        repository, are shared by all requests, so never store a value of a request
+        inside them.
         """
 
         formatter: Formatter[Mapping[str, Any], BT]
